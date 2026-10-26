@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">VisitWise</string>
 
-    <!-- Screen titles. Also used as the card titles on the home screen. -->
+    <!-- Screen titles. Some are also used as home-screen tile labels. -->
     <string name="record_visit_title">Record visit</string>
     <string name="visit_summary_title">Visit summary</string>
     <string name="medications_title">Medications</string>
@@ -9,13 +9,17 @@
     <string name="prepare_visit_title">Prepare for next visit</string>
     <string name="settings_title">Settings</string>
 
-    <!-- Home card descriptions -->
-    <string name="record_visit_description">Get a live transcript of your appointment</string>
-    <string name="visit_summary_description">Read what was said in plain language</string>
-    <string name="medications_description">Check your medicines and track doses</string>
-    <string name="health_log_description">Log how you feel and see trends</string>
-    <string name="prepare_visit_description">List questions for your next appointment</string>
-    <string name="settings_description">Allergies, privacy, and preferences</string>
+    <!-- Home screen -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_today_title">Today</string>
+    <string name="home_no_medications">No medications yet</string>
+    <string name="home_add_first_medication">Add your first medication</string>
+    <string name="home_next_visit">Next visit</string>
+    <string name="home_no_visit_planned">No visit planned</string>
+    <string name="home_record_visit">Record a visit</string>
+    <string name="home_tile_visit_summaries">Visit summaries</string>
 
     <!-- Empty-state messages -->
     <string name="record_visit_empty">Record your appointment here to get a live transcript of what you and your doctor say.</string>
