@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing -->
+    <dimen name="spacing_xsmall">4dp</dimen>
+    <dimen name="spacing_small">8dp</dimen>
+    <dimen name="spacing_medium">16dp</dimen>
+    <dimen name="spacing_large">24dp</dimen>
+
+    <!-- Accessibility: smallest size a tappable view may have. -->
+    <dimen name="min_touch_target">48dp</dimen>
+
+    <!-- Corners -->
+    <dimen name="card_corner_radius">16dp</dimen>
+    <dimen name="alert_corner_radius">12dp</dimen>
+
+    <!-- Icons -->
+    <dimen name="icon_size_small">24dp</dimen>
+    <dimen name="brand_mark_height">28dp</dimen>
+    <dimen name="home_tile_icon_size">32dp</dimen>
+    <dimen name="home_empty_state_icon_size">40dp</dimen>
+
+    <!-- Buttons -->
+    <dimen name="primary_button_height">56dp</dimen>
+
+    <!-- Text sizes. Body text never goes below 16sp; small labels never below 14sp. -->
+    <dimen name="text_size_greeting">28sp</dimen>
+    <dimen name="text_size_toolbar_brand">22sp</dimen>
+    <dimen name="text_size_card_title">18sp</dimen>
+    <dimen name="text_size_body">16sp</dimen>
+    <dimen name="text_size_button">16sp</dimen>
+    <dimen name="text_size_tile_label">14sp</dimen>
+</resources>

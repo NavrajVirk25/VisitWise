@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One shortcut tile in the home-screen grid: an icon centred above a label.
+     Included five times by activity_home.xml; HomeActivity fills in the icon and label. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VisitWise.Card.Outlined"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="@dimen/min_touch_target">
+
+    <!-- match_parent height so the content stays centred when a neighbouring tile's
+         two-line label makes the whole row taller. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/spacing_small"
+        android:paddingVertical="@dimen/spacing_medium">
+
+        <!-- Decorative: the label below already says what the tile opens. -->
+        <ImageView
+            android:id="@+id/image_icon"
+            android:layout_width="@dimen/home_tile_icon_size"
+            android:layout_height="@dimen/home_tile_icon_size"
+            android:importantForAccessibility="no"
+            app:tint="?attr/colorPrimary"
+            tools:src="@drawable/ic_medication" />
+
+        <TextView
+            android:id="@+id/text_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="@string/medications_title" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

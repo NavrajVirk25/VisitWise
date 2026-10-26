@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VisitWise brand mark for the Home toolbar: the launcher icon's three shapes cropped
+     to their own bounds. In ic_launcher_foreground.xml they span x 30 to 78 and
+     y 32 to 76 of a 108 x 108 canvas, so the group shifts them by (-30, -32) into a
+     48 x 44 viewport. Fill colours come from colors.xml (same values as the icon). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="44dp"
+    android:viewportWidth="48"
+    android:viewportHeight="44">
+    <group
+        android:translateX="-30"
+        android:translateY="-32">
+        <path
+            android:fillColor="@color/teal_primary"
+            android:pathData="M46,32A16,16 0,0 1,62 48A16,16 0,0 1,46 64H30V48A16,16 0,0 1,46 32Z" />
+        <path
+            android:fillColor="@color/slate_secondary"
+            android:pathData="M62,44A16,16 0,0 1,78 60V76H62A16,16 0,0 1,46 60A16,16 0,0 1,62 44Z" />
+        <path
+            android:fillColor="@color/primary_container"
+            android:pathData="M61.49,44.01A16,16 0,0 1,46.51 63.99A16,16 0,0 1,61.49 44.01Z" />
+    </group>
+</vector>
