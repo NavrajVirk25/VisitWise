@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Centred placeholder message shown on screens that have no content yet. -->
+    <style name="Widget.VisitWise.EmptyStateText" parent="">
+        <item name="android:gravity">center</item>
+        <item name="android:padding">@dimen/spacing_large</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+</resources>

@@ -1,0 +1,67 @@
+package ca.kpu.visitwise.core
+
+import android.graphics.Color
+import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import ca.kpu.visitwise.R
+import com.google.android.material.appbar.MaterialToolbar
+
+/**
+ * Draws the app edge to edge (behind the status and navigation bars) with dark
+ * system-bar icons.
+ *
+ * The plain enableEdgeToEdge() picks light icons when the phone is in dark mode, but
+ * VisitWise keeps its light colours in dark mode, so those icons would be invisible.
+ */
+fun ComponentActivity.enableLightEdgeToEdge() {
+    // The second colour is only used on Android 8.0, which cannot draw dark
+    // navigation-bar icons, so it gives the white icons a dark bar to sit on.
+    val lightBars = SystemBarStyle.light(
+        Color.TRANSPARENT,
+        ContextCompat.getColor(this, R.color.text_primary),
+    )
+    enableEdgeToEdge(statusBarStyle = lightBars, navigationBarStyle = lightBars)
+}
+
+/**
+ * Makes [toolbar] this screen's app bar, shows [titleRes] as its title, and shows the
+ * up arrow when [showUpArrow] is true.
+ *
+ * The up arrow needs no click handling here: AppCompat opens the parentActivityName
+ * declared for this Activity in AndroidManifest.xml.
+ */
+fun AppCompatActivity.setUpToolbar(
+    toolbar: MaterialToolbar,
+    @StringRes titleRes: Int,
+    showUpArrow: Boolean,
+) {
+    setSupportActionBar(toolbar)
+    supportActionBar?.setTitle(titleRes)
+    supportActionBar?.setDisplayHomeAsUpEnabled(showUpArrow)
+}
+
+/**
+ * Pads this view by the left, right and bottom system-bar insets so its content never
+ * sits under the navigation bar or a display cutout.
+ *
+ * The top inset is skipped because the shared toolbar's AppBarLayout already handles
+ * it with android:fitsSystemWindows="true".
+ */
+fun View.applySystemBarInsetsExceptTop() {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+        )
+        view.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+        // Returned unconsumed so the AppBarLayout inside still receives the top inset.
+        insets
+    }
+}

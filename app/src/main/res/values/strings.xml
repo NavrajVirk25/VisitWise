@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">VisitWise</string>
+
+    <!-- Screen titles. Also used as the card titles on the home screen. -->
+    <string name="record_visit_title">Record visit</string>
+    <string name="visit_summary_title">Visit summary</string>
+    <string name="medications_title">Medications</string>
+    <string name="health_log_title">Health log</string>
+    <string name="prepare_visit_title">Prepare for next visit</string>
+    <string name="settings_title">Settings</string>
+
+    <!-- Home card descriptions -->
+    <string name="record_visit_description">Get a live transcript of your appointment</string>
+    <string name="visit_summary_description">Read what was said in plain language</string>
+    <string name="medications_description">Check your medicines and track doses</string>
+    <string name="health_log_description">Log how you feel and see trends</string>
+    <string name="prepare_visit_description">List questions for your next appointment</string>
+    <string name="settings_description">Allergies, privacy, and preferences</string>
+
+    <!-- Empty-state messages -->
+    <string name="record_visit_empty">Record your appointment here to get a live transcript of what you and your doctor say.</string>
+    <string name="visit_summary_empty">Plain-language summaries of your visits will appear here. Summaries explain what was said; they never diagnose.</string>
+    <string name="medications_empty">Add your medications to check their ingredients against your allergies and get dose reminders.</string>
+    <string name="health_log_empty">Log your symptoms and how you feel each day, then see how they change over time.</string>
+    <string name="prepare_visit_empty">Gather your questions, symptoms, and medication changes here to bring to your next appointment.</string>
+    <string name="settings_empty">Manage your allergies, privacy options, and app preferences here.</string>
 </resources>

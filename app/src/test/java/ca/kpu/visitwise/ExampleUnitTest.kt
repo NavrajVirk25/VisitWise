@@ -1,4 +1,4 @@
-package com.example.visitwise
+package ca.kpu.visitwise
 
 import org.junit.Test
 
