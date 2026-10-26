@@ -3,9 +3,13 @@ package ca.kpu.visitwise.home
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.text.format.DateFormat
+import android.view.Menu
+import android.view.MenuItem
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
@@ -21,7 +25,7 @@ import ca.kpu.visitwise.visits.VisitSummaryActivity
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.util.Locale
 
 /**
  * Launcher screen. Greets the user, shows today's medications and the next visit,
@@ -38,6 +42,8 @@ class HomeActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarInsetsExceptTop()
         setUpToolbar(binding.appBar.toolbar, R.string.app_name, showUpArrow = false)
+        showBrandTitle()
+        markHeadings()
         setUpActions()
         setUpTiles()
     }
@@ -49,11 +55,56 @@ class HomeActivity : AppCompatActivity() {
         showHeader()
     }
 
-    /** Shows today's date in the user's own format and the greeting for this hour. */
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_home, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean =
+        when (item.itemId) {
+            R.id.action_settings -> {
+                openScreen(SettingsActivity::class.java)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+
+    /**
+     * Replaces the plain toolbar title with the brand mark and app name.
+     * The title set by setUpToolbar is kept, only hidden, so screen readers still
+     * know the screen's name.
+     */
+    private fun showBrandTitle() {
+        supportActionBar?.apply {
+            setDisplayShowTitleEnabled(false)
+            setCustomView(R.layout.view_home_title)
+            setDisplayShowCustomEnabled(true)
+        }
+    }
+
+    /** Marks the greeting and the Today title as headings so TalkBack users can jump between them. */
+    private fun markHeadings() {
+        // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
+        ViewCompat.setAccessibilityHeading(binding.textGreeting, true)
+        ViewCompat.setAccessibilityHeading(binding.textTodayTitle, true)
+    }
+
+    /** Shows today's date (weekday, month, day; no year) and the greeting for this hour. */
     private fun showHeader() {
-        binding.textDate.text = LocalDate.now()
-            .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
+        binding.textDate.text = LocalDate.now().format(dateWithoutYearFormatter())
         binding.textGreeting.setText(greetingFor(LocalTime.now().hour))
+    }
+
+    /**
+     * Builds a formatter for the date without the year, in the device's language.
+     *
+     * getBestDateTimePattern picks the right order and punctuation for the locale, for
+     * example "Sunday, October 25" in the US and "Sunday 25 October" in the UK.
+     */
+    private fun dateWithoutYearFormatter(): DateTimeFormatter {
+        val locale = Locale.getDefault()
+        val pattern = DateFormat.getBestDateTimePattern(locale, DATE_WITHOUT_YEAR_SKELETON)
+        return DateTimeFormatter.ofPattern(pattern, locale)
     }
 
     /** Connects the buttons and cards above the shortcut grid to their screens. */
@@ -82,18 +133,6 @@ class HomeActivity : AppCompatActivity() {
             R.drawable.ic_show_chart,
             HealthLogActivity::class.java,
         )
-        bindTile(
-            binding.tileNextVisit,
-            R.string.home_next_visit,
-            R.drawable.ic_assignment,
-            PrepareVisitActivity::class.java,
-        )
-        bindTile(
-            binding.tileSettings,
-            R.string.settings_title,
-            R.drawable.ic_settings,
-            SettingsActivity::class.java,
-        )
     }
 
     /** Fills one shortcut tile with its label and icon, and makes a tap open [destination]. */
@@ -111,5 +150,10 @@ class HomeActivity : AppCompatActivity() {
     /** The one place this screen starts another Activity. */
     private fun openScreen(destination: Class<out Activity>) {
         startActivity(Intent(this, destination))
+    }
+
+    private companion object {
+        /** Which date fields to show: full weekday, full month name and day number. */
+        const val DATE_WITHOUT_YEAR_SKELETON = "EEEEMMMMd"
     }
 }

@@ -10,6 +10,9 @@
     <color name="on_secondary">#FFFFFF</color>
     <color name="app_background">#F6F9F8</color>
     <color name="surface">#FFFFFF</color>
+    <!-- Slightly darker, teal-tinted surface. The app bar turns this colour when content
+         scrolls under it; without it Material falls back to its default lavender. -->
+    <color name="surface_container">#E8F0EE</color>
     <color name="text_primary">#1A2B29</color>
     <color name="text_secondary">#4D5E5B</color>
     <color name="outline">#6F7F7C</color>

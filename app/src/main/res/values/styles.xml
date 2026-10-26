@@ -17,6 +17,10 @@
 
     <!-- Text appearances. Each starts from a Material 3 type style and sets its size
          from dimens.xml so all sizes are kept in one place. -->
+    <style name="TextAppearance.VisitWise.ToolbarBrand" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">@dimen/text_size_toolbar_brand</item>
+    </style>
+
     <style name="TextAppearance.VisitWise.Greeting" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textSize">@dimen/text_size_greeting</item>
     </style>

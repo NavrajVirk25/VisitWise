@@ -15,6 +15,7 @@
 
     <!-- Icons -->
     <dimen name="icon_size_small">24dp</dimen>
+    <dimen name="brand_mark_height">28dp</dimen>
     <dimen name="home_tile_icon_size">32dp</dimen>
     <dimen name="home_empty_state_icon_size">40dp</dimen>
 
@@ -23,6 +24,7 @@
 
     <!-- Text sizes. Body text never goes below 16sp; small labels never below 14sp. -->
     <dimen name="text_size_greeting">28sp</dimen>
+    <dimen name="text_size_toolbar_brand">22sp</dimen>
     <dimen name="text_size_card_title">18sp</dimen>
     <dimen name="text_size_body">16sp</dimen>
     <dimen name="text_size_button">16sp</dimen>

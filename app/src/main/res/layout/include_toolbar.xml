@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Shared top app bar for every screen. fitsSystemWindows makes the bar grow
-     under the status bar, so the toolbar itself never sits beneath it. -->
+     under the status bar, so the toolbar itself never sits beneath it.
+
+     The bar uses the page background colour so there is no seam between bar and page.
+     liftOnScroll switches it to colorSurfaceContainer while scroll_content is scrolled,
+     so the bar separates from the content only when content is under it. This needs
+     a CoordinatorLayout as the screen's root and a NestedScrollView with the id
+     scroll_content.
+
+     The toolbar has no background of its own on purpose: an opaque toolbar would
+     cover the bar's lift colour. -->
 <com.google.android.material.appbar.AppBarLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:fitsSystemWindows="true">
+    android:background="?android:attr/colorBackground"
+    android:fitsSystemWindows="true"
+    app:liftOnScroll="true"
+    app:liftOnScrollTargetViewId="@+id/scroll_content">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize" />
+        android:layout_height="?attr/actionBarSize"
+        android:background="@android:color/transparent" />
 
 </com.google.android.material.appbar.AppBarLayout>

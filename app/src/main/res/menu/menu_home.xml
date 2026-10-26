@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home toolbar actions. showAsAction="always" keeps Settings as a visible icon
+     instead of hiding it in an overflow menu. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings_title"
+        app:contentDescription="@string/settings_title"
+        app:showAsAction="always" />
+
+</menu>

@@ -1,20 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll). -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     tools:context=".visits.VisitSummaryActivity">
 
     <include
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <TextView
-        style="@style/Widget.VisitWise.EmptyStateText"
+    <!-- fillViewport stretches the message to the full height so it stays centred. -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_content"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:text="@string/visit_summary_empty" />
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-</LinearLayout>
+        <TextView
+            style="@style/Widget.VisitWise.EmptyStateText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="@string/visit_summary_empty" />
+
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
