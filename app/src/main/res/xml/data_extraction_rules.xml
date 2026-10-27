@@ -1,19 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for Android 12 (API 31) and higher.
+   VisitWise stores health data (visit transcripts, medications, dose history,
+   health log) in the Room databases and in DataStore files. That data must not
+   be uploaded to the user's cloud backup, so both locations are excluded there.
+   A device-to-device transfer goes straight from the old phone to the new one
+   without passing through the cloud, so the same data is still allowed there
+   and the user keeps their history when they switch phones.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="database" path="." />
+        <!-- DataStore keeps its files in the app's files/datastore/ folder. -->
+        <exclude domain="file" path="datastore/" />
     </cloud-backup>
-    <!--
-    <device-transfer>
-        <include .../>
-        <exclude .../>
-    </device-transfer>
-    -->
+    <!-- No include or exclude rules here, so every file is transferred. -->
+    <device-transfer />
 </data-extraction-rules>
