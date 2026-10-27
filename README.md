@@ -17,7 +17,7 @@ The AI explains and organizes; it never diagnoses.
 | Tier | Features | Status |
 | --- | --- | --- |
 | Must | 7 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Skeleton and Home done; features in progress |
-| Should | Live transcription with a Doctor / Patient toggle and paste-transcript fallback; Gemini visit summary; Health Canada drug lookup with duplicate-ingredient and allergy warnings; MedlinePlus explanations; privacy scrub; trend charts; dose reminders; unit tests | Planned |
+| Should | Live transcription with a Doctor / Patient toggle and paste-transcript fallback; Gemini visit summary; Health Canada drug lookup with duplicate-ingredient and allergy warnings; MedlinePlus explanations; privacy scrub; trend charts; dose reminders; app lock (fingerprint, face or phone PIN); unit tests | Planned |
 | Could | AI-suggested questions; one-page PDF summary for the doctor; dark theme | Planned if time allows |
 
 ## Screens
