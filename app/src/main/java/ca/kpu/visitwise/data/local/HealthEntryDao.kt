@@ -1,0 +1,29 @@
+package ca.kpu.visitwise.data.local
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+/** Reads and writes rows in the `health_entries` table. Room generates the implementation. */
+@Dao
+interface HealthEntryDao {
+
+    /** Adds [entry] and returns its new row ID. */
+    @Insert
+    suspend fun insert(entry: HealthEntry): Long
+
+    /** Saves changes to an existing [entry], matched by its ID. */
+    @Update
+    suspend fun update(entry: HealthEntry)
+
+    /** Deletes [entry]. */
+    @Delete
+    suspend fun delete(entry: HealthEntry)
+
+    /** Entries of one [type], newest first. */
+    @Query("SELECT * FROM health_entries WHERE type = :type ORDER BY recordedAt DESC")
+    fun observeByType(type: HealthEntryType): Flow<List<HealthEntry>>
+}

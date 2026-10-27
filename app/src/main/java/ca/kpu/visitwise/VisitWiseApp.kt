@@ -19,7 +19,7 @@ class VisitWiseApp : Application() {
         if (BuildConfig.DEBUG) {
             enableStrictMode()
         }
-        container = AppContainer()
+        container = AppContainer(this)
     }
 
     /**
