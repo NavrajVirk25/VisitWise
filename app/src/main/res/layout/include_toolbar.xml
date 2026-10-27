@@ -9,15 +9,21 @@
      scroll_content.
 
      The toolbar has no background of its own on purpose: an opaque toolbar would
-     cover the bar's lift colour. -->
+     cover the bar's lift colour.
+
+     Lint warns about overdraw because the window background is already painted under
+     the bar. We keep the bar's own background anyway: liftOnScroll animates this
+     background's colour, so without it the bar could not change colour on scroll. -->
 <com.google.android.material.appbar.AppBarLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true"
     app:liftOnScroll="true"
-    app:liftOnScrollTargetViewId="@+id/scroll_content">
+    app:liftOnScrollTargetViewId="@+id/scroll_content"
+    tools:ignore="Overdraw">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
