@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add-health-entry form. AddHealthEntryActivity shows only the fields the entry's type uses.
+     Every input has saveEnabled="false": AddHealthEntryViewModel keeps the typed values and
+     puts them back after rotation, so the views must not restore their own copy as well.
+     importantForAutofill="no" keeps health details away from autofill services. -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".tracking.AddHealthEntryActivity">
+
+    <include
+        android:id="@+id/app_bar"
+        layout="@layout/include_toolbar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <!-- The ConstraintLayout centres the form and caps its width on tablets and in
+             landscape, where full-width text fields would be hard to read. -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_medium"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/form_max_width">
+
+                <!-- The main number. Its label, unit and keyboard are set in code for the type. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:hint="@string/health_add_systolic"
+                    tools:suffixText="@string/health_unit_mmhg">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="numberDecimal"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Blood pressure only. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_secondary_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:hint="@string/health_add_diastolic"
+                    app:suffixText="@string/health_unit_mmhg">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_secondary_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Symptom only. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_symptom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/health_add_symptom_text"
+                    app:helperText="@string/health_add_symptom_helper">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_symptom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Symptom only. -->
+                <LinearLayout
+                    android:id="@+id/layout_severity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/text_severity_label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="Severity: 5 of 10" />
+
+                    <!-- Its range comes from HealthInputLimits in code, so it is defined once. -->
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/slider_severity"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/health_add_severity_description"
+                        android:saveEnabled="false"
+                        android:stepSize="1" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/health_add_severity_helper"
+                        android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                </LinearLayout>
+
+                <!-- Read-only fields that open a date or time picker. They stay focusable for
+                     keyboard users, but a tap goes straight to the click instead of focusing
+                     them first. -->
+                <!-- baselineAligned="false" skips lining up the two fields' text baselines,
+                     which they already share, so the row is measured only once. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_date"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/spacing_small"
+                        android:layout_weight="1"
+                        android:hint="@string/health_add_date"
+                        app:startIconDrawable="@drawable/ic_event">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_date"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:cursorVisible="false"
+                            android:focusableInTouchMode="false"
+                            android:importantForAutofill="no"
+                            android:inputType="none"
+                            android:saveEnabled="false" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_time"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/health_add_time"
+                        app:startIconDrawable="@drawable/ic_schedule">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_time"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:cursorVisible="false"
+                            android:focusableInTouchMode="false"
+                            android:importantForAutofill="no"
+                            android:inputType="none"
+                            android:saveEnabled="false" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                </LinearLayout>
+
+                <!-- Insets removed so the button really is 56dp tall, matching the other
+                     primary buttons. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_save"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/primary_button_height"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/health_add_save"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                    app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
+
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

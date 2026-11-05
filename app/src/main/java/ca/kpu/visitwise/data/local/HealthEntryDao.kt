@@ -23,7 +23,10 @@ interface HealthEntryDao {
     @Delete
     suspend fun delete(entry: HealthEntry)
 
-    /** Entries of one [type], newest first. */
-    @Query("SELECT * FROM health_entries WHERE type = :type ORDER BY recordedAt DESC")
+    /**
+     * Entries of one [type], newest first. Entries logged in the same minute have the same time,
+     * so the one saved last (the higher ID) comes first.
+     */
+    @Query("SELECT * FROM health_entries WHERE type = :type ORDER BY recordedAt DESC, id DESC")
     fun observeByType(type: HealthEntryType): Flow<List<HealthEntry>>
 }

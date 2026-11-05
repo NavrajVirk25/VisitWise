@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First item of the health log list: the summary card and the ranges note, or the empty
+     state when the selected type has no entries yet. HealthSummaryAdapter fills it in. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_summary"
+        style="@style/Widget.VisitWise.Card.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/spacing_small">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_medium">
+
+            <TextView
+                android:id="@+id/text_latest_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/health_summary_latest"
+                android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/text_latest_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                android:textAppearance="@style/TextAppearance.VisitWise.Greeting"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="128/82 mmHg" />
+
+            <TextView
+                android:id="@+id/text_latest_time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Nov 4, 8:30 AM" />
+
+            <TextView
+                android:id="@+id/text_average"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="7-day average: 128/82 mmHg" />
+
+            <TextView
+                android:id="@+id/text_count"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="5 entries in the last 7 days" />
+
+            <!-- Hidden for weight, which has no usual range. -->
+            <TextView
+                android:id="@+id/text_flagged"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="1 outside the usual range" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/text_ranges_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_small"
+        android:layout_marginBottom="@dimen/spacing_small"
+        android:text="@string/health_ranges_note"
+        android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <LinearLayout
+        android:id="@+id/layout_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_large"
+        android:visibility="gone">
+
+        <!-- Decorative: the text below explains the empty state. -->
+        <ImageView
+            android:layout_width="@dimen/empty_state_icon_size"
+            android:layout_height="@dimen/empty_state_icon_size"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_show_chart"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/text_empty_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_medium"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="No blood pressure readings yet" />
+
+        <TextView
+            android:id="@+id/text_empty_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Tap Add reading to log your first one." />
+
+    </LinearLayout>
+
+</LinearLayout>

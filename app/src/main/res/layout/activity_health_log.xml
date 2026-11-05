@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll). -->
+<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll) and keeps
+     the floating button in the bottom corner. The root is padded by the navigation bar inset
+     in code, so the button always sits above the navigation bar. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,20 +13,112 @@
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <!-- fillViewport stretches the message to the full height so it stays centred. -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll_content"
+    <!-- The ConstraintLayout centres the chips and the list and caps their width on tablets
+         and in landscape, so rows do not stretch across the whole screen. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            style="@style/Widget.VisitWise.EmptyStateText"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:text="@string/health_log_empty" />
+        <!-- The chips scroll sideways when they do not all fit, for example on a narrow phone
+             or with a large font size. -->
+        <HorizontalScrollView
+            android:id="@+id/scroll_types"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/list_max_width">
 
-    </androidx.core.widget.NestedScrollView>
+            <!-- singleSelection + selectionRequired: exactly one type is always picked. -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chip_group_types"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/health_type_filter_description"
+                android:paddingHorizontal="@dimen/spacing_medium"
+                app:chipSpacingHorizontal="@dimen/spacing_small"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_blood_pressure"
+                    style="@style/Widget.VisitWise.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/health_type_blood_pressure" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_heart_rate"
+                    style="@style/Widget.VisitWise.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/health_type_heart_rate" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_weight"
+                    style="@style/Widget.VisitWise.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/health_type_weight" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_blood_glucose"
+                    style="@style/Widget.VisitWise.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/health_type_blood_glucose" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_temperature"
+                    style="@style/Widget.VisitWise.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/health_type_temperature" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_symptom"
+                    style="@style/Widget.VisitWise.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/health_type_symptom" />
+
+            </com.google.android.material.chip.ChipGroup>
+
+        </HorizontalScrollView>
+
+        <!-- Shows the summary (or the empty state) as its first item, then the entries, so the
+             summary scrolls away in landscape and leaves room for the list.
+             Named scroll_content so the app bar lifts when the list scrolls under it. The
+             bottom padding leaves room for the floating button, so it never covers the last
+             row; clipToPadding="false" lets rows scroll through that padding. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scroll_content"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/spacing_small"
+            android:paddingBottom="@dimen/list_bottom_padding_for_fab"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/scroll_types"
+            app:layout_constraintWidth_max="@dimen/list_max_width"
+            tools:listitem="@layout/item_health_entry" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fab_add_entry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/spacing_medium"
+        android:text="@string/health_add_reading"
+        app:icon="@drawable/ic_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One entry in the health log list. HealthEntryAdapter fills in the text, the flag row and
+     the menu button's description. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VisitWise.Card.Outlined"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/spacing_small">
+
+    <!-- Less padding on the end because the menu button already has space around its icon. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingVertical="@dimen/spacing_medium"
+        android:paddingStart="@dimen/spacing_medium"
+        android:paddingEnd="@dimen/spacing_xsmall">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/text_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="128/82 mmHg" />
+
+            <!-- Only used by symptoms, for the severity. -->
+            <TextView
+                android:id="@+id/text_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurface"
+                android:visibility="gone"
+                tools:text="Severity 8 of 10"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/text_time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Nov 4, 8:30 AM" />
+
+            <!-- Shown only when the entry is not in the usual range. The icon (an arrow or a
+                 warning sign) and the text both carry the meaning, so it never relies on colour
+                 alone; the icon is decorative because the text already says it. -->
+            <LinearLayout
+                android:id="@+id/layout_flag"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:ignore="UseCompoundDrawables"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/image_flag"
+                    android:layout_width="@dimen/icon_size_small"
+                    android:layout_height="@dimen/icon_size_small"
+                    android:layout_marginEnd="@dimen/spacing_xsmall"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/on_warning"
+                    tools:src="@drawable/ic_arrow_upward" />
+
+                <TextView
+                    android:id="@+id/text_flag"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+                    android:textColor="@color/on_warning"
+                    tools:text="Above usual range" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- The description is set in code because it includes the entry's value and time. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_more"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="@dimen/min_touch_target"
+            android:minHeight="@dimen/min_touch_target"
+            app:icon="@drawable/ic_more_vert"
+            app:iconTint="?attr/colorOnSurfaceVariant"
+            tools:ignore="ContentDescription" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

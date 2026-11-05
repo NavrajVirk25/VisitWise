@@ -158,11 +158,96 @@
         <item>6 times a day</item>
     </string-array>
 
+    <!-- Health log: entry types, used on the filter chips and as form field labels. -->
+    <string name="health_type_blood_pressure">Blood pressure</string>
+    <string name="health_type_heart_rate">Heart rate</string>
+    <string name="health_type_weight">Weight</string>
+    <string name="health_type_blood_glucose">Blood glucose</string>
+    <string name="health_type_temperature">Temperature</string>
+    <string name="health_type_symptom">Symptoms</string>
+    <string name="health_type_filter_description">Type of entry to show</string>
+
+    <!-- Units shown after each reading. -->
+    <string name="health_unit_mmhg">mmHg</string>
+    <string name="health_unit_bpm">bpm</string>
+    <string name="health_unit_kg">kg</string>
+    <string name="health_unit_mmol_l">mmol/L</string>
+    <string name="health_unit_celsius">°C</string>
+    <!-- %1$s = number(s), %2$s = unit, e.g. "72 bpm". -->
+    <string name="health_value_with_unit">%1$s %2$s</string>
+    <!-- Blood pressure numbers. %1$s = systolic, %2$s = diastolic, e.g. "128/82". -->
+    <string name="health_value_pair">%1$s/%2$s</string>
+    <!-- %1$d = severity from 1 to 10. -->
+    <string name="health_severity">Severity %1$d of 10</string>
+    <!-- %1$s = symptom description, %2$d = severity from 1 to 10. -->
+    <string name="health_symptom_with_severity">%1$s, severity %2$d of 10</string>
+
+    <!-- Health log list -->
+    <string name="health_add_reading">Add reading</string>
+    <string name="health_add_symptom">Add symptom</string>
+    <string name="health_summary_latest">Latest</string>
+    <!-- %1$s = average with unit, e.g. "128/82 mmHg". -->
+    <string name="health_summary_average">7-day average: %1$s</string>
+    <!-- %1$s = average severity, e.g. "5.5". -->
+    <string name="health_summary_average_severity">7-day average severity: %1$s of 10</string>
+    <string name="health_summary_no_average">No entries in the last 7 days</string>
+    <plurals name="health_summary_count">
+        <item quantity="one">%d entry in the last 7 days</item>
+        <item quantity="other">%d entries in the last 7 days</item>
+    </plurals>
+    <plurals name="health_summary_out_of_range">
+        <item quantity="one">%d outside the usual range</item>
+        <item quantity="other">%d outside the usual range</item>
+    </plurals>
+    <plurals name="health_summary_severe">
+        <item quantity="one">%d rated severe</item>
+        <item quantity="other">%d rated severe</item>
+    </plurals>
+    <string name="health_ranges_note">Ranges are general guides, not a diagnosis. Talk to your doctor about your readings.</string>
+    <!-- Labels on an entry that is not in the usual range. Always shown with an icon. -->
+    <string name="health_flag_high">Above usual range</string>
+    <string name="health_flag_low">Below usual range</string>
+    <string name="health_flag_severe">Severe</string>
+    <!-- Description of an entry's menu button for screen readers. %1$s = value, %2$s = date and time. -->
+    <string name="health_entry_more_options">More options for %1$s, %2$s</string>
+    <string name="health_entry_delete">Delete</string>
+    <string name="health_entry_deleted">Entry deleted</string>
+    <string name="health_empty_blood_pressure">No blood pressure readings yet</string>
+    <string name="health_empty_heart_rate">No heart rate readings yet</string>
+    <string name="health_empty_weight">No weight readings yet</string>
+    <string name="health_empty_blood_glucose">No blood glucose readings yet</string>
+    <string name="health_empty_temperature">No temperature readings yet</string>
+    <string name="health_empty_symptom">No symptoms logged yet</string>
+    <string name="health_empty_reading_message">Tap Add reading to log your first one.</string>
+    <string name="health_empty_symptom_message">Tap Add symptom to note how you feel.</string>
+
+    <!-- Add health entry form -->
+    <string name="health_add_blood_pressure_title">Add blood pressure</string>
+    <string name="health_add_heart_rate_title">Add heart rate</string>
+    <string name="health_add_weight_title">Add weight</string>
+    <string name="health_add_blood_glucose_title">Add blood glucose</string>
+    <string name="health_add_temperature_title">Add temperature</string>
+    <string name="health_add_systolic">Systolic (top number)</string>
+    <string name="health_add_diastolic">Diastolic (bottom number)</string>
+    <string name="health_add_symptom_text">Symptom</string>
+    <string name="health_add_symptom_helper">For example: headache, dizziness, trouble sleeping</string>
+    <!-- %1$d = severity from 1 to 10. -->
+    <string name="health_add_severity_label">Severity: %1$d of 10</string>
+    <string name="health_add_severity_description">Severity</string>
+    <string name="health_add_severity_helper">1 is mild, 10 is the worst you can imagine</string>
+    <string name="health_add_date">Date</string>
+    <string name="health_add_time">Time</string>
+    <string name="health_add_save">Save</string>
+    <!-- %1$s = lowest accepted value, %2$s = highest. -->
+    <string name="health_error_range">Enter a number from %1$s to %2$s</string>
+    <string name="health_error_diastolic">Enter a number from %1$s to %2$s, lower than the systolic number</string>
+    <string name="health_error_symptom">Describe the symptom</string>
+    <string name="health_error_future">The date and time can\'t be in the future</string>
+
     <!-- Empty-state messages -->
     <string name="record_visit_empty">Record your appointment here to get a live transcript of what you and your doctor say.</string>
     <string name="visit_summary_empty">Plain-language summaries of your visits will appear here. Summaries explain what was said; they never diagnose.</string>
     <string name="medications_empty">Add your medications to check their ingredients against your allergies and get dose reminders.</string>
-    <string name="health_log_empty">Log your symptoms and how you feel each day, then see how they change over time.</string>
     <string name="prepare_visit_empty">Gather your questions, symptoms, and medication changes here to bring to your next appointment.</string>
     <string name="settings_empty">Manage your allergies, privacy options, and app preferences here.</string>
 </resources>
