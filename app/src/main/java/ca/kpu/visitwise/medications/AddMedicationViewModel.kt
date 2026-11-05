@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ca.kpu.visitwise.VisitWiseApp
+import ca.kpu.visitwise.core.parseDecimalInput
 import ca.kpu.visitwise.data.local.Medication
 import ca.kpu.visitwise.data.repository.MedicationRepository
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Actions in each health log entry's overflow (three-dot) menu. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_delete_entry"
+        android:title="@string/health_entry_delete" />
+
+</menu>

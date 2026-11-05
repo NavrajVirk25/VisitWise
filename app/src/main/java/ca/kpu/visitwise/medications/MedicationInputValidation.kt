@@ -1,5 +1,7 @@
 package ca.kpu.visitwise.medications
 
+import ca.kpu.visitwise.core.parseDecimalInput
+
 /** The add-medication form fields that [validateMedicationInput] can reject. */
 enum class MedicationField {
     NAME,
@@ -41,12 +43,3 @@ fun validateMedicationInput(
     }
     return invalid
 }
-
-/**
- * Reads a number typed into a decimal field, or returns null if [text] is not a finite number.
- *
- * A comma is accepted as the decimal separator because Android's number keyboard shows one in
- * languages such as French, where "2,5" means 2.5.
- */
-fun parseDecimalInput(text: String): Double? =
-    text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }

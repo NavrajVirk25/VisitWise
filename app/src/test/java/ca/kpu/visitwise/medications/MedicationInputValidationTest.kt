@@ -1,11 +1,10 @@
 package ca.kpu.visitwise.medications
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Checks each rule of [validateMedicationInput] on its own, plus [parseDecimalInput]. */
+/** Checks each rule of [validateMedicationInput] on its own. */
 class MedicationInputValidationTest {
 
     @Test
@@ -76,16 +75,6 @@ class MedicationInputValidationTest {
             MedicationField.entries.toSet(),
             validate(name = "", doseAmount = "", dosesPerDay = null, quantity = "abc"),
         )
-    }
-
-    @Test
-    fun commaDecimalSeparator_isAccepted() {
-        assertEquals(2.5, parseDecimalInput(" 2,5 ")!!, 0.0)
-    }
-
-    @Test
-    fun infinity_isNotANumberInput() {
-        assertNull(parseDecimalInput("Infinity"))
     }
 
     /** Calls [validateMedicationInput] with valid values except the ones a test changes. */

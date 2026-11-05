@@ -15,6 +15,14 @@
         <item name="strokeColor">@color/card_stroke</item>
     </style>
 
+    <!-- Filter chip for picking what a list shows. It keeps a 48dp touch area even though it
+         looks smaller, so it meets the minimum touch-target size. -->
+    <style name="Widget.VisitWise.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.VisitWise.Button</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+        <item name="chipBackgroundColor">@color/chip_filter_background</item>
+    </style>
+
     <!-- Text appearances. Each starts from a Material 3 type style and sets its size
          from dimens.xml so all sizes are kept in one place. -->
     <style name="TextAppearance.VisitWise.ToolbarBrand" parent="TextAppearance.Material3.TitleLarge">

@@ -48,10 +48,21 @@
             android:parentActivityName=".medications.MedicationsActivity"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- singleTop lets the add form's up arrow return to the existing health log, so it
+             keeps the type the user picked instead of starting over on blood pressure. -->
         <activity
             android:name=".tracking.HealthLogActivity"
             android:exported="false"
+            android:launchMode="singleTop"
             android:parentActivityName=".home.HomeActivity" />
+
+        <!-- adjustResize makes Android report the keyboard's height to the screen, which
+             pads the form by it so the lower fields can scroll above the keyboard. -->
+        <activity
+            android:name=".tracking.AddHealthEntryActivity"
+            android:exported="false"
+            android:parentActivityName=".tracking.HealthLogActivity"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".tracking.PrepareVisitActivity"

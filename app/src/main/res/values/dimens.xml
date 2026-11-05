@@ -29,6 +29,8 @@
     <dimen name="list_bottom_padding_for_fab">88dp</dimen>
     <!-- Widest a form may grow on tablets and in landscape. -->
     <dimen name="form_max_width">600dp</dimen>
+    <!-- Widest a single-column list may grow, so rows do not stretch across a tablet. -->
+    <dimen name="list_max_width">720dp</dimen>
 
     <!-- Text sizes. Body text never goes below 16sp; small labels never below 14sp. -->
     <dimen name="text_size_greeting">28sp</dimen>
