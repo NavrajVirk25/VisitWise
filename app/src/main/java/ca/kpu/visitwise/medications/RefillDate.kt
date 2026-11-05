@@ -1,5 +1,6 @@
 package ca.kpu.visitwise.medications
 
+import ca.kpu.visitwise.data.local.Medication
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.floor
@@ -29,6 +30,15 @@ fun refillDate(
     val daysLeft = floor(quantityOnHand / dailyUse).toLong()
     return today.plusDays(daysLeft)
 }
+
+/** [refillDate] for [medication]'s quantity on hand and dose, counted from [today]. */
+fun refillDate(medication: Medication, today: LocalDate): LocalDate? =
+    refillDate(
+        quantityOnHand = medication.quantityOnHand,
+        doseAmount = medication.doseAmount,
+        dosesPerDay = medication.dosesPerDay,
+        today = today,
+    )
 
 /**
  * True when [refillDate] is 7 days or fewer after [today], including dates that have

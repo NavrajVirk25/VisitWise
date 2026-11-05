@@ -33,6 +33,7 @@ fun testMedication(name: String, active: Boolean = true): Medication =
         doseTimes = listOf(LocalTime.of(8, 0), LocalTime.of(20, 0)),
         startDate = TEST_TODAY,
         active = active,
+        createdAt = TEST_NOW,
     )
 
 /**

@@ -41,6 +41,40 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="2 tablets, twice a day at 8:00 AM and 8:00 PM" />
 
+            <!-- Today's doses, one chip each, filled in by MedicationAdapter. Hidden when the
+                 medication has no dose today (for example it starts tomorrow). -->
+            <LinearLayout
+                android:id="@+id/layout_today_doses"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/medication_today_doses"
+                    android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chip_group_doses"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="@dimen/spacing_small" />
+
+            </LinearLayout>
+
+            <!-- Hidden when no dose was due this week yet. -->
+            <TextView
+                android:id="@+id/text_adherence"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="92% this week" />
+
             <!-- Hidden when the quantity on hand is unknown. The warning icon is only shown
                  when the refill is due soon; its description tells screen-reader users that. -->
             <LinearLayout

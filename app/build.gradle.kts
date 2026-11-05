@@ -56,6 +56,9 @@ dependencies {
     // Declared directly so the app and kotlinx-coroutines-test use the same version;
     // Room alone would pull in an older one and the tests would crash at runtime.
     implementation(libs.kotlinx.coroutines.android)
+    // Same reason: Lifecycle pulls in an old 1.7.3, and the device tests are forced to the app's
+    // version, so room-testing (which needs 1.8 or newer) would crash reading the schema files.
+    implementation(libs.kotlinx.serialization.core)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
@@ -64,4 +67,6 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    // MigrationTestHelper, which builds an old database version and checks a migration.
+    androidTestImplementation(libs.androidx.room.testing)
 }

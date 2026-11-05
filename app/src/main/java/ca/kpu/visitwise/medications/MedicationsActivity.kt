@@ -17,13 +17,14 @@ import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.data.local.Medication
+import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.databinding.ActivityMedicationsBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 /**
- * Lists the medications the user still takes, each with its dose and refill date, and lets
- * them add, stop or delete one.
+ * Lists the medications the user still takes, each with its dose, today's doses, weekly
+ * adherence and refill date, and lets them log a dose and add, stop or delete a medication.
  */
 class MedicationsActivity : AppCompatActivity() {
 
@@ -68,6 +69,7 @@ class MedicationsActivity : AppCompatActivity() {
             formatter = MedicationFormatter(this),
             onStopClick = ::confirmStopTaking,
             onDeleteClick = ::confirmDelete,
+            onDoseClick = viewModel::onDoseClick,
         )
         binding.scrollContent.layoutManager =
             GridLayoutManager(this, resources.getInteger(R.integer.medication_list_columns))
@@ -87,6 +89,13 @@ class MedicationsActivity : AppCompatActivity() {
         adapter.submitList(state.items)
         binding.scrollContent.isVisible = state.items.isNotEmpty()
         binding.layoutEmpty.isVisible = state.isEmpty
+        state.lastChange?.let(::confirmDoseChange)
+    }
+
+    /** Confirms a dose change with Undo, above the floating button so it never covers it. */
+    private fun confirmDoseChange(change: DoseChange) {
+        showDoseChangeSnackbar(binding.root, change, anchor = binding.fabAddMedication, onUndo = viewModel::undo)
+        viewModel.changeShown()
     }
 
     private fun confirmStopTaking(medication: Medication) {

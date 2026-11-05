@@ -6,8 +6,10 @@ import android.text.format.DateFormat
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.data.local.Medication
 import java.text.NumberFormat
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -45,7 +47,7 @@ class MedicationFormatter(private val context: Context) {
     fun doseSummary(medication: Medication): String =
         context.getString(
             R.string.medication_dose_summary,
-            doseAmount(medication.doseAmount, medication.doseUnit),
+            doseAmount(medication),
             frequency(medication.dosesPerDay),
             listFormatter.format(medication.doseTimes.map(::doseTime)),
         )
@@ -53,11 +55,20 @@ class MedicationFormatter(private val context: Context) {
     /** A dose time such as "8:00 AM", or "08:00" when the phone uses the 24-hour clock. */
     fun doseTime(time: LocalTime): String = time.format(timeFormatter)
 
+    /** The time of day of [instant] in the phone's time zone, formatted like [doseTime]. */
+    fun doseTime(instant: Instant): String = doseTime(instant.atZone(ZoneId.systemDefault()).toLocalTime())
+
+    /** The amount taken each time with its unit, for example "2 tablets". */
+    fun doseAmount(medication: Medication): String = doseAmount(medication.doseAmount, medication.doseUnit)
+
     /** "Refill by Nov 24", adding the year only when the date is not in the current year. */
-    fun refillBy(date: LocalDate): String {
+    fun refillBy(date: LocalDate): String = context.getString(R.string.medication_refill_by, shortDate(date))
+
+    /** A short date such as "Nov 24", adding the year only when it is not the current year. */
+    fun shortDate(date: LocalDate): String {
         val skeleton = if (date.year == LocalDate.now().year) SKELETON_MONTH_DAY else SKELETON_MONTH_DAY_YEAR
         val formatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-        return context.getString(R.string.medication_refill_by, date.format(formatter))
+        return date.format(formatter)
     }
 
     /** A full date such as "Nov 4, 2026", used for the start date. */

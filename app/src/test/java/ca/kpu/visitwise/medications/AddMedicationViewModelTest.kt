@@ -102,6 +102,7 @@ class AddMedicationViewModelTest {
         assertEquals(defaultDoseTimes(2), saved.doseTimes)
         assertEquals(60.0, saved.quantityOnHand!!, 0.0)
         assertEquals(today, saved.startDate)
+        assertEquals(clock.instant(), saved.createdAt)
         assertTrue(saved.active)
     }
 

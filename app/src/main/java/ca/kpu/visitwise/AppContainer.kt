@@ -2,7 +2,9 @@ package ca.kpu.visitwise
 
 import android.content.Context
 import ca.kpu.visitwise.data.local.VisitWiseDatabase
+import ca.kpu.visitwise.data.repository.DoseRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
+import java.time.Clock
 
 /**
  * Holds the objects that many screens share, such as repositories, the database
@@ -20,8 +22,19 @@ class AppContainer(private val appContext: Context) {
      */
     val database: VisitWiseDatabase by lazy { VisitWiseDatabase.create(appContext) }
 
+    /**
+     * The device clock, in the phone's time zone. Shared so every screen agrees on "now" and
+     * on where a day starts; tests replace it with a fixed clock instead.
+     */
+    val clock: Clock = Clock.systemDefaultZone()
+
     /** The single [MedicationRepository], shared by every medication screen. */
     val medicationRepository: MedicationRepository by lazy {
         MedicationRepository(database.medicationDao())
+    }
+
+    /** The single [DoseRepository], shared by Home and the medication list. */
+    val doseRepository: DoseRepository by lazy {
+        DoseRepository(database.medicationDao(), database.doseLogDao(), clock)
     }
 }
