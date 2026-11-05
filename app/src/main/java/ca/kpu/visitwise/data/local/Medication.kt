@@ -1,9 +1,11 @@
 package ca.kpu.visitwise.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -24,6 +26,10 @@ import java.time.LocalTime
  * @property active Whether the patient still takes it. Stopped medications are kept for history.
  * @property prescribedAtVisitId The visit where it was prescribed, if any. Deleting that visit
  * keeps the medication and only clears this link.
+ * @property createdAt When the medication was added to the app. Doses scheduled before this are
+ * not shown or counted, because the app could not have logged them. Rows saved before this
+ * column existed (database version 1) get 0, that is 1970: every dose is after that, so for
+ * them only [startDate] limits the doses, the same as before.
  */
 @Entity(
     tableName = "medications",
@@ -51,4 +57,6 @@ data class Medication(
     val startDate: LocalDate,
     val active: Boolean = true,
     val prescribedAtVisitId: Long? = null,
+    // The default is what the version 1 to 2 migration writes into existing rows.
+    @ColumnInfo(defaultValue = "0") val createdAt: Instant,
 )

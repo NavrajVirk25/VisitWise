@@ -1,6 +1,7 @@
 package ca.kpu.visitwise.data.local
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -11,6 +12,11 @@ import androidx.room.TypeConverters
  *
  * When a table changes, raise [version] and add a migration, or users lose their data on update.
  * The exported schema in app/schemas shows exactly what changed between versions.
+ *
+ * Version history:
+ * 1. First release of the tables.
+ * 2. Added Medication.createdAt. Room writes this migration itself (an AutoMigration) by
+ *    comparing schemas 1.json and 2.json: it adds the column with its default of 0.
  */
 @Database(
     entities = [
@@ -21,8 +27,9 @@ import androidx.room.TypeConverters
         DoseLog::class,
         HealthEntry::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class VisitWiseDatabase : RoomDatabase() {

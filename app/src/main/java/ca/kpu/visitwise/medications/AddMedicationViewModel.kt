@@ -67,12 +67,13 @@ data class AddMedicationUiState(
  * Holds the add-medication form: keeps the typed input (also in [savedStateHandle]), checks it
  * on Save, and stores the new medication through [repository].
  *
- * @param clock Source of "today", the default start date; tests pass a fixed clock.
+ * @param clock Source of "today", the default start date, and of the time the medication is
+ * added; tests pass a fixed clock.
  */
 class AddMedicationViewModel(
     private val repository: MedicationRepository,
     private val savedStateHandle: SavedStateHandle,
-    clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -172,6 +173,7 @@ class AddMedicationViewModel(
             doseTimes = doseTimes,
             quantityOnHand = parseDecimalInput(quantityOnHand),
             startDate = startDate,
+            createdAt = clock.instant(),
         )
 
     companion object {
@@ -179,13 +181,17 @@ class AddMedicationViewModel(
         private const val KEY_DRAFT = "draft"
 
         /**
-         * Creates this ViewModel with the shared repository from [VisitWiseApp]'s container and
-         * a SavedStateHandle tied to the Activity's saved state.
+         * Creates this ViewModel with the shared repository and clock from [VisitWiseApp]'s
+         * container and a SavedStateHandle tied to the Activity's saved state.
          */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = this[APPLICATION_KEY] as VisitWiseApp
-                AddMedicationViewModel(app.container.medicationRepository, createSavedStateHandle())
+                val container = (this[APPLICATION_KEY] as VisitWiseApp).container
+                AddMedicationViewModel(
+                    container.medicationRepository,
+                    createSavedStateHandle(),
+                    container.clock,
+                )
             }
         }
     }

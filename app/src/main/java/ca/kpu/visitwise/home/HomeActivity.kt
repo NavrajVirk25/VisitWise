@@ -2,39 +2,60 @@ package ca.kpu.visitwise.home
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.appcompat.R as AppCompatR
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.setUpToolbar
+import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.databinding.ActivityHomeBinding
 import ca.kpu.visitwise.databinding.ItemHomeTileBinding
 import ca.kpu.visitwise.medications.AddMedicationActivity
+import ca.kpu.visitwise.medications.DoseState
+import ca.kpu.visitwise.medications.MedicationFormatter
 import ca.kpu.visitwise.medications.MedicationsActivity
+import ca.kpu.visitwise.medications.TodayDose
+import ca.kpu.visitwise.medications.showDoseChangeSnackbar
 import ca.kpu.visitwise.settings.SettingsActivity
 import ca.kpu.visitwise.tracking.HealthLogActivity
 import ca.kpu.visitwise.tracking.PrepareVisitActivity
 import ca.kpu.visitwise.visits.RecordVisitActivity
 import ca.kpu.visitwise.visits.VisitSummaryActivity
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.MaterialColors
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Launcher screen. Greets the user, shows today's medications and the next visit,
+ * Launcher screen. Greets the user, shows today's doses, refill alerts and the next visit,
  * and links to every other screen.
  */
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
+
+    private val viewModel: HomeViewModel by viewModels { HomeViewModel.Factory }
+
+    private lateinit var formatter: MedicationFormatter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,8 +66,10 @@ class HomeActivity : AppCompatActivity() {
         setUpToolbar(binding.appBar.toolbar, R.string.app_name, showUpArrow = false)
         showBrandTitle()
         markHeadings()
+        formatter = MedicationFormatter(this)
         setUpActions()
         setUpTiles()
+        observeState()
     }
 
     override fun onStart() {
@@ -113,6 +136,109 @@ class HomeActivity : AppCompatActivity() {
         binding.buttonAddMedication.setOnClickListener { openAddMedication() }
         binding.cardNextVisit.setOnClickListener { openScreen(PrepareVisitActivity::class.java) }
         binding.buttonRecordVisit.setOnClickListener { openScreen(RecordVisitActivity::class.java) }
+    }
+
+    /** Redraws the medication parts of the screen each time the state changes, while visible. */
+    private fun observeState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect(::render)
+            }
+        }
+    }
+
+    private fun render(state: HomeUiState) {
+        // Both stay hidden while loading, so the empty state never flashes before the data.
+        binding.layoutTodayEmpty.isVisible = !state.isLoading && state.hasNoMedications
+        binding.layoutTodayDoses.isVisible = !state.isLoading && !state.hasNoMedications
+        renderProgress(state)
+        renderNextDose(state.nextDose)
+        renderDosesDone(state)
+        renderRefillAlerts(state.refillAlerts)
+        state.lastChange?.let(::confirmDoseChange)
+    }
+
+    /** "2 of 3 doses taken" and "Adherence this week: 86%"; each is hidden when it has nothing to say. */
+    private fun renderProgress(state: HomeUiState) {
+        binding.textDosesProgress.isVisible = state.totalTodayCount > 0
+        binding.textDosesProgress.text = resources.getQuantityString(
+            R.plurals.home_doses_taken,
+            state.totalTodayCount,
+            state.takenTodayCount,
+            state.totalTodayCount,
+        )
+        val adherence = state.weeklyAdherencePercent
+        binding.textAdherence.isVisible = adherence != null
+        if (adherence != null) {
+            binding.textAdherence.text = getString(R.string.home_adherence_week, adherence)
+        }
+    }
+
+    /**
+     * Shows the next dose to log with its Mark taken and Skip buttons. A missed dose gets the
+     * warning icon and colour and says "Missed" in its text, so colour is never the only sign.
+     */
+    private fun renderNextDose(dose: TodayDose?) {
+        binding.layoutNextDose.isVisible = dose != null
+        if (dose == null) return
+
+        renderNextDoseTime(dose)
+        binding.textNextDoseName.text = formatter.title(dose.medication)
+        binding.textNextDoseAmount.text = formatter.doseAmount(dose.medication)
+        binding.buttonMarkTaken.setOnClickListener { viewModel.markTaken(dose) }
+        binding.buttonSkip.setOnClickListener { viewModel.markSkipped(dose) }
+    }
+
+    /**
+     * "Next dose at 8:00 PM" or "Due now (8:00 PM)" with a clock icon, or "Missed dose at
+     * 8:00 AM" with a warning icon in the warning colour. Both colours are set each time,
+     * because the row may have shown another state before.
+     */
+    private fun renderNextDoseTime(dose: TodayDose) {
+        val time = formatter.doseTime(dose.scheduledAt)
+        val textView = binding.textNextDoseTime
+        if (dose.state == DoseState.MISSED) {
+            val warningColor = ContextCompat.getColor(this, R.color.on_warning)
+            textView.text = getString(R.string.home_missed_dose_at, time)
+            textView.setTextColor(warningColor)
+            binding.imageNextDose.setImageResource(R.drawable.ic_warning)
+            ImageViewCompat.setImageTintList(binding.imageNextDose, ColorStateList.valueOf(warningColor))
+        } else {
+            val textRes = if (dose.state == DoseState.DUE) {
+                R.string.home_due_now_at
+            } else {
+                R.string.home_next_dose_at
+            }
+            textView.text = getString(textRes, time)
+            textView.setTextColor(MaterialColors.getColor(textView, MaterialR.attr.colorOnSurface))
+            binding.imageNextDose.setImageResource(R.drawable.ic_schedule)
+            val primaryColor = MaterialColors.getColor(textView, AppCompatR.attr.colorPrimary)
+            ImageViewCompat.setImageTintList(binding.imageNextDose, ColorStateList.valueOf(primaryColor))
+        }
+    }
+
+    /** "All of today's doses are logged", or "No doses scheduled today" when there were none. */
+    private fun renderDosesDone(state: HomeUiState) {
+        val noDosesToday = state.totalTodayCount == 0
+        binding.layoutDosesDone.isVisible = state.allDosesLogged || noDosesToday
+        binding.imageDosesDone.isVisible = state.allDosesLogged
+        binding.textDosesDone.setText(
+            if (noDosesToday) R.string.home_no_doses_today else R.string.home_all_doses_logged,
+        )
+    }
+
+    /** Lists each refill alert on its own line in the alert strip, or hides the strip. */
+    private fun renderRefillAlerts(alerts: List<RefillAlert>) {
+        binding.cardAlert.isVisible = alerts.isNotEmpty()
+        binding.textAlert.text = alerts.joinToString(separator = "\n") { alert ->
+            getString(R.string.home_alert_refill, alert.medicationName, formatter.shortDate(alert.refillDate))
+        }
+    }
+
+    /** Confirms a dose change with an Undo button, then tells the ViewModel it was shown. */
+    private fun confirmDoseChange(change: DoseChange) {
+        showDoseChangeSnackbar(binding.root, change, anchor = null, onUndo = viewModel::undo)
+        viewModel.changeShown()
     }
 
     private fun setUpTiles() {

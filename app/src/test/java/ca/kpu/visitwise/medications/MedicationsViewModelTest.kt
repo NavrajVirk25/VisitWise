@@ -1,12 +1,12 @@
 package ca.kpu.visitwise.medications
 
 import ca.kpu.visitwise.core.MainDispatcherRule
-import ca.kpu.visitwise.data.local.Medication
+import ca.kpu.visitwise.core.MutableClock
+import ca.kpu.visitwise.core.collectInBackground
+import ca.kpu.visitwise.data.local.DoseStatus
+import ca.kpu.visitwise.data.repository.DoseChangeType
+import ca.kpu.visitwise.data.repository.DoseRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,27 +14,31 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneOffset
 
-/** Checks the list state, refill dates and the stop and delete actions. */
+/** Checks the list state, refill dates, today's dose chips and the card actions. */
 class MedicationsViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
     private val today = LocalDate.of(2026, 11, 4)
-    private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
-    private val dao = FakeMedicationDao()
+    private val clock = MutableClock(Instant.parse("2026-11-04T12:00:00Z"), ZoneOffset.UTC)
+    private val medicationDao = FakeMedicationDao()
+    private val doseLogDao = FakeDoseLogDao()
     private lateinit var viewModel: MedicationsViewModel
 
     // Created here, not as a field initializer: fields are set before the rule swaps the
     // main dispatcher, and the ViewModel starts its database query as soon as it is built.
     @Before
     fun createViewModel() {
-        viewModel = MedicationsViewModel(MedicationRepository(dao), clock)
+        viewModel = MedicationsViewModel(
+            MedicationRepository(medicationDao),
+            DoseRepository(medicationDao, doseLogDao, clock),
+            clock,
+        )
     }
 
     @Test
@@ -47,7 +51,7 @@ class MedicationsViewModelTest {
 
     @Test
     fun noMedications_isEmpty() = runTest {
-        collectState()
+        collectInBackground(viewModel.uiState)
 
         assertTrue(viewModel.uiState.value.isEmpty)
     }
@@ -55,10 +59,10 @@ class MedicationsViewModelTest {
     @Test
     fun medication_getsRefillDateAndSoonFlag() = runTest {
         // 1 tablet twice a day; 10 tablets last 5 days, which is within a week.
-        dao.insert(medication("Metformin", quantityOnHand = 10.0))
+        medicationDao.insert(testMedication("Metformin", startDate = today, quantityOnHand = 10.0))
         // 60 tablets last 30 days.
-        dao.insert(medication("Atorvastatin", quantityOnHand = 60.0))
-        collectState()
+        medicationDao.insert(testMedication("Atorvastatin", startDate = today, quantityOnHand = 60.0))
+        collectInBackground(viewModel.uiState)
 
         val items = viewModel.uiState.value.items
         assertEquals(listOf("Atorvastatin", "Metformin"), items.map { it.medication.name })
@@ -70,8 +74,8 @@ class MedicationsViewModelTest {
 
     @Test
     fun unknownQuantity_hasNoRefillDate() = runTest {
-        dao.insert(medication("Metformin", quantityOnHand = null))
-        collectState()
+        medicationDao.insert(testMedication("Metformin", startDate = today, quantityOnHand = null))
+        collectInBackground(viewModel.uiState)
 
         val item = viewModel.uiState.value.items.single()
         assertEquals(null, item.refillDate)
@@ -79,42 +83,64 @@ class MedicationsViewModelTest {
     }
 
     @Test
+    fun medication_showsTodaysDosesAndWeeklyAdherence() = runTest {
+        val id = medicationDao.insert(testMedication("Metformin", startDate = today.minusDays(1)))
+        val metformin = medicationDao.all.single { it.id == id }
+        doseLogDao.insert(testLog(metformin, at("2026-11-03T08:00:00Z"), DoseStatus.TAKEN))
+        doseLogDao.insert(testLog(metformin, at("2026-11-03T20:00:00Z"), DoseStatus.TAKEN))
+        doseLogDao.insert(testLog(metformin, at("2026-11-04T08:00:00Z"), DoseStatus.SKIPPED))
+        collectInBackground(viewModel.uiState)
+
+        val item = viewModel.uiState.value.items.single()
+        assertEquals(listOf(DoseState.SKIPPED, DoseState.UPCOMING), item.todayDoses.map { it.state })
+        // 2 of the 3 doses due by noon today.
+        assertEquals(67, item.weeklyAdherencePercent)
+    }
+
+    @Test
+    fun doseClick_marksUpcomingTakenThenClearsIt() = runTest {
+        medicationDao.insert(testMedication("Metformin", startDate = today))
+        collectInBackground(viewModel.uiState)
+
+        viewModel.onDoseClick(eveningDose())
+        assertEquals(DoseState.TAKEN, eveningDose().state)
+        assertEquals(DoseChangeType.MARKED_TAKEN, viewModel.uiState.value.lastChange?.type)
+
+        viewModel.onDoseClick(eveningDose())
+        assertEquals(DoseState.UPCOMING, eveningDose().state)
+        val cleared = viewModel.uiState.value.lastChange!!
+        assertEquals(DoseChangeType.CLEARED, cleared.type)
+
+        // Undo puts the removed log back.
+        viewModel.undo(cleared)
+        assertEquals(DoseState.TAKEN, eveningDose().state)
+    }
+
+    @Test
     fun stopTaking_removesFromListButKeepsRow() = runTest {
-        val id = dao.insert(medication("Metformin"))
-        collectState()
+        val id = medicationDao.insert(testMedication("Metformin", startDate = today))
+        collectInBackground(viewModel.uiState)
 
         viewModel.stopTaking(viewModel.uiState.value.items.single().medication)
 
         assertTrue(viewModel.uiState.value.isEmpty)
-        assertFalse(dao.all.single { it.id == id }.active)
+        assertFalse(medicationDao.all.single { it.id == id }.active)
     }
 
     @Test
     fun delete_removesRow() = runTest {
-        dao.insert(medication("Metformin"))
-        collectState()
+        medicationDao.insert(testMedication("Metformin", startDate = today))
+        collectInBackground(viewModel.uiState)
 
         viewModel.delete(viewModel.uiState.value.items.single().medication)
 
         assertTrue(viewModel.uiState.value.isEmpty)
-        assertTrue(dao.all.isEmpty())
+        assertTrue(medicationDao.all.isEmpty())
     }
 
-    /**
-     * uiState only reads the database while someone collects it (WhileSubscribed), as the
-     * Activity does. This collects it for the rest of the test.
-     */
-    private fun TestScope.collectState() {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
-    }
+    /** The only medication's 20:00 dose, as currently shown. */
+    private fun eveningDose(): TodayDose =
+        viewModel.uiState.value.items.single().todayDoses.single { it.scheduledAt == at("2026-11-04T20:00:00Z") }
 
-    private fun medication(name: String, quantityOnHand: Double? = null) = Medication(
-        name = name,
-        doseAmount = 1.0,
-        doseUnit = DoseUnit.TABLET.storageKey,
-        dosesPerDay = 2,
-        doseTimes = listOf(LocalTime.of(8, 0), LocalTime.of(20, 0)),
-        quantityOnHand = quantityOnHand,
-        startDate = today,
-    )
+    private fun at(text: String): Instant = Instant.parse(text)
 }

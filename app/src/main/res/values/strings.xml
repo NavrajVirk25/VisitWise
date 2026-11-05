@@ -12,6 +12,12 @@
 
     <!-- Shared actions -->
     <string name="action_cancel">Cancel</string>
+    <string name="action_undo">Undo</string>
+
+    <!-- Dose logging confirmations, shown in a Snackbar with Undo. %1$s = medication name. -->
+    <string name="dose_change_taken">%1$s marked as taken</string>
+    <string name="dose_change_skipped">%1$s marked as skipped</string>
+    <string name="dose_change_cleared">%1$s dose unmarked</string>
 
     <!-- Home screen -->
     <string name="home_greeting_morning">Good morning</string>
@@ -20,6 +26,26 @@
     <string name="home_today_title">Today</string>
     <string name="home_no_medications">No medications yet</string>
     <string name="home_add_first_medication">Add your first medication</string>
+    <!-- Progress on the Today card. %1$d = doses taken, %2$d = doses scheduled today.
+         The plural is picked by the number scheduled. -->
+    <plurals name="home_doses_taken">
+        <item quantity="one">%1$d of %2$d dose taken</item>
+        <item quantity="other">%1$d of %2$d doses taken</item>
+    </plurals>
+    <!-- %1$d = whole percent, e.g. "Adherence this week: 86%". -->
+    <string name="home_adherence_week">Adherence this week: %1$d%%</string>
+    <!-- %1$s = dose time, e.g. "8:00 PM". -->
+    <string name="home_next_dose_at">Next dose at %1$s</string>
+    <!-- %1$s = dose time. Shown from the dose time until its 60-minute grace period ends. -->
+    <string name="home_due_now_at">Due now (%1$s)</string>
+    <!-- %1$s = dose time. Shown once the grace period has passed and nothing was logged. -->
+    <string name="home_missed_dose_at">Missed dose at %1$s</string>
+    <string name="home_mark_taken">Mark taken</string>
+    <string name="home_skip">Skip</string>
+    <string name="home_all_doses_logged">All of today\'s doses are logged</string>
+    <string name="home_no_doses_today">No doses scheduled today</string>
+    <!-- One line in the alert strip. %1$s = medication name, %2$s = date, e.g. "Nov 6". -->
+    <string name="home_alert_refill">Refill %1$s by %2$s</string>
     <string name="home_next_visit">Next visit</string>
     <string name="home_no_visit_planned">No visit planned</string>
     <string name="home_record_visit">Record a visit</string>
@@ -38,6 +64,17 @@
     <!-- %1$s = date, for example "Nov 24". -->
     <string name="medication_refill_by">Refill by %1$s</string>
     <string name="medication_refill_soon">Refill needed soon</string>
+    <!-- %1$d = whole percent of doses taken over the last 7 days, e.g. "92% this week". -->
+    <string name="medication_adherence_week">%1$d%% this week</string>
+    <!-- Label above the card's row of today's dose chips. -->
+    <string name="medication_today_doses">Today</string>
+    <!-- Screen-reader descriptions of a dose chip. %1$s = dose time, e.g. "8:00 AM".
+         Each says what the dose's state is and what a tap does. -->
+    <string name="medication_dose_upcoming_description">%1$s dose, upcoming. Tap to mark as taken</string>
+    <string name="medication_dose_due_description">%1$s dose, due now. Tap to mark as taken</string>
+    <string name="medication_dose_missed_description">%1$s dose, missed. Tap to mark as taken</string>
+    <string name="medication_dose_taken_description">%1$s dose, taken. Tap to undo</string>
+    <string name="medication_dose_skipped_description">%1$s dose, skipped. Tap to undo</string>
     <!-- Description of a card's menu button for screen readers. %1$s = medication name. -->
     <string name="medication_more_options">More options for %1$s</string>
     <string name="medication_action_stop">Stop taking</string>

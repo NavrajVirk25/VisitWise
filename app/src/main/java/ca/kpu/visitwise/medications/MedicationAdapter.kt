@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.data.local.Medication
+import ca.kpu.visitwise.databinding.ItemDoseStatusChipBinding
 import ca.kpu.visitwise.databinding.ItemMedicationBinding
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
@@ -24,11 +25,13 @@ import com.google.android.material.color.MaterialColors
  * @param formatter Builds the dose and refill text.
  * @param onStopClick Called when "Stop taking" is picked in a card's menu.
  * @param onDeleteClick Called when "Delete" is picked in a card's menu.
+ * @param onDoseClick Called when one of today's dose chips is tapped.
  */
 class MedicationAdapter(
     private val formatter: MedicationFormatter,
     private val onStopClick: (Medication) -> Unit,
     private val onDeleteClick: (Medication) -> Unit,
+    private val onDoseClick: (TodayDose) -> Unit,
 ) : ListAdapter<MedicationListItem, MedicationAdapter.MedicationViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MedicationViewHolder {
@@ -45,16 +48,44 @@ class MedicationAdapter(
         private val binding: ItemMedicationBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        /** Fills the card with [item]'s name, dose, refill date and menu. */
+        /** Fills the card with [item]'s name, dose, today's doses, adherence, refill date and menu. */
         fun bind(item: MedicationListItem) {
             val medication = item.medication
             val context = binding.root.context
             binding.textTitle.text = formatter.title(medication)
             binding.textDose.text = formatter.doseSummary(medication)
+            bindTodayDoses(item.todayDoses)
+            bindAdherence(item.weeklyAdherencePercent)
             bindRefill(item)
             binding.buttonMore.contentDescription =
                 context.getString(R.string.medication_more_options, medication.name)
             binding.buttonMore.setOnClickListener { anchor -> showMenu(anchor, medication) }
+        }
+
+        /**
+         * Shows one chip per dose today. The chips are rebuilt on each bind because a recycled
+         * card may belong to a medication with a different number of doses.
+         */
+        private fun bindTodayDoses(doses: List<TodayDose>) {
+            binding.layoutTodayDoses.isVisible = doses.isNotEmpty()
+            val chipGroup = binding.chipGroupDoses
+            chipGroup.removeAllViews()
+            val inflater = LayoutInflater.from(chipGroup.context)
+            for (dose in doses) {
+                val chip = ItemDoseStatusChipBinding.inflate(inflater, chipGroup, false).root
+                chip.showDose(dose, formatter.doseTime(dose.scheduledAt))
+                chip.setOnClickListener { onDoseClick(dose) }
+                chipGroup.addView(chip)
+            }
+        }
+
+        /** Shows "92% this week", or hides the line when no dose was due this week yet. */
+        private fun bindAdherence(percent: Int?) {
+            binding.textAdherence.isVisible = percent != null
+            if (percent != null) {
+                binding.textAdherence.text =
+                    binding.root.context.getString(R.string.medication_adherence_week, percent)
+            }
         }
 
         /**

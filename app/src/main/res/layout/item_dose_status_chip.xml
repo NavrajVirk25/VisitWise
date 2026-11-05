@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of today's doses on a medication card. DoseChipStyle sets the time, the icon and the
+     colours for the dose's state, and the description screen readers announce. Chips keep a
+     48dp touch area even though they look smaller, so they meet the minimum touch-target size. -->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Material3.Chip.Assist"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:textAppearance="@style/TextAppearance.VisitWise.Button"
+    app:chipIconVisible="true"
+    app:chipStrokeColor="@color/card_stroke"
+    app:ensureMinTouchTargetSize="true"
+    tools:chipIcon="@drawable/ic_check"
+    tools:text="8:00 AM" />
