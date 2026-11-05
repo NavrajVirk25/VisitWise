@@ -16,6 +16,7 @@ import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.databinding.ActivityHomeBinding
 import ca.kpu.visitwise.databinding.ItemHomeTileBinding
+import ca.kpu.visitwise.medications.AddMedicationActivity
 import ca.kpu.visitwise.medications.MedicationsActivity
 import ca.kpu.visitwise.settings.SettingsActivity
 import ca.kpu.visitwise.tracking.HealthLogActivity
@@ -109,7 +110,7 @@ class HomeActivity : AppCompatActivity() {
 
     /** Connects the buttons and cards above the shortcut grid to their screens. */
     private fun setUpActions() {
-        binding.buttonAddMedication.setOnClickListener { openScreen(MedicationsActivity::class.java) }
+        binding.buttonAddMedication.setOnClickListener { openAddMedication() }
         binding.cardNextVisit.setOnClickListener { openScreen(PrepareVisitActivity::class.java) }
         binding.buttonRecordVisit.setOnClickListener { openScreen(RecordVisitActivity::class.java) }
     }
@@ -147,9 +148,22 @@ class HomeActivity : AppCompatActivity() {
         tile.root.setOnClickListener { openScreen(destination) }
     }
 
-    /** The one place this screen starts another Activity. */
+    /** Starts [destination] on top of this screen. */
     private fun openScreen(destination: Class<out Activity>) {
         startActivity(Intent(this, destination))
+    }
+
+    /**
+     * Opens the add-medication form with the medication list underneath it, so saving (or
+     * pressing back or up) lands on the list, which shows the new medication.
+     */
+    private fun openAddMedication() {
+        startActivities(
+            arrayOf(
+                Intent(this, MedicationsActivity::class.java),
+                Intent(this, AddMedicationActivity::class.java),
+            )
+        )
     }
 
     private companion object {
