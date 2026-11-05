@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll). -->
+<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll) and keeps
+     the floating button in the bottom corner. The root is padded by the navigation bar inset
+     in code, so the button always sits above the navigation bar. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,20 +13,81 @@
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <!-- fillViewport stretches the message to the full height so it stays centred. -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll_content"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            style="@style/Widget.VisitWise.EmptyStateText"
+        <!-- Named scroll_content so the app bar lifts when the list scrolls under it.
+             The bottom padding leaves room for the floating button, so it never covers the
+             last card; clipToPadding="false" lets cards scroll through that padding. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scroll_content"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:text="@string/medications_empty" />
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/spacing_small"
+            android:paddingTop="@dimen/spacing_small"
+            android:paddingBottom="@dimen/list_bottom_padding_for_fab"
+            android:visibility="gone"
+            tools:listitem="@layout/item_medication"
+            tools:visibility="visible" />
 
-    </androidx.core.widget.NestedScrollView>
+        <!-- Scrolls so the message stays readable with large font sizes in landscape. -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/layout_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
+
+                <!-- Decorative: the text below explains the empty state. -->
+                <ImageView
+                    android:layout_width="@dimen/empty_state_icon_size"
+                    android:layout_height="@dimen/empty_state_icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_medication"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/text_empty_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:gravity="center"
+                    android:text="@string/medications_empty_title"
+                    android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:gravity="center"
+                    android:text="@string/medications_empty"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+    </FrameLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fab_add_medication"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/spacing_medium"
+        android:text="@string/medications_add"
+        app:icon="@drawable/ic_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -8,6 +8,10 @@
     <string name="health_log_title">Health log</string>
     <string name="prepare_visit_title">Prepare for next visit</string>
     <string name="settings_title">Settings</string>
+    <string name="add_medication_title">Add medication</string>
+
+    <!-- Shared actions -->
+    <string name="action_cancel">Cancel</string>
 
     <!-- Home screen -->
     <string name="home_greeting_morning">Good morning</string>
@@ -20,6 +24,102 @@
     <string name="home_no_visit_planned">No visit planned</string>
     <string name="home_record_visit">Record a visit</string>
     <string name="home_tile_visit_summaries">Visit summaries</string>
+
+    <!-- Medication list -->
+    <string name="medications_add">Add medication</string>
+    <string name="medications_empty_title">Add your first medication</string>
+    <!-- Card title when a strength is entered. %1$s = name, %2$s = strength, e.g. "Metformin 500 mg". -->
+    <string name="medication_name_with_strength">%1$s %2$s</string>
+    <!-- %1$s = amount with unit ("2 tablets"), %2$s = how often ("twice a day"),
+         %3$s = the dose times ("8:00 AM and 8:00 PM"). -->
+    <string name="medication_dose_summary">%1$s, %2$s at %3$s</string>
+    <!-- Amount for a unit the app has no plural for. %1$s = number, %2$s = unit as saved. -->
+    <string name="medication_amount_with_unit">%1$s %2$s</string>
+    <!-- %1$s = date, for example "Nov 24". -->
+    <string name="medication_refill_by">Refill by %1$s</string>
+    <string name="medication_refill_soon">Refill needed soon</string>
+    <!-- Description of a card's menu button for screen readers. %1$s = medication name. -->
+    <string name="medication_more_options">More options for %1$s</string>
+    <string name="medication_action_stop">Stop taking</string>
+    <string name="medication_action_delete">Delete</string>
+    <string name="medication_stop_dialog_title">Stop taking %1$s?</string>
+    <string name="medication_stop_dialog_message">It will be removed from your list of current medications. Its history is kept for your visit notes.</string>
+    <string name="medication_delete_dialog_title">Delete %1$s?</string>
+    <string name="medication_delete_dialog_message">This permanently removes the medication and its dose history. This can\'t be undone.</string>
+
+    <!-- How often, used in the card's dose line. Item n is for n doses a day. -->
+    <string-array name="dose_frequency_phrases">
+        <item>once a day</item>
+        <item>twice a day</item>
+        <item>3 times a day</item>
+        <item>4 times a day</item>
+        <item>5 times a day</item>
+        <item>6 times a day</item>
+    </string-array>
+    <!-- Only used if a medication somehow has more doses a day than the list above covers. -->
+    <plurals name="dose_frequency_fallback">
+        <item quantity="one">%d time a day</item>
+        <item quantity="other">%d times a day</item>
+    </plurals>
+
+    <!-- Dose units. %s = the amount, already formatted for the language, e.g. "2" or "0.5". -->
+    <string name="dose_unit_tablet">tablet</string>
+    <string name="dose_unit_capsule">capsule</string>
+    <string name="dose_unit_millilitre">mL</string>
+    <string name="dose_unit_puff">puff</string>
+    <string name="dose_unit_drop">drop</string>
+    <plurals name="dose_amount_tablet">
+        <item quantity="one">%s tablet</item>
+        <item quantity="other">%s tablets</item>
+    </plurals>
+    <plurals name="dose_amount_capsule">
+        <item quantity="one">%s capsule</item>
+        <item quantity="other">%s capsules</item>
+    </plurals>
+    <plurals name="dose_amount_millilitre">
+        <item quantity="one">%s mL</item>
+        <item quantity="other">%s mL</item>
+    </plurals>
+    <plurals name="dose_amount_puff">
+        <item quantity="one">%s puff</item>
+        <item quantity="other">%s puffs</item>
+    </plurals>
+    <plurals name="dose_amount_drop">
+        <item quantity="one">%s drop</item>
+        <item quantity="other">%s drops</item>
+    </plurals>
+
+    <!-- Add medication form -->
+    <string name="add_medication_name">Medication name</string>
+    <string name="add_medication_strength">Strength (optional)</string>
+    <string name="add_medication_strength_helper">As printed on the label, for example 500 mg</string>
+    <string name="add_medication_dose_amount">Amount per dose</string>
+    <string name="add_medication_dose_amount_helper">How much you take each time, for example 2</string>
+    <string name="add_medication_dose_unit">Unit</string>
+    <string name="add_medication_doses_per_day">How often</string>
+    <string name="add_medication_dose_times">Dose times</string>
+    <string name="add_medication_dose_times_hint">Choose how often first. You can then tap a time to change it.</string>
+    <!-- Screen-reader description of a dose-time chip. %1$d = dose number, %2$s = time. -->
+    <string name="add_medication_dose_time_description">Dose %1$d at %2$s. Change time</string>
+    <!-- %1$d = dose number. -->
+    <string name="add_medication_time_picker_title">Time of dose %1$d</string>
+    <string name="add_medication_quantity">Quantity on hand (optional)</string>
+    <string name="add_medication_quantity_helper">How much you have left. Used to work out your refill date.</string>
+    <string name="add_medication_start_date">Start date</string>
+    <string name="add_medication_save">Save medication</string>
+    <string name="add_medication_error_name">Enter the medication name</string>
+    <string name="add_medication_error_dose_amount">Enter an amount greater than 0</string>
+    <string name="add_medication_error_doses_per_day">Choose how often you take it</string>
+    <string name="add_medication_error_quantity">Enter 0 or more, or leave this empty</string>
+    <!-- Options in the "How often" dropdown. Item n is for n doses a day. -->
+    <string-array name="doses_per_day_options">
+        <item>Once a day</item>
+        <item>Twice a day</item>
+        <item>3 times a day</item>
+        <item>4 times a day</item>
+        <item>5 times a day</item>
+        <item>6 times a day</item>
+    </string-array>
 
     <!-- Empty-state messages -->
     <string name="record_visit_empty">Record your appointment here to get a live transcript of what you and your doctor say.</string>

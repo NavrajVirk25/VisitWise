@@ -18,9 +18,17 @@
     <dimen name="brand_mark_height">28dp</dimen>
     <dimen name="home_tile_icon_size">32dp</dimen>
     <dimen name="home_empty_state_icon_size">40dp</dimen>
+    <dimen name="empty_state_icon_size">64dp</dimen>
 
     <!-- Buttons -->
     <dimen name="primary_button_height">56dp</dimen>
+
+    <!-- Lists and forms -->
+    <!-- Space below a list's last item for the floating button:
+         56dp button + 16dp margin below it + 16dp gap above it. -->
+    <dimen name="list_bottom_padding_for_fab">88dp</dimen>
+    <!-- Widest a form may grow on tablets and in landscape. -->
+    <dimen name="form_max_width">600dp</dimen>
 
     <!-- Text sizes. Body text never goes below 16sp; small labels never below 14sp. -->
     <dimen name="text_size_greeting">28sp</dimen>

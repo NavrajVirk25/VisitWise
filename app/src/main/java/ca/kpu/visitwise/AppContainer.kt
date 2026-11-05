@@ -2,6 +2,7 @@ package ca.kpu.visitwise
 
 import android.content.Context
 import ca.kpu.visitwise.data.local.VisitWiseDatabase
+import ca.kpu.visitwise.data.repository.MedicationRepository
 
 /**
  * Holds the objects that many screens share, such as repositories, the database
@@ -18,4 +19,9 @@ class AppContainer(private val appContext: Context) {
      * for it and screens that never touch the database never build it.
      */
     val database: VisitWiseDatabase by lazy { VisitWiseDatabase.create(appContext) }
+
+    /** The single [MedicationRepository], shared by every medication screen. */
+    val medicationRepository: MedicationRepository by lazy {
+        MedicationRepository(database.medicationDao())
+    }
 }

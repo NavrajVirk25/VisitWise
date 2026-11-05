@@ -54,11 +54,18 @@ fun AppCompatActivity.setUpToolbar(
  *
  * The top inset is skipped because the shared toolbar's AppBarLayout already handles
  * it with android:fitsSystemWindows="true".
+ *
+ * @param includeKeyboard Also pad by the on-screen keyboard's height while it is open. Form
+ * screens need this: drawing edge to edge stops the window shrinking for the keyboard, so
+ * without it the lower fields would stay hidden behind the keyboard.
  */
-fun View.applySystemBarInsetsExceptTop() {
+fun View.applySystemBarInsetsExceptTop(includeKeyboard: Boolean = false) {
+    val keyboard = if (includeKeyboard) WindowInsetsCompat.Type.ime() else 0
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        // Asking for several types returns the largest of them on each side, so the bottom
+        // padding is the keyboard's height when it is open and the navigation bar's otherwise.
         val bars = insets.getInsets(
-            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or keyboard,
         )
         view.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
         // Returned unconsumed so the AppBarLayout inside still receives the top inset.

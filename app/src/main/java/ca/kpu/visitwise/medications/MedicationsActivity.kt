@@ -1,20 +1,40 @@
 package ca.kpu.visitwise.medications
 
+import android.content.Intent
 import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.GridLayoutManager
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.setUpToolbar
+import ca.kpu.visitwise.data.local.Medication
 import ca.kpu.visitwise.databinding.ActivityMedicationsBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 /**
- * Lists the user's medications, with ingredient checks and dose tracking.
- * Placeholder for now: shows only an empty-state message.
+ * Lists the medications the user still takes, each with its dose and refill date, and lets
+ * them add, stop or delete one.
  */
 class MedicationsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMedicationsBinding
+
+    private val viewModel: MedicationsViewModel by viewModels { MedicationsViewModel.Factory }
+
+    private lateinit var adapter: MedicationAdapter
+
+    /** The confirmation dialog on screen, if any, so it can be closed with the Activity. */
+    private var confirmDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,5 +43,81 @@ class MedicationsActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarInsetsExceptTop()
         setUpToolbar(binding.appBar.toolbar, R.string.medications_title, showUpArrow = true)
+        // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
+        ViewCompat.setAccessibilityHeading(binding.textEmptyTitle, true)
+        setUpList()
+        binding.fabAddMedication.setOnClickListener {
+            startActivity(Intent(this, AddMedicationActivity::class.java))
+        }
+        observeState()
+    }
+
+    override fun onDestroy() {
+        // Without this, a dialog left open during rotation would be "leaked": its window would
+        // outlive the Activity it belongs to.
+        confirmDialog?.dismiss()
+        super.onDestroy()
+    }
+
+    /**
+     * Sets up the RecyclerView. The column count comes from resources: one on phones, more on
+     * wide screens such as tablets and landscape, so cards never stretch too wide.
+     */
+    private fun setUpList() {
+        adapter = MedicationAdapter(
+            formatter = MedicationFormatter(this),
+            onStopClick = ::confirmStopTaking,
+            onDeleteClick = ::confirmDelete,
+        )
+        binding.scrollContent.layoutManager =
+            GridLayoutManager(this, resources.getInteger(R.integer.medication_list_columns))
+        binding.scrollContent.adapter = adapter
+    }
+
+    /** Redraws the screen each time the state changes, but only while the screen is visible. */
+    private fun observeState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect(::render)
+            }
+        }
+    }
+
+    private fun render(state: MedicationsUiState) {
+        adapter.submitList(state.items)
+        binding.scrollContent.isVisible = state.items.isNotEmpty()
+        binding.layoutEmpty.isVisible = state.isEmpty
+    }
+
+    private fun confirmStopTaking(medication: Medication) {
+        showConfirmDialog(
+            title = getString(R.string.medication_stop_dialog_title, medication.name),
+            messageRes = R.string.medication_stop_dialog_message,
+            confirmRes = R.string.medication_action_stop,
+        ) { viewModel.stopTaking(medication) }
+    }
+
+    private fun confirmDelete(medication: Medication) {
+        showConfirmDialog(
+            title = getString(R.string.medication_delete_dialog_title, medication.name),
+            messageRes = R.string.medication_delete_dialog_message,
+            confirmRes = R.string.medication_action_delete,
+        ) { viewModel.delete(medication) }
+    }
+
+    /** Asks the user to confirm an action; [onConfirm] runs only if they press [confirmRes]. */
+    private fun showConfirmDialog(
+        title: String,
+        @StringRes messageRes: Int,
+        @StringRes confirmRes: Int,
+        onConfirm: () -> Unit,
+    ) {
+        confirmDialog?.dismiss()
+        confirmDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setMessage(messageRes)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(confirmRes) { _, _ -> onConfirm() }
+            .show()
     }
 }

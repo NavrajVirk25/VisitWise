@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Columns in the medication list. Wider screens (values-w600dp, values-w900dp) use
+         more, so cards never stretch across a whole tablet or landscape screen. -->
+    <integer name="medication_list_columns">1</integer>
+</resources>

@@ -40,6 +40,14 @@
             android:exported="false"
             android:parentActivityName=".home.HomeActivity" />
 
+        <!-- adjustResize makes Android report the keyboard's height to the screen, which
+             pads the form by it so the lower fields can scroll above the keyboard. -->
+        <activity
+            android:name=".medications.AddMedicationActivity"
+            android:exported="false"
+            android:parentActivityName=".medications.MedicationsActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".tracking.HealthLogActivity"
             android:exported="false"
