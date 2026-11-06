@@ -117,7 +117,17 @@ class HomeActivity : AppCompatActivity() {
     /** Shows today's date (weekday, month, day; no year) and the greeting for this hour. */
     private fun showHeader() {
         binding.textDate.text = LocalDate.now().format(dateWithoutYearFormatter())
-        binding.textGreeting.setText(greetingFor(LocalTime.now().hour))
+        renderGreeting(viewModel.uiState.value.firstName)
+    }
+
+    /** "Good evening, Jordan", or just "Good evening" when no first name is set. */
+    private fun renderGreeting(firstName: String?) {
+        val greeting = getString(greetingFor(LocalTime.now().hour))
+        binding.textGreeting.text = if (firstName == null) {
+            greeting
+        } else {
+            getString(R.string.home_greeting_with_name, greeting, firstName)
+        }
     }
 
     /**
@@ -139,7 +149,7 @@ class HomeActivity : AppCompatActivity() {
         binding.buttonRecordVisit.setOnClickListener { openScreen(RecordVisitActivity::class.java) }
     }
 
-    /** Redraws the medication and next-visit parts of the screen each time the state changes, while visible. */
+    /** Redraws everything below the date each time the state changes, while visible. */
     private fun observeState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -149,6 +159,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun render(state: HomeUiState) {
+        renderGreeting(state.firstName)
         // Both stay hidden while loading, so the empty state never flashes before the data.
         binding.layoutTodayEmpty.isVisible = !state.isLoading && state.hasNoMedications
         binding.layoutTodayDoses.isVisible = !state.isLoading && !state.hasNoMedications

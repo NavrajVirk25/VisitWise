@@ -2,6 +2,7 @@ package ca.kpu.visitwise.tracking
 
 import android.content.Context
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.data.local.HealthEntry
 import ca.kpu.visitwise.data.local.HealthEntryType
@@ -53,6 +54,14 @@ class HealthFormatter(private val context: Context) {
             context.getString(R.string.health_summary_average, reading(type, average.value, average.secondaryValue))
         }
 
+    /** "BMI 24.1 (normal range)". The decimal always shows, so 24 reads as "24.0". */
+    fun bmi(bmi: BmiReading): String {
+        val number = NumberFormat.getNumberInstance(locale)
+            .apply { minimumFractionDigits = BMI_DECIMALS; maximumFractionDigits = BMI_DECIMALS }
+            .format(bmi.value)
+        return context.getString(R.string.health_summary_bmi, number, context.getString(rangeTextFor(bmi.category)))
+    }
+
     /** When an entry was recorded, such as "Nov 4, 8:30 AM", adding the year when it is not this year. */
     fun dateTime(instant: Instant): String {
         val dateTime = instant.atZone(ZoneId.systemDefault())
@@ -69,6 +78,14 @@ class HealthFormatter(private val context: Context) {
 
     /** A form limit such as "2" or "37.5", for error messages. */
     fun limit(value: Double): String = number(value, MAX_LIMIT_DECIMALS)
+
+    @StringRes
+    private fun rangeTextFor(category: BmiCategory): Int = when (category) {
+        BmiCategory.UNDERWEIGHT -> R.string.health_bmi_underweight
+        BmiCategory.NORMAL -> R.string.health_bmi_normal
+        BmiCategory.OVERWEIGHT -> R.string.health_bmi_overweight
+        BmiCategory.OBESE -> R.string.health_bmi_obese
+    }
 
     /** "128/82 mmHg" for blood pressure, "72 bpm" for one number. */
     private fun reading(type: HealthEntryType, value: Double?, secondaryValue: Double?): String {
@@ -108,5 +125,8 @@ class HealthFormatter(private val context: Context) {
 
         /** Enough for every limit in [HealthInputLimits]. */
         const val MAX_LIMIT_DECIMALS = 1
+
+        /** BMI is always shown to one decimal place. */
+        const val BMI_DECIMALS = 1
     }
 }

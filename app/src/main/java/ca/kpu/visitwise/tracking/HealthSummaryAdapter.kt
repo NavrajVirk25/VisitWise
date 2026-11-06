@@ -13,11 +13,12 @@ import ca.kpu.visitwise.databinding.ItemHealthSummaryBinding
 
 /**
  * What the top of the health log list shows for the selected [type]: the [summary] card, or the
- * empty state when [HealthSummary.latest] is null.
+ * empty state when [HealthSummary.latest] is null. [bmi] is shown when it is not null.
  */
 data class HealthLogHeader(
     val type: HealthEntryType,
     val summary: HealthSummary,
+    val bmi: BmiReading? = null,
 )
 
 /**
@@ -64,7 +65,13 @@ class HealthSummaryAdapter(
                 binding.textLatestValue.text = formatter.latest(latest)
                 binding.textLatestTime.text = formatter.dateTime(latest.recordedAt)
                 bindWeek(header.type, header.summary)
+                bindBmi(header.bmi)
             }
+        }
+
+        private fun bindBmi(bmi: BmiReading?) {
+            binding.textBmi.isVisible = bmi != null
+            if (bmi != null) binding.textBmi.text = formatter.bmi(bmi)
         }
 
         private fun bindEmpty(type: HealthEntryType) {

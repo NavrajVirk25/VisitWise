@@ -11,6 +11,7 @@ import ca.kpu.visitwise.core.minuteTicker
 import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.data.repository.DoseRepository
 import ca.kpu.visitwise.data.repository.NextVisit
+import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
 import ca.kpu.visitwise.medications.DoseLogActions
 import ca.kpu.visitwise.medications.DoseOverview
@@ -48,6 +49,7 @@ data class RefillAlert(val medicationName: String, val refillDate: LocalDate)
  * @property lastChange A dose change to confirm with a Snackbar, or null.
  * @property nextVisitDate Day of the next planned visit, or null when none is planned.
  * @property readyQuestionCount Questions written for the next visit and not yet asked.
+ * @property firstName The patient's first name for the greeting, or null when it is not set.
  */
 data class HomeUiState(
     val isLoading: Boolean = true,
@@ -60,6 +62,7 @@ data class HomeUiState(
     val lastChange: DoseChange? = null,
     val nextVisitDate: LocalDate? = null,
     val readyQuestionCount: Int = 0,
+    val firstName: String? = null,
 ) {
     /** True when there were doses today and all of them are logged. */
     val allDosesLogged: Boolean get() = totalTodayCount > 0 && nextDose == null
@@ -74,13 +77,14 @@ data class HomeUiState(
 class HomeViewModel(
     doseRepository: DoseRepository,
     private val visitRepository: VisitRepository,
+    profileRepository: ProfileRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
     private val doseActions = DoseLogActions(doseRepository, viewModelScope)
 
     /**
-     * Home's state, rebuilt when doses or visits change and every minute.
+     * Home's state, rebuilt when doses, visits or the profile change and every minute.
      *
      * WhileSubscribed keeps the queries and the ticker running for 5 seconds after the screen
      * stops, so a rotation does not restart them, but they stop when the app is in the background.
@@ -90,6 +94,7 @@ class HomeViewModel(
             observeDoseOverview(doseRepository, clock),
             doseActions.lastChange,
             observeNextVisit(),
+            profileRepository.observeProfile().map { it.firstName },
             ::toUiState,
         )
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HomeUiState())
@@ -119,7 +124,12 @@ class HomeViewModel(
             .distinctUntilChanged()
             .flatMapLatest { today -> visitRepository.observeNextVisit(today) }
 
-    private fun toUiState(overview: DoseOverview, lastChange: DoseChange?, nextVisit: NextVisit): HomeUiState {
+    private fun toUiState(
+        overview: DoseOverview,
+        lastChange: DoseChange?,
+        nextVisit: NextVisit,
+        firstName: String?,
+    ): HomeUiState {
         val doses = overview.todayDoses
         return HomeUiState(
             isLoading = false,
@@ -132,6 +142,7 @@ class HomeViewModel(
             lastChange = lastChange,
             nextVisitDate = nextVisit.plannedVisit?.date,
             readyQuestionCount = nextVisit.openQuestions.size,
+            firstName = firstName,
         )
     }
 
@@ -156,7 +167,12 @@ class HomeViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as VisitWiseApp).container
-                HomeViewModel(container.doseRepository, container.visitRepository, container.clock)
+                HomeViewModel(
+                    container.doseRepository,
+                    container.visitRepository,
+                    container.profileRepository,
+                    container.clock,
+                )
             }
         }
     }

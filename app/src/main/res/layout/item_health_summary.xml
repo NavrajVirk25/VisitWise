@@ -64,6 +64,18 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="5 entries in the last 7 days" />
 
+            <!-- Weight only, and only when a height is set. -->
+            <TextView
+                android:id="@+id/text_bmi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xsmall"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurface"
+                android:visibility="gone"
+                tools:text="BMI 24.1 (normal range)"
+                tools:visibility="visible" />
+
             <!-- Hidden for weight, which has no usual range. -->
             <TextView
                 android:id="@+id/text_flagged"

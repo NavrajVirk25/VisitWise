@@ -1,5 +1,6 @@
 package ca.kpu.visitwise.home
 
+import ca.kpu.visitwise.core.FakePreferencesDataStore
 import ca.kpu.visitwise.core.MainDispatcherRule
 import ca.kpu.visitwise.core.MutableClock
 import ca.kpu.visitwise.core.collectInBackground
@@ -7,6 +8,8 @@ import ca.kpu.visitwise.data.local.DoseStatus
 import ca.kpu.visitwise.data.local.Medication
 import ca.kpu.visitwise.data.repository.DoseChangeType
 import ca.kpu.visitwise.data.repository.DoseRepository
+import ca.kpu.visitwise.data.repository.Profile
+import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
 import ca.kpu.visitwise.medications.DoseState
 import ca.kpu.visitwise.medications.FakeDoseLogDao
@@ -43,6 +46,7 @@ class HomeViewModelTest {
     private val medicationDao = FakeMedicationDao()
     private val doseLogDao = FakeDoseLogDao()
     private val visitTables = FakeVisitTables()
+    private val profileRepository = ProfileRepository(FakePreferencesDataStore())
     private lateinit var viewModel: HomeViewModel
 
     // Created here, not as a field initializer: fields are set before the rule swaps the
@@ -52,6 +56,7 @@ class HomeViewModelTest {
         viewModel = HomeViewModel(
             DoseRepository(medicationDao, doseLogDao, clock),
             VisitRepository(visitTables.visitDao, visitTables.visitItemDao),
+            profileRepository,
             clock,
         )
     }
@@ -210,6 +215,24 @@ class HomeViewModelTest {
         moveClockTo("2026-11-05T00:00:30Z")
 
         assertNull(viewModel.uiState.value.nextVisitDate)
+    }
+
+    @Test
+    fun noFirstName_greetsWithoutOne() = runTest {
+        collectInBackground(viewModel.uiState)
+
+        assertNull(viewModel.uiState.value.firstName)
+    }
+
+    @Test
+    fun firstName_isShownAndFollowsChanges() = runTest {
+        profileRepository.replace(Profile(firstName = "Jordan"))
+        collectInBackground(viewModel.uiState)
+        assertEquals("Jordan", viewModel.uiState.value.firstName)
+
+        profileRepository.replace(Profile())
+
+        assertNull(viewModel.uiState.value.firstName)
     }
 
     /**
