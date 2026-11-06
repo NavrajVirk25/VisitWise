@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import java.time.Instant
 
 /**
  * In-memory stand-in for Room's [HealthEntryDao], so ViewModel tests run on the JVM without a
@@ -37,8 +38,14 @@ class FakeHealthEntryDao : HealthEntryDao {
     }
 
     override fun observeByType(type: HealthEntryType): Flow<List<HealthEntry>> =
-        entries.map { list ->
-            list.filter { it.type == type }
-                .sortedWith(compareByDescending<HealthEntry> { it.recordedAt }.thenByDescending { it.id })
-        }
+        entries.map { list -> list.filter { it.type == type }.sortedWith(NEWEST_FIRST) }
+
+    override fun observeRecordedSince(from: Instant): Flow<List<HealthEntry>> =
+        entries.map { list -> list.filter { !it.recordedAt.isBefore(from) }.sortedWith(NEWEST_FIRST) }
+
+    private companion object {
+        /** Same order as the real queries: newest first, and the later-saved entry first on a tie. */
+        val NEWEST_FIRST: Comparator<HealthEntry> =
+            compareByDescending<HealthEntry> { it.recordedAt }.thenByDescending { it.id }
+    }
 }

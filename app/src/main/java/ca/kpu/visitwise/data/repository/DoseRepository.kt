@@ -54,6 +54,13 @@ class DoseRepository(
         return observeRecords(startOf(firstDay), startOf(today.plusDays(1)))
     }
 
+    /**
+     * Active medications and the logs from the start of [firstDay] to the end of the day that
+     * contains [now]. Emits after every change.
+     */
+    fun observeFromDay(firstDay: LocalDate, now: Instant): Flow<DoseRecords> =
+        observeRecords(startOf(firstDay), startOf(today(now).plusDays(1)))
+
     /** Logs the dose of [medicationId] due at [scheduledAt] as taken now, and returns the saved log. */
     suspend fun markTaken(medicationId: Long, scheduledAt: Instant): DoseLog =
         save(

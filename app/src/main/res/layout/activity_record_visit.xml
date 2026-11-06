@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll). -->
+<!-- Record-visit form (typed notes). Every input has saveEnabled="false": RecordVisitViewModel
+     keeps the typed values and puts them back after rotation, so the views must not restore
+     their own copy as well. importantForAutofill="no" keeps health details away from autofill
+     services. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,19 +14,284 @@
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <!-- fillViewport stretches the message to the full height so it stays centred. -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            style="@style/Widget.VisitWise.EmptyStateText"
+        <!-- The ConstraintLayout centres the form and caps its width on tablets and in
+             landscape, where full-width text fields would be hard to read. -->
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:text="@string/record_visit_empty" />
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_medium"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/form_max_width">
+
+                <!-- Shown when a planned visit is due today or earlier. Asks whether this is that
+                     visit; after Yes it says that saving will complete it. The live region makes
+                     TalkBack read it out when it appears. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_planned"
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_medium"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_planned_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Is this your visit planned for Nov 22?" />
+
+                        <TextView
+                            android:id="@+id/text_planned_reason"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Blood pressure check" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:gravity="end"
+                            android:orientation="horizontal">
+
+                            <!-- "No" before Yes; after Yes it reads "Not this visit". -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_planned_no"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/record_visit_planned_no"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_planned_yes"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_small"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/record_visit_planned_yes"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Read-only field that opens a date picker. It stays focusable for keyboard
+                     users, but a tap goes straight to the click instead of focusing it first. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_date"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/visit_field_date"
+                    app:startIconDrawable="@drawable/ic_event">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_date"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:cursorVisible="false"
+                        android:focusableInTouchMode="false"
+                        android:importantForAutofill="no"
+                        android:inputType="none"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- The counter's limit is set in code from VisitInputLimits, so it is defined once. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_reason"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:hint="@string/visit_field_reason"
+                    app:counterEnabled="true"
+                    app:helperText="@string/visit_field_reason_helper">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_reason"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- The helper text tells the user the name stays on the phone and is never sent
+                     to the AI summary. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_doctor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:hint="@string/visit_field_doctor"
+                    app:counterEnabled="true"
+                    app:helperText="@string/visit_field_doctor_helper">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_doctor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="textPersonName|textCapWords"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Week 4: the live transcription card goes here, above the notes, so the
+                     transcript and the patient's own notes sit together. -->
+
+                <!-- Grows from 3 to 5 lines, then scrolls inside itself; RecordVisitActivity lets
+                     it take the scroll gesture from the page while it has more lines to show. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_notes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:hint="@string/visit_field_notes"
+                    app:helperText="@string/visit_field_notes_helper">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_notes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:maxLines="5"
+                        android:minLines="3"
+                        android:saveEnabled="false"
+                        android:scrollbars="vertical" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/text_follow_ups_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:text="@string/record_visit_follow_ups_title"
+                    android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xsmall"
+                    android:text="@string/record_visit_follow_ups_hint"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <!-- Follow-ups added so far. It scrolls with the page, so it does not scroll by
+                     itself (nestedScrollingEnabled="false"). -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/list_follow_ups"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:nestedScrollingEnabled="false"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="2"
+                    tools:listitem="@layout/item_follow_up_draft" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_new_follow_up"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:hint="@string/record_visit_new_follow_up"
+                    app:counterEnabled="true">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_new_follow_up"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- The clear button at the end only shows once a due date is picked. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_new_follow_up_due"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:hint="@string/record_visit_due_date"
+                    app:endIconContentDescription="@string/record_visit_clear_due_date"
+                    app:endIconDrawable="@drawable/ic_close"
+                    app:endIconMode="custom"
+                    app:startIconDrawable="@drawable/ic_event">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_new_follow_up_due"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:cursorVisible="false"
+                        android:focusableInTouchMode="false"
+                        android:importantForAutofill="no"
+                        android:inputType="none"
+                        android:saveEnabled="false" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_add_follow_up"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:text="@string/record_visit_add_follow_up"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                    app:icon="@drawable/ic_add" />
+
+                <!-- Insets removed so the button really is 56dp tall, matching the other
+                     primary buttons. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_save"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/primary_button_height"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/record_visit_save"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                    app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
+
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.core.widget.NestedScrollView>
 

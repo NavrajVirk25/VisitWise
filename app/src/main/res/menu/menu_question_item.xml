@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Actions in each question's overflow (three-dot) menu on the prepare screen. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_edit_question"
+        android:title="@string/action_edit" />
+
+    <item
+        android:id="@+id/action_delete_question"
+        android:title="@string/action_delete" />
+
+</menu>

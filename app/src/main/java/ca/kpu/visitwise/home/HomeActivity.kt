@@ -23,6 +23,7 @@ import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.setUpToolbar
+import ca.kpu.visitwise.core.shortDateText
 import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.databinding.ActivityHomeBinding
 import ca.kpu.visitwise.databinding.ItemHomeTileBinding
@@ -138,7 +139,7 @@ class HomeActivity : AppCompatActivity() {
         binding.buttonRecordVisit.setOnClickListener { openScreen(RecordVisitActivity::class.java) }
     }
 
-    /** Redraws the medication parts of the screen each time the state changes, while visible. */
+    /** Redraws the medication and next-visit parts of the screen each time the state changes, while visible. */
     private fun observeState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -155,7 +156,24 @@ class HomeActivity : AppCompatActivity() {
         renderNextDose(state.nextDose)
         renderDosesDone(state)
         renderRefillAlerts(state.refillAlerts)
+        renderNextVisit(state)
         state.lastChange?.let(::confirmDoseChange)
+    }
+
+    /** "Nov 22 · 3 questions ready", "Nov 22 · No questions yet", or "No visit planned". */
+    private fun renderNextVisit(state: HomeUiState) {
+        val date = state.nextVisitDate
+        if (date == null) {
+            binding.textNextVisit.setText(R.string.home_no_visit_planned)
+            return
+        }
+        val count = state.readyQuestionCount
+        val questions = if (count == 0) {
+            getString(R.string.home_no_questions_yet)
+        } else {
+            resources.getQuantityString(R.plurals.home_questions_ready, count, count)
+        }
+        binding.textNextVisit.text = getString(R.string.home_next_visit_summary, shortDateText(date), questions)
     }
 
     /** "2 of 3 doses taken" and "Adherence this week: 86%"; each is hidden when it has nothing to say. */

@@ -25,15 +25,26 @@
             </intent-filter>
         </activity>
 
+        <!-- adjustResize makes Android report the keyboard's height to the screen, which
+             pads the form by it so the lower fields can scroll above the keyboard. -->
         <activity
             android:name=".visits.RecordVisitActivity"
             android:exported="false"
-            android:parentActivityName=".home.HomeActivity" />
+            android:parentActivityName=".home.HomeActivity"
+            android:windowSoftInputMode="adjustResize" />
 
+        <!-- singleTop lets the details screen's up arrow return to the existing list instead
+             of creating a second copy of it. -->
         <activity
             android:name=".visits.VisitSummaryActivity"
             android:exported="false"
+            android:launchMode="singleTop"
             android:parentActivityName=".home.HomeActivity" />
+
+        <activity
+            android:name=".visits.VisitDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".visits.VisitSummaryActivity" />
 
         <activity
             android:name=".medications.MedicationsActivity"
@@ -64,10 +75,12 @@
             android:parentActivityName=".tracking.HealthLogActivity"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- adjustResize: the plan and question fields must scroll above the keyboard. -->
         <activity
             android:name=".tracking.PrepareVisitActivity"
             android:exported="false"
-            android:parentActivityName=".home.HomeActivity" />
+            android:parentActivityName=".home.HomeActivity"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".settings.SettingsActivity"

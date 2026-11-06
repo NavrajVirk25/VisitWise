@@ -31,6 +31,9 @@
     <dimen name="form_max_width">600dp</dimen>
     <!-- Widest a single-column list may grow, so rows do not stretch across a tablet. -->
     <dimen name="list_max_width">720dp</dimen>
+    <!-- Width of a checkbox's box and its gap, so a line under a checklist item's text lines up
+         with that text. -->
+    <dimen name="checklist_text_inset">32dp</dimen>
 
     <!-- Text sizes. Body text never goes below 16sp; small labels never below 14sp. -->
     <dimen name="text_size_greeting">28sp</dimen>
