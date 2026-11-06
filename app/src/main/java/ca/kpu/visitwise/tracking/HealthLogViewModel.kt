@@ -12,6 +12,8 @@ import ca.kpu.visitwise.VisitWiseApp
 import ca.kpu.visitwise.data.local.HealthEntry
 import ca.kpu.visitwise.data.local.HealthEntryType
 import ca.kpu.visitwise.data.repository.HealthRepository
+import ca.kpu.visitwise.data.repository.Profile
+import ca.kpu.visitwise.data.repository.ProfileRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.LocalDate
 
 /** One row in the health log list: an entry and how it compares with the usual range. */
 data class HealthLogItem(
@@ -39,6 +42,8 @@ data class HealthLogItem(
  * @property items Entries of [selectedType], newest first.
  * @property summary The summary card's numbers, or null while loading.
  * @property deletedEntry An entry that was just deleted, to confirm in a Snackbar with Undo.
+ * @property bmi BMI from the latest weight, or null unless weight is selected, a weight and a
+ * height are known, and the adult ranges apply to the patient's age.
  */
 data class HealthLogUiState(
     val selectedType: HealthEntryType = HealthEntryType.BLOOD_PRESSURE,
@@ -46,6 +51,7 @@ data class HealthLogUiState(
     val items: List<HealthLogItem> = emptyList(),
     val summary: HealthSummary? = null,
     val deletedEntry: HealthEntry? = null,
+    val bmi: BmiReading? = null,
 ) {
     /** True once loading has finished and there are no entries of [selectedType]. */
     val isEmpty: Boolean get() = !isLoading && items.isEmpty()
@@ -61,6 +67,7 @@ data class HealthLogUiState(
  */
 class HealthLogViewModel(
     private val repository: HealthRepository,
+    profileRepository: ProfileRepository,
     private val savedStateHandle: SavedStateHandle,
     private val clock: Clock,
 ) : ViewModel() {
@@ -71,14 +78,18 @@ class HealthLogViewModel(
     private val deletedEntry = MutableStateFlow<HealthEntry?>(null)
 
     /**
-     * The screen's state, rebuilt whenever the selected type or its entries change.
+     * The screen's state, rebuilt whenever the selected type, its entries or the profile change.
      *
      * WhileSubscribed keeps the query running for 5 seconds after the screen stops, so a
      * rotation does not restart it, but a longer trip away does.
      */
     val uiState: StateFlow<HealthLogUiState> =
-        combine(observeEntriesOfSelectedType(), deletedEntry) { state, deleted ->
-            state.copy(deletedEntry = deleted)
+        combine(
+            observeEntriesOfSelectedType(),
+            deletedEntry,
+            profileRepository.observeProfile(),
+        ) { state, deleted, profile ->
+            state.copy(deletedEntry = deleted, bmi = bmiFor(state, profile))
         }
             .stateIn(
                 viewModelScope,
@@ -118,6 +129,15 @@ class HealthLogViewModel(
             repository.observeByType(type).map { entries -> loadedState(type, entries) }
         }
 
+    /** BMI from the latest weight in [state], or null if it does not apply or a number is missing. */
+    private fun bmiFor(state: HealthLogUiState, profile: Profile): BmiReading? {
+        val heightCm = profile.heightCm
+        if (state.selectedType != HealthEntryType.WEIGHT || heightCm == null) return null
+        if (!adultBmiApplies(profile.birthYear, LocalDate.now(clock))) return null
+        val weightKg = state.summary?.latest?.value ?: return null
+        return bmiReading(weightKg, heightCm)
+    }
+
     private fun loadedState(type: HealthEntryType, entries: List<HealthEntry>): HealthLogUiState =
         HealthLogUiState(
             selectedType = type,
@@ -140,7 +160,12 @@ class HealthLogViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as VisitWiseApp).container
-                HealthLogViewModel(container.healthRepository, createSavedStateHandle(), container.clock)
+                HealthLogViewModel(
+                    container.healthRepository,
+                    container.profileRepository,
+                    createSavedStateHandle(),
+                    container.clock,
+                )
             }
         }
     }

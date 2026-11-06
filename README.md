@@ -16,7 +16,7 @@ The AI explains and organizes; it never diagnoses.
 
 | Tier | Features | Status |
 | --- | --- | --- |
-| Must | 7 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Skeleton and Home done; features in progress |
+| Must | 7 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Done |
 | Should | Live transcription with a Doctor / Patient toggle and paste-transcript fallback; Gemini visit summary; Health Canada drug lookup with duplicate-ingredient and allergy warnings; MedlinePlus explanations; privacy scrub; trend charts; dose reminders; app lock (fingerprint, face or phone PIN); unit tests | Planned |
 | Could | AI-suggested questions; one-page PDF summary for the doctor; dark theme | Planned if time allows |
 
@@ -28,7 +28,7 @@ Home · Record Visit · Visit Summary · Medications · Health Log · Prepare Ne
 
 - Kotlin, XML layouts with View Binding, Material 3
 - Architecture: Activity → ViewModel → Repository → Room / online services
-- Room, Retrofit + Gson, Kotlin coroutines and Flow, WorkManager, MPAndroidChart
+- Room, DataStore Preferences, Retrofit + kotlinx.serialization, Kotlin coroutines and Flow, WorkManager, MPAndroidChart
 - Manual dependency injection through `AppContainer` in `VisitWiseApp`
 - Minimum SDK 26 (Android 8.0)
 
@@ -41,6 +41,8 @@ app/src/main/java/ca/kpu/visitwise/
 ├── medications/   Medications
 ├── tracking/      Health Log, Prepare Next Visit
 ├── settings/      Settings
+├── data/          Room tables and DAOs (local/), repositories (repository/)
+├── demo/          Fictional demo patient, loaded from Settings in debug builds
 ├── core/          Shared helpers (toolbar, edge-to-edge insets)
 ├── AppContainer.kt
 └── VisitWiseApp.kt

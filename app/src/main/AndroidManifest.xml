@@ -82,10 +82,12 @@
             android:parentActivityName=".home.HomeActivity"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- adjustResize: the profile and allergy fields must scroll above the keyboard. -->
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
-            android:parentActivityName=".home.HomeActivity" />
+            android:parentActivityName=".home.HomeActivity"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

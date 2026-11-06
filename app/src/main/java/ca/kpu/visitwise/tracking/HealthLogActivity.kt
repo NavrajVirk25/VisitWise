@@ -86,7 +86,7 @@ class HealthLogActivity : AppCompatActivity() {
 
     private fun render(state: HealthLogUiState) {
         val summary = state.summary
-        val header = if (state.isLoading || summary == null) null else HealthLogHeader(state.selectedType, summary)
+        val header = if (state.isLoading || summary == null) null else HealthLogHeader(state.selectedType, summary, state.bmi)
         summaryAdapter.submitList(listOfNotNull(header))
         entryAdapter.submitList(state.items)
         binding.fabAddEntry.setText(textFor(state.selectedType).addButton)

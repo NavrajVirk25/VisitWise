@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Centred placeholder message shown on screens that have no content yet. -->
-    <style name="Widget.VisitWise.EmptyStateText" parent="">
-        <item name="android:gravity">center</item>
-        <item name="android:padding">@dimen/spacing_large</item>
-        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-    </style>
-
     <!-- Outlined card used across the app, so every card has the same corners and border. -->
     <style name="Widget.VisitWise.Card.Outlined" parent="Widget.Material3.CardView.Outlined">
         <item name="cardBackgroundColor">?attr/colorSurface</item>
@@ -21,6 +13,22 @@
         <item name="android:textAppearance">@style/TextAppearance.VisitWise.Button</item>
         <item name="ensureMinTouchTargetSize">true</item>
         <item name="chipBackgroundColor">@color/chip_filter_background</item>
+    </style>
+
+    <!-- An item that can be removed from a list. It is drawn 48dp tall, and the icon's padding
+         widens its tap area, so the remove icon meets the minimum touch-target size on its own.
+         Only the remove icon reacts to touch, so the chip itself is neither checkable nor
+         clickable. -->
+    <style name="Widget.VisitWise.Chip.Allergy" parent="Widget.Material3.Chip.Input">
+        <item name="android:textAppearance">@style/TextAppearance.VisitWise.Button</item>
+        <item name="android:checkable">false</item>
+        <item name="android:clickable">false</item>
+        <item name="chipMinHeight">@dimen/min_touch_target</item>
+        <item name="chipStrokeColor">@color/card_stroke</item>
+        <item name="closeIcon">@drawable/ic_close</item>
+        <item name="closeIconSize">@dimen/icon_size_small</item>
+        <item name="closeIconStartPadding">@dimen/spacing_small</item>
+        <item name="closeIconEndPadding">@dimen/spacing_small</item>
     </style>
 
     <!-- Text appearances. Each starts from a Material 3 type style and sets its size

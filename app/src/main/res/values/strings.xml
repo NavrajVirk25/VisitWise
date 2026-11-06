@@ -31,6 +31,8 @@
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>
     <string name="home_greeting_evening">Good evening</string>
+    <!-- %1$s = greeting, e.g. "Good evening"; %2$s = first name. -->
+    <string name="home_greeting_with_name">%1$s, %2$s</string>
     <string name="home_today_title">Today</string>
     <string name="home_no_medications">No medications yet</string>
     <string name="home_add_first_medication">Add your first medication</string>
@@ -207,6 +209,12 @@
     <!-- %1$s = average severity, e.g. "5.5". -->
     <string name="health_summary_average_severity">7-day average severity: %1$s of 10</string>
     <string name="health_summary_no_average">No entries in the last 7 days</string>
+    <!-- %1$s = BMI to 1 decimal place, %2$s = one of the health_bmi_ ranges below. -->
+    <string name="health_summary_bmi">BMI %1$s (%2$s)</string>
+    <string name="health_bmi_underweight">underweight range</string>
+    <string name="health_bmi_normal">normal range</string>
+    <string name="health_bmi_overweight">overweight range</string>
+    <string name="health_bmi_obese">obese range</string>
     <plurals name="health_summary_count">
         <item quantity="one">%d entry in the last 7 days</item>
         <item quantity="other">%d entries in the last 7 days</item>
@@ -353,7 +361,66 @@
     <string name="prepare_since_follow_up_line_due">• %1$s (due %2$s)</string>
     <string name="prepare_since_no_visit">After you record your first visit, this page will also show how things have gone since then: medication doses taken, readings outside the usual range and open follow-ups.</string>
 
+    <!-- Settings: profile -->
+    <string name="settings_profile_title">Profile</string>
+    <string name="settings_first_name">First name (optional)</string>
+    <string name="settings_birth_year">Birth year (optional)</string>
+    <string name="settings_height">Height (optional)</string>
+    <string name="settings_unit_cm">cm</string>
+    <!-- Worked out from the birth year only, so it is approximate. -->
+    <plurals name="settings_approximate_age">
+        <item quantity="one">About %d year old</item>
+        <item quantity="other">About %d years old</item>
+    </plurals>
+    <string name="settings_save_profile">Save profile</string>
+    <string name="settings_profile_saved">Profile saved</string>
+    <string name="settings_profile_save_failed">Couldn\'t save your profile. Try again.</string>
+    <!-- %1$d = earliest year, %2$d = this year. -->
+    <string name="settings_error_birth_year">Enter a year from %1$d to %2$d</string>
+    <!-- %1$d = shortest height, %2$d = tallest height, both in centimetres. -->
+    <string name="settings_error_height">Enter a whole number from %1$d to %2$d</string>
+
+    <!-- Settings: allergies -->
+    <string name="settings_allergies_title">Allergies</string>
+    <string name="settings_allergies_helper">Saved on this phone. Warnings about medicines that contain these come in a later version.</string>
+    <string name="settings_new_allergy">New allergy</string>
+    <string name="settings_add_allergy">Add allergy</string>
+    <!-- Screen-reader description of a chip's remove icon. %1$s = the allergy. -->
+    <string name="settings_remove_allergy">Remove %1$s</string>
+    <string name="settings_allergy_save_failed">Couldn\'t update your allergies. Try again.</string>
+    <string name="settings_error_allergy_blank">Enter an allergy</string>
+    <string name="settings_error_allergy_duplicate">This allergy is already in your list</string>
+    <!-- %d = the most allergies allowed. -->
+    <plurals name="settings_error_allergy_limit">
+        <item quantity="one">You can add up to %d allergy</item>
+        <item quantity="other">You can add up to %d allergies</item>
+    </plurals>
+
+    <!-- Settings: privacy and data -->
+    <string name="settings_privacy_title">Privacy and data</string>
+    <string name="settings_privacy_text">Your data stays on this phone. From a later version, only the anonymised transcript will be sent to the AI to write summaries. Your health data is excluded from cloud backup.</string>
+    <string name="settings_delete_all_data">Delete all my data</string>
+    <string name="settings_delete_dialog_title">Delete all your data?</string>
+    <string name="settings_delete_dialog_message">This permanently removes your visits, medications, dose history, health log, profile and allergies from this phone. This can\'t be undone.</string>
+    <string name="settings_delete_dialog_confirm">Delete everything</string>
+    <string name="settings_data_deleted">All your data was deleted</string>
+    <string name="settings_delete_failed">Couldn\'t delete all your data. Try again.</string>
+
+    <!-- Settings: about -->
+    <string name="settings_about_title">About</string>
+    <!-- %1$s = version name, e.g. "1.0". -->
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_disclaimer">VisitWise explains and organises. It does not give medical advice or a diagnosis.</string>
+
+    <!-- Settings: developer. Only shown in debug builds. -->
+    <string name="settings_developer_title">Developer</string>
+    <string name="settings_load_demo_data">Load demo data</string>
+    <string name="settings_demo_dialog_title">Load demo data?</string>
+    <string name="settings_demo_dialog_message">This replaces all current data with a fictional patient. Your current data will be permanently removed.</string>
+    <string name="settings_demo_dialog_confirm">Replace all data</string>
+    <string name="settings_demo_loaded">Demo data loaded</string>
+    <string name="settings_demo_load_failed">Couldn\'t load the demo data. Try again.</string>
+
     <!-- Empty-state messages -->
-    <string name="medications_empty">Add your medications to check their ingredients against your allergies and get dose reminders.</string>
-    <string name="settings_empty">Manage your allergies, privacy options, and app preferences here.</string>
+    <string name="medications_empty">Add your medications to see your dose schedule, track each dose and work out your refill date.</string>
 </resources>

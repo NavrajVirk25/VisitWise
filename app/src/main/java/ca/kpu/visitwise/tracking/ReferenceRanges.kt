@@ -79,4 +79,32 @@ object ReferenceRanges {
      * 4 to 6 moderate and 7 to 10 severe.
      */
     const val SYMPTOM_SEVERE = 7
+
+    /**
+     * An adult BMI below 18.5 is underweight.
+     * Source: World Health Organization, adult BMI classification (WHO Technical Report Series
+     * 894, "Obesity: preventing and managing the global epidemic", 2000).
+     */
+    const val BMI_NORMAL_MIN = 18.5
+
+    /**
+     * An adult BMI from 18.5 up to and including 24.9 is normal; 25.0 or more is overweight.
+     * Source: World Health Organization, adult BMI classification (WHO Technical Report Series
+     * 894, 2000).
+     */
+    const val BMI_OVERWEIGHT_MIN = 25.0
+
+    /**
+     * An adult BMI from 25.0 up to and including 29.9 is overweight; 30.0 or more is obese.
+     * Source: World Health Organization, adult BMI classification (WHO Technical Report Series
+     * 894, 2000).
+     */
+    const val BMI_OBESE_MIN = 30.0
+
+    /**
+     * The adult BMI ranges above apply from age 20. Younger people need BMI-for-age charts, which
+     * compare them with others of the same age and sex.
+     * Source: World Health Organization, Growth Reference for ages 5 to 19 years (2007).
+     */
+    const val BMI_ADULT_MIN_AGE = 20
 }

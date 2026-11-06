@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One allergy in Settings. SettingsActivity sets the name and what the remove icon does. -->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VisitWise.Chip.Allergy"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    tools:text="Penicillin" />

@@ -1,10 +1,14 @@
 package ca.kpu.visitwise.tracking
 
 import androidx.lifecycle.SavedStateHandle
+import ca.kpu.visitwise.core.FakePreferencesDataStore
 import ca.kpu.visitwise.core.MainDispatcherRule
 import ca.kpu.visitwise.core.collectInBackground
 import ca.kpu.visitwise.data.local.HealthEntryType
 import ca.kpu.visitwise.data.repository.HealthRepository
+import ca.kpu.visitwise.data.repository.Profile
+import ca.kpu.visitwise.data.repository.ProfileRepository
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,6 +29,7 @@ class HealthLogViewModelTest {
 
     private val clock = Clock.fixed(TEST_NOW, ZoneOffset.UTC)
     private val dao = FakeHealthEntryDao()
+    private val profileRepository = ProfileRepository(FakePreferencesDataStore())
     private val savedStateHandle = SavedStateHandle()
     private lateinit var viewModel: HealthLogViewModel
 
@@ -110,5 +115,82 @@ class HealthLogViewModelTest {
         assertEquals(listOf(entry), viewModel.uiState.value.items.map { it.entry })
     }
 
-    private fun createViewModel() = HealthLogViewModel(HealthRepository(dao), savedStateHandle, clock)
+    @Test
+    fun weightWithHeight_showsBmiOfLatestWeight() = runTest {
+        profileRepository.replace(Profile(heightCm = 175))
+        dao.insert(reading(HealthEntryType.WEIGHT, 90.0, at = TEST_NOW.minus(Duration.ofDays(2))))
+        dao.insert(reading(HealthEntryType.WEIGHT, 73.8))
+        viewModel.selectType(HealthEntryType.WEIGHT)
+        collectInBackground(viewModel.uiState)
+
+        assertEquals(BmiReading(24.1, BmiCategory.NORMAL), viewModel.uiState.value.bmi)
+    }
+
+    @Test
+    fun weightWithoutHeight_hasNoBmi() = runTest {
+        dao.insert(reading(HealthEntryType.WEIGHT, 73.8))
+        viewModel.selectType(HealthEntryType.WEIGHT)
+        collectInBackground(viewModel.uiState)
+
+        assertNull(viewModel.uiState.value.bmi)
+    }
+
+    @Test
+    fun noWeightYet_hasNoBmi() = runTest {
+        profileRepository.replace(Profile(heightCm = 175))
+        viewModel.selectType(HealthEntryType.WEIGHT)
+        collectInBackground(viewModel.uiState)
+
+        assertNull(viewModel.uiState.value.bmi)
+    }
+
+    @Test
+    fun otherTypes_haveNoBmi() = runTest {
+        profileRepository.replace(Profile(heightCm = 175))
+        dao.insert(reading(HealthEntryType.WEIGHT, 73.8))
+        dao.insert(reading(HealthEntryType.HEART_RATE, 72.0))
+        collectInBackground(viewModel.uiState)
+
+        viewModel.selectType(HealthEntryType.HEART_RATE)
+
+        assertNull(viewModel.uiState.value.bmi)
+    }
+
+    @Test
+    fun heightSetWhileOpen_updatesBmi() = runTest {
+        dao.insert(reading(HealthEntryType.WEIGHT, 73.8))
+        viewModel.selectType(HealthEntryType.WEIGHT)
+        collectInBackground(viewModel.uiState)
+
+        profileRepository.replace(Profile(heightCm = 175))
+
+        assertEquals(24.1, viewModel.uiState.value.bmi!!.value, 0.0)
+    }
+
+    @Test
+    fun patientTurning19ThisYear_hasNoBmi() = runTest {
+        assertNull(bmiWithBirthYear(2007))
+    }
+
+    @Test
+    fun patientTurning20ThisYear_hasBmi() = runTest {
+        assertEquals(BmiReading(24.1, BmiCategory.NORMAL), bmiWithBirthYear(2006))
+    }
+
+    @Test
+    fun noBirthYear_hasBmi() = runTest {
+        assertEquals(BmiReading(24.1, BmiCategory.NORMAL), bmiWithBirthYear(null))
+    }
+
+    /** The BMI shown on the weight summary for a patient born in [birthYear]; today is in 2026. */
+    private suspend fun TestScope.bmiWithBirthYear(birthYear: Int?): BmiReading? {
+        profileRepository.replace(Profile(birthYear = birthYear, heightCm = 175))
+        dao.insert(reading(HealthEntryType.WEIGHT, 73.8))
+        viewModel.selectType(HealthEntryType.WEIGHT)
+        collectInBackground(viewModel.uiState)
+        return viewModel.uiState.value.bmi
+    }
+
+    private fun createViewModel() =
+        HealthLogViewModel(HealthRepository(dao), profileRepository, savedStateHandle, clock)
 }

@@ -1,10 +1,19 @@
 package ca.kpu.visitwise
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import ca.kpu.visitwise.data.local.VisitWiseDatabase
+import ca.kpu.visitwise.data.repository.AppDataRepository
 import ca.kpu.visitwise.data.repository.DoseRepository
 import ca.kpu.visitwise.data.repository.HealthRepository
+import ca.kpu.visitwise.data.repository.LocalAppDataRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
+import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
 import java.time.Clock
 
@@ -48,5 +57,29 @@ class AppContainer(private val appContext: Context) {
     /** The single [VisitRepository], shared by Home and every visit screen. */
     val visitRepository: VisitRepository by lazy {
         VisitRepository(database.visitDao(), database.visitItemDao())
+    }
+
+    /**
+     * The file that holds the profile. It lives in files/datastore/, which the backup rules
+     * exclude. If it is ever corrupted it starts again empty rather than crashing on every launch.
+     */
+    private val profileDataStore: DataStore<Preferences> by lazy {
+        PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { appContext.preferencesDataStoreFile(PROFILE_FILE_NAME) },
+        )
+    }
+
+    /** The single [ProfileRepository], shared by Home, the health log and Settings. */
+    val profileRepository: ProfileRepository by lazy { ProfileRepository(profileDataStore) }
+
+    /** The single [AppDataRepository], used by Settings. */
+    val appDataRepository: AppDataRepository by lazy {
+        LocalAppDataRepository(database, profileRepository, clock)
+    }
+
+    private companion object {
+        /** Name of the profile's file in the app's private DataStore folder. */
+        const val PROFILE_FILE_NAME = "profile"
     }
 }
