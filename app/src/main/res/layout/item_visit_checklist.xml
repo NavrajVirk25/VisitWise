@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One follow-up or question as a checklist row. VisitItemAdapter fills in the text, the due
+     date and, when the row can be edited, the menu button. The checkbox's own text is the item,
+     so TalkBack reads the item and whether it is ticked together. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/checkbox_item"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/min_touch_target"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Book a blood test" />
+
+        <!-- Lined up with the checkbox's text. Hidden when there is no due date. -->
+        <TextView
+            android:id="@+id/text_due"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/checklist_text_inset"
+            android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone"
+            tools:text="Due Nov 30"
+            tools:visibility="visible" />
+
+    </LinearLayout>
+
+    <!-- Only shown where the item can be edited. The description is set in code because it
+         includes the item's text. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button_more"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="@dimen/min_touch_target"
+        android:minHeight="@dimen/min_touch_target"
+        android:visibility="gone"
+        app:icon="@drawable/ic_more_vert"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        tools:ignore="ContentDescription"
+        tools:visibility="visible" />
+
+</LinearLayout>

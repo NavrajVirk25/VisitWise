@@ -7,11 +7,15 @@ import ca.kpu.visitwise.data.local.DoseStatus
 import ca.kpu.visitwise.data.local.Medication
 import ca.kpu.visitwise.data.repository.DoseChangeType
 import ca.kpu.visitwise.data.repository.DoseRepository
+import ca.kpu.visitwise.data.repository.VisitRepository
 import ca.kpu.visitwise.medications.DoseState
 import ca.kpu.visitwise.medications.FakeDoseLogDao
 import ca.kpu.visitwise.medications.FakeMedicationDao
 import ca.kpu.visitwise.medications.testLog
 import ca.kpu.visitwise.medications.testMedication
+import ca.kpu.visitwise.visits.FakeVisitTables
+import ca.kpu.visitwise.visits.plannedVisit
+import ca.kpu.visitwise.visits.question
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -38,13 +42,18 @@ class HomeViewModelTest {
     private val clock = MutableClock(at("2026-11-04T12:00:00Z"), ZoneOffset.UTC)
     private val medicationDao = FakeMedicationDao()
     private val doseLogDao = FakeDoseLogDao()
+    private val visitTables = FakeVisitTables()
     private lateinit var viewModel: HomeViewModel
 
     // Created here, not as a field initializer: fields are set before the rule swaps the
     // main dispatcher, and the ViewModel starts its queries as soon as it is collected.
     @Before
     fun createViewModel() {
-        viewModel = HomeViewModel(DoseRepository(medicationDao, doseLogDao, clock), clock)
+        viewModel = HomeViewModel(
+            DoseRepository(medicationDao, doseLogDao, clock),
+            VisitRepository(visitTables.visitDao, visitTables.visitItemDao),
+            clock,
+        )
     }
 
     @Test
@@ -167,6 +176,40 @@ class HomeViewModelTest {
         collectInBackground(viewModel.uiState)
 
         assertEquals(listOf(RefillAlert("Amlodipine", today.plusDays(5))), viewModel.uiState.value.refillAlerts)
+    }
+
+    @Test
+    fun nothingPlanned_hasNoNextVisit() = runTest {
+        collectInBackground(viewModel.uiState)
+
+        assertNull(viewModel.uiState.value.nextVisitDate)
+        assertEquals(0, viewModel.uiState.value.readyQuestionCount)
+    }
+
+    @Test
+    fun plannedVisit_showsItsDateAndQuestionsNotYetAsked() = runTest {
+        visitTables.visitDao.insert(plannedVisit(today.minusDays(1)))
+        val nextId = visitTables.visitDao.insert(plannedVisit(today.plusDays(18)))
+        visitTables.visitItemDao.insert(question("First", visitId = nextId))
+        visitTables.visitItemDao.insert(question("Second", visitId = nextId))
+        visitTables.visitItemDao.insert(question("Already asked", visitId = nextId, done = true))
+        // Not attached to the planned visit, so not counted.
+        visitTables.visitItemDao.insert(question("Unattached"))
+        collectInBackground(viewModel.uiState)
+
+        assertEquals(today.plusDays(18), viewModel.uiState.value.nextVisitDate)
+        assertEquals(2, viewModel.uiState.value.readyQuestionCount)
+    }
+
+    @Test
+    fun visitPlannedForToday_isNoLongerNextAfterMidnight() = runTest {
+        visitTables.visitDao.insert(plannedVisit(today))
+        collectInBackground(viewModel.uiState)
+        assertEquals(today, viewModel.uiState.value.nextVisitDate)
+
+        moveClockTo("2026-11-05T00:00:30Z")
+
+        assertNull(viewModel.uiState.value.nextVisitDate)
     }
 
     /**

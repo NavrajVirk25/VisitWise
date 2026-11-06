@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll). -->
+<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll) and places
+     the Snackbar at the bottom. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,20 +12,90 @@
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <!-- fillViewport stretches the message to the full height so it stays centred. -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll_content"
+    <!-- The ConstraintLayout centres the list and caps its width on tablets and in landscape,
+         so cards do not stretch across the whole screen. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            style="@style/Widget.VisitWise.EmptyStateText"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:text="@string/visit_summary_empty" />
+        <!-- Named scroll_content so the app bar lifts when the list scrolls under it. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scroll_content"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:clipToPadding="false"
+            android:padding="@dimen/spacing_small"
+            android:visibility="gone"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/list_max_width"
+            tools:listitem="@layout/item_visit"
+            tools:visibility="visible" />
 
-    </androidx.core.widget.NestedScrollView>
+        <!-- Scrolls so the message stays readable with large font sizes in landscape. -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/layout_empty"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:fillViewport="true"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
+
+                <!-- Decorative: the text below explains the empty state. -->
+                <ImageView
+                    android:layout_width="@dimen/empty_state_icon_size"
+                    android:layout_height="@dimen/empty_state_icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_description"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/text_empty_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:gravity="center"
+                    android:text="@string/visits_empty_title"
+                    android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:gravity="center"
+                    android:text="@string/visits_empty_message"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_record_visit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:text="@string/home_record_visit"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                    app:icon="@drawable/ic_mic" />
+
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

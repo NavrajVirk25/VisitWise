@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll). -->
+<!-- Prepare for the next visit: plan it, write questions for it, and see what has happened
+     since the last visit. Every input has saveEnabled="false": PrepareVisitViewModel keeps the
+     typed values and puts them back after rotation. importantForAutofill="no" keeps health
+     details away from autofill services. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,19 +14,437 @@
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <!-- fillViewport stretches the message to the full height so it stays centred. -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            style="@style/Widget.VisitWise.EmptyStateText"
+        <!-- The ConstraintLayout centres the cards and caps their width on tablets and in
+             landscape, where full-width text fields would be hard to read. -->
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:text="@string/prepare_visit_empty" />
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_medium"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/form_max_width">
+
+                <!-- 1. Next visit: the planned visit with Edit and Clear, or the plan form. -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_next_visit_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/prepare_next_visit_title"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <!-- 1a. The planned visit. -->
+                        <LinearLayout
+                            android:id="@+id/layout_planned"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <TextView
+                                android:id="@+id/text_planned_date"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurface"
+                                tools:text="Sunday, November 22, 2026" />
+
+                            <TextView
+                                android:id="@+id/text_planned_reason"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="Blood pressure check" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:gravity="end"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/button_clear_plan"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="@dimen/min_touch_target"
+                                    android:text="@string/prepare_clear_plan"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/button_edit_plan"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/spacing_small"
+                                    android:minHeight="@dimen/min_touch_target"
+                                    android:text="@string/action_edit"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <!-- 1b. Plan form, for a new plan or for changing the planned visit. -->
+                        <LinearLayout
+                            android:id="@+id/layout_plan_form"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <TextView
+                                android:id="@+id/text_plan_hint"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:text="@string/prepare_plan_hint"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <!-- Read-only field that opens a date picker. It stays focusable for
+                                 keyboard users, but a tap goes straight to the click. -->
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/layout_plan_date"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:hint="@string/prepare_plan_date"
+                                app:startIconDrawable="@drawable/ic_event">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/input_plan_date"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:cursorVisible="false"
+                                    android:focusableInTouchMode="false"
+                                    android:importantForAutofill="no"
+                                    android:inputType="none"
+                                    android:saveEnabled="false" />
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <!-- The counter's limit is set in code from VisitInputLimits. -->
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/layout_plan_reason"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:hint="@string/visit_field_reason"
+                                app:counterEnabled="true"
+                                app:helperText="@string/visit_field_reason_helper">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/input_plan_reason"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:importantForAutofill="no"
+                                    android:inputType="textCapSentences"
+                                    android:saveEnabled="false" />
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:gravity="end"
+                                android:orientation="horizontal">
+
+                                <!-- Only shown while changing the planned visit. -->
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/button_cancel_plan"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="@dimen/min_touch_target"
+                                    android:text="@string/action_cancel"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/button_save_plan"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/spacing_small"
+                                    android:minHeight="@dimen/min_touch_target"
+                                    android:text="@string/prepare_plan_save"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 2. Questions for the doctor, with a field to add or change one. -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_questions_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/prepare_questions_title"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <!-- Shown when nothing is planned yet. -->
+                        <TextView
+                            android:id="@+id/text_questions_hint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:text="@string/prepare_questions_unattached_hint"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="gone" />
+
+                        <!-- Scrolls with the page, so it does not scroll by itself. -->
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/list_questions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:nestedScrollingEnabled="false"
+                            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                            tools:itemCount="2"
+                            tools:listitem="@layout/item_visit_checklist" />
+
+                        <TextView
+                            android:id="@+id/text_questions_empty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:text="@string/prepare_questions_empty"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="gone" />
+
+                        <!-- The counter's limit is set in code from VisitInputLimits. -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_question"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/prepare_question_field"
+                            app:counterEnabled="true">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_question"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:saveEnabled="false" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:gravity="end"
+                            android:orientation="horizontal">
+
+                            <!-- Only shown while changing a question. -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_cancel_question"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/action_cancel"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_save_question"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_small"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                                tools:text="@string/prepare_question_add" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 3. Since your last visit. Each line is hidden when it has nothing to say;
+                     the whole card is hidden when no visit was ever recorded. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_since"
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_since_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/prepare_since_title"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:id="@+id/text_since_days"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="32 days since your visit on Oct 3" />
+
+                        <TextView
+                            android:id="@+id/text_since_adherence"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Medication doses taken: 86%" />
+
+                        <!-- Readings outside the usual range, one line per type. The warning
+                             icon and the title say what the lines mean, not just a colour. -->
+                        <LinearLayout
+                            android:id="@+id/layout_since_readings"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:orientation="vertical">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                tools:ignore="UseCompoundDrawables">
+
+                                <!-- Decorative: the title beside it says the same thing. -->
+                                <ImageView
+                                    android:layout_width="@dimen/icon_size_small"
+                                    android:layout_height="@dimen/icon_size_small"
+                                    android:layout_marginEnd="@dimen/spacing_xsmall"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_warning"
+                                    app:tint="@color/on_warning" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/prepare_since_readings_title"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                    android:textColor="@color/on_warning" />
+
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/text_since_readings"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurface"
+                                tools:text="Blood pressure: 3 outside the usual range" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:text="@string/health_ranges_note"
+                                android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/text_since_follow_ups"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="2 open follow-ups" />
+
+                        <TextView
+                            android:id="@+id/text_since_follow_up_list"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="• Book a blood test (due Nov 30)" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Shown instead of the card above when no visit was ever recorded. -->
+                <TextView
+                    android:id="@+id/text_since_no_visit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:paddingHorizontal="@dimen/spacing_small"
+                    android:text="@string/prepare_since_no_visit"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.core.widget.NestedScrollView>
 

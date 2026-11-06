@@ -5,6 +5,7 @@ import ca.kpu.visitwise.data.local.VisitWiseDatabase
 import ca.kpu.visitwise.data.repository.DoseRepository
 import ca.kpu.visitwise.data.repository.HealthRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
+import ca.kpu.visitwise.data.repository.VisitRepository
 import java.time.Clock
 
 /**
@@ -39,8 +40,13 @@ class AppContainer(private val appContext: Context) {
         DoseRepository(database.medicationDao(), database.doseLogDao(), clock)
     }
 
-    /** The single [HealthRepository], shared by the health log screens. */
+    /** The single [HealthRepository], shared by the health log screens and visit preparation. */
     val healthRepository: HealthRepository by lazy {
         HealthRepository(database.healthEntryDao())
+    }
+
+    /** The single [VisitRepository], shared by Home and every visit screen. */
+    val visitRepository: VisitRepository by lazy {
+        VisitRepository(database.visitDao(), database.visitItemDao())
     }
 }

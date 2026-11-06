@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One follow-up added on the record form but not saved yet. FollowUpDraftAdapter fills in the
+     text, the due date and the remove button's description. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/min_touch_target"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/text_follow_up"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Book a blood test" />
+
+        <!-- Hidden when the follow-up has no due date. -->
+        <TextView
+            android:id="@+id/text_due"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Due Nov 30" />
+
+    </LinearLayout>
+
+    <!-- The description is set in code because it includes the follow-up's text. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button_remove"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="@dimen/min_touch_target"
+        android:minHeight="@dimen/min_touch_target"
+        app:icon="@drawable/ic_close"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        tools:ignore="ContentDescription" />
+
+</LinearLayout>

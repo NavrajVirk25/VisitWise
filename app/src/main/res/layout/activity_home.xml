@@ -300,7 +300,8 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 4. Next visit card. The whole card is the tap target. -->
+            <!-- 4. Next visit card: "Nov 22 · 3 questions ready", or "No visit planned".
+                 The whole card is the tap target and opens the prepare screen. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_next_visit"
                 style="@style/Widget.VisitWise.Card.Outlined"
@@ -332,6 +333,7 @@
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
+                            android:id="@+id/text_next_visit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xsmall"

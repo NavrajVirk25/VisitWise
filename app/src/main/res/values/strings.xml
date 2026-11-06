@@ -3,7 +3,8 @@
 
     <!-- Screen titles. Some are also used as home-screen tile labels. -->
     <string name="record_visit_title">Record visit</string>
-    <string name="visit_summary_title">Visit summary</string>
+    <string name="visit_summary_title">Visit summaries</string>
+    <string name="visit_detail_title">Visit details</string>
     <string name="medications_title">Medications</string>
     <string name="health_log_title">Health log</string>
     <string name="prepare_visit_title">Prepare for next visit</string>
@@ -13,6 +14,13 @@
     <!-- Shared actions -->
     <string name="action_cancel">Cancel</string>
     <string name="action_undo">Undo</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <!-- Error under a text field that is too long. %1$d = the most characters allowed. -->
+    <plurals name="error_too_long">
+        <item quantity="one">Use %1$d character or fewer</item>
+        <item quantity="other">Use %1$d characters or fewer</item>
+    </plurals>
 
     <!-- Dose logging confirmations, shown in a Snackbar with Undo. %1$s = medication name. -->
     <string name="dose_change_taken">%1$s marked as taken</string>
@@ -48,6 +56,14 @@
     <string name="home_alert_refill">Refill %1$s by %2$s</string>
     <string name="home_next_visit">Next visit</string>
     <string name="home_no_visit_planned">No visit planned</string>
+    <!-- Next visit card. %1$s = date, e.g. "Nov 22"; %2$s = home_questions_ready or
+         home_no_questions_yet. -->
+    <string name="home_next_visit_summary">%1$s · %2$s</string>
+    <plurals name="home_questions_ready">
+        <item quantity="one">%d question ready</item>
+        <item quantity="other">%d questions ready</item>
+    </plurals>
+    <string name="home_no_questions_yet">No questions yet</string>
     <string name="home_record_visit">Record a visit</string>
     <string name="home_tile_visit_summaries">Visit summaries</string>
 
@@ -244,10 +260,100 @@
     <string name="health_error_symptom">Describe the symptom</string>
     <string name="health_error_future">The date and time can\'t be in the future</string>
 
+    <!-- Visit form fields, shared by the record form and the plan form. -->
+    <string name="visit_field_date">Date of visit</string>
+    <string name="visit_field_reason">Reason for visit</string>
+    <string name="visit_field_reason_helper">For example: blood pressure check</string>
+    <string name="visit_field_doctor">Doctor\'s name (optional)</string>
+    <string name="visit_field_doctor_helper">Stored on this phone only. Never sent to the AI.</string>
+    <string name="visit_field_notes">Notes</string>
+    <string name="visit_field_notes_helper">What was said, in your own words</string>
+    <string name="visit_error_future_date">The visit date can\'t be in the future</string>
+    <string name="visit_error_plan_date">Choose today or a later date</string>
+    <string name="visit_error_reason">Enter the reason for the visit</string>
+    <!-- %1$s = date, e.g. "Nov 30". -->
+    <string name="visit_item_due">Due %1$s</string>
+
+    <!-- Record visit form -->
+    <!-- %1$s = date of the planned visit, e.g. "Nov 22". -->
+    <string name="record_visit_planned_question">Is this your visit planned for %1$s?</string>
+    <!-- %1$s = date of the planned visit, e.g. "Nov 22". -->
+    <string name="record_visit_planned_linked">Saving will complete your visit planned for %1$s. Its questions are kept.</string>
+    <string name="record_visit_planned_yes">Yes</string>
+    <string name="record_visit_planned_no">No</string>
+    <string name="record_visit_planned_unlink">Not this visit</string>
+    <string name="record_visit_follow_ups_title">Follow-ups</string>
+    <string name="record_visit_follow_ups_hint">Things to do after this visit, such as booking a blood test.</string>
+    <string name="record_visit_new_follow_up">New follow-up</string>
+    <string name="record_visit_due_date">Due date (optional)</string>
+    <string name="record_visit_clear_due_date">Clear due date</string>
+    <string name="record_visit_add_follow_up">Add follow-up</string>
+    <!-- Screen-reader description of a follow-up's remove button. %1$s = the follow-up's text. -->
+    <string name="record_visit_remove_follow_up">Remove follow-up: %1$s</string>
+    <string name="record_visit_error_follow_up">Enter the follow-up, or leave this empty</string>
+    <string name="record_visit_save">Save visit</string>
+
+    <!-- Visit list and details -->
+    <string name="visits_empty_title">No visits recorded yet</string>
+    <string name="visits_empty_message">After an appointment, record what was said. Your visits and their follow-ups will appear here.</string>
+    <!-- %1$d = follow-ups done, %2$d = all follow-ups. The plural is picked by the total. -->
+    <plurals name="visit_follow_ups_done">
+        <item quantity="one">%1$d of %2$d follow-up done</item>
+        <item quantity="other">%1$d of %2$d follow-ups done</item>
+    </plurals>
+    <string name="visit_deleted">Visit deleted</string>
+    <!-- %1$s = doctor's name. -->
+    <string name="visit_detail_doctor">Doctor: %1$s</string>
+    <string name="visit_detail_notes">Notes</string>
+    <string name="visit_detail_ai_summary">Plain-language summary</string>
+    <string name="visit_detail_follow_ups">Follow-ups</string>
+    <string name="visit_detail_no_follow_ups">No follow-ups for this visit</string>
+    <string name="visit_detail_questions">Questions you planned to ask</string>
+    <string name="visit_action_delete">Delete visit</string>
+    <string name="visit_delete_dialog_title">Delete this visit?</string>
+    <string name="visit_delete_dialog_message">This permanently removes the visit with its notes, follow-ups and questions.</string>
+
+    <!-- Prepare for next visit -->
+    <string name="prepare_next_visit_title">Next visit</string>
+    <string name="prepare_plan_hint">Plan your next appointment so your questions are ready.</string>
+    <string name="prepare_plan_date">Date</string>
+    <string name="prepare_plan_save">Save plan</string>
+    <string name="prepare_clear_plan">Clear</string>
+    <string name="prepare_clear_dialog_title">Clear your planned visit?</string>
+    <string name="prepare_clear_dialog_message">Your questions are kept and move to the next visit you plan.</string>
+    <string name="prepare_questions_title">Questions for your doctor</string>
+    <string name="prepare_questions_unattached_hint">When you plan a visit, these questions go with it.</string>
+    <string name="prepare_questions_empty">No questions yet. Write down anything you want to ask.</string>
+    <string name="prepare_question_field">Your question</string>
+    <string name="prepare_question_add">Add question</string>
+    <string name="prepare_question_save_changes">Save changes</string>
+    <string name="prepare_question_error">Enter your question</string>
+    <!-- Description of a question's menu button for screen readers. %1$s = the question. -->
+    <string name="prepare_question_more_options">More options for %1$s</string>
+    <string name="prepare_question_deleted">Question deleted</string>
+    <string name="prepare_since_title">Since your last visit</string>
+    <string name="prepare_since_today">Your last visit was today</string>
+    <!-- %1$d = days since the last visit, %2$s = its date, e.g. "Oct 3". -->
+    <plurals name="prepare_since_days">
+        <item quantity="one">%1$d day since your visit on %2$s</item>
+        <item quantity="other">%1$d days since your visit on %2$s</item>
+    </plurals>
+    <!-- %1$d = whole percent of medication doses taken since the last visit. -->
+    <string name="prepare_since_adherence">Medication doses taken: %1$d%%</string>
+    <string name="prepare_since_readings_title">Outside the usual range</string>
+    <!-- One line per type. %1$s = type, e.g. "Blood pressure"; %2$s = count phrase, e.g.
+         "3 outside the usual range". -->
+    <string name="prepare_since_reading_line">%1$s: %2$s</string>
+    <plurals name="prepare_since_open_follow_ups">
+        <item quantity="one">%d open follow-up</item>
+        <item quantity="other">%d open follow-ups</item>
+    </plurals>
+    <!-- One open follow-up in the summary. %1$s = its text; %2$s = due date, e.g. "Nov 30". -->
+    <string name="prepare_since_follow_up_line">• %1$s</string>
+    <string name="prepare_since_follow_up_line_due">• %1$s (due %2$s)</string>
+    <string name="prepare_since_no_visit">After you record your first visit, this page will also show how things have gone since then: medication doses taken, readings outside the usual range and open follow-ups.</string>
+
     <!-- Empty-state messages -->
-    <string name="record_visit_empty">Record your appointment here to get a live transcript of what you and your doctor say.</string>
-    <string name="visit_summary_empty">Plain-language summaries of your visits will appear here. Summaries explain what was said; they never diagnose.</string>
     <string name="medications_empty">Add your medications to check their ingredients against your allergies and get dose reminders.</string>
-    <string name="prepare_visit_empty">Gather your questions, symptoms, and medication changes here to bring to your next appointment.</string>
     <string name="settings_empty">Manage your allergies, privacy options, and app preferences here.</string>
 </resources>
