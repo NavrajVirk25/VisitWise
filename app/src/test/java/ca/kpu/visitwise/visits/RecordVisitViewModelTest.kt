@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import ca.kpu.visitwise.core.MainDispatcherRule
 import ca.kpu.visitwise.data.local.VisitItemType
 import ca.kpu.visitwise.data.local.VisitStatus
+import ca.kpu.visitwise.data.remote.FakeWhisperApi
+import ca.kpu.visitwise.data.repository.TranscriptionRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -26,6 +28,10 @@ class RecordVisitViewModelTest {
     private val tables = FakeVisitTables()
     private val repository = VisitRepository(tables.visitDao, tables.visitItemDao)
     private val savedStateHandle = SavedStateHandle()
+
+    // Whisper is "not running" unless a test turns it on, so the phone's recogniser is tested.
+    private val whisper = FakeWhisperApi(isDown = true)
+    private val microphone = FakeAudioChunkSource()
     private lateinit var viewModel: RecordVisitViewModel
 
     // Created here, not as a field initializer, so the rule has already swapped the main
@@ -461,5 +467,108 @@ class RecordVisitViewModelTest {
         viewModel.addFollowUp()
     }
 
-    private fun createViewModel() = RecordVisitViewModel(repository, savedStateHandle, clock)
+    @Test
+    fun whisperNotRunning_usesThePhonesRecogniser() {
+        startListening()
+
+        assertEquals(TranscriptionEngine.ANDROID, viewModel.uiState.value.transcription.engine)
+    }
+
+    @Test
+    fun whisperRunning_writesDownEachPieceUnderItsSpeaker() {
+        whisper.isDown = false
+        whisper.replies += listOf("It's 148 over 92.", "Is that serious?")
+        startListening()
+        assertEquals(TranscriptionEngine.WHISPER, viewModel.uiState.value.transcription.engine)
+
+        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 0))
+        microphone.positionMs = 4_000
+        viewModel.onSpeakerChanged(Speaker.PATIENT)
+        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 4_000))
+
+        assertEquals("Doctor: It's 148 over 92.\nPatient: Is that serious?", viewModel.uiState.value.draft.transcript)
+        assertEquals(1, microphone.cuts)
+    }
+
+    @Test
+    fun whisperPieceStartedBeforeTheSwitch_staysWithTheFirstSpeaker() {
+        whisper.isDown = false
+        whisper.replies += "Take one tablet every morning."
+        startListening()
+        microphone.positionMs = 3_000
+        viewModel.onSpeakerChanged(Speaker.PATIENT)
+
+        // This piece began at 1 s, before the switch at 3 s.
+        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 1_000))
+
+        assertEquals("Doctor: Take one tablet every morning.", viewModel.uiState.value.draft.transcript)
+    }
+
+    @Test
+    fun whisperSilence_warnsThatNothingIsHeard() {
+        whisper.isDown = false
+        startListening()
+
+        microphone.emit(AudioEvent.Silence)
+        microphone.emit(AudioEvent.Silence)
+
+        assertTrue(viewModel.uiState.value.transcription.hearsNothing)
+        assertEquals(0, whisper.received)
+    }
+
+    @Test
+    fun whisperStopsAnswering_listeningStopsAndSaysWhy() {
+        whisper.isDown = false
+        startListening()
+        whisper.isDown = true
+
+        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 0))
+
+        val transcription = viewModel.uiState.value.transcription
+        assertFalse(transcription.isListening)
+        assertEquals(TranscriptionProblem.WHISPER_UNREACHABLE, transcription.problem)
+        assertTrue(microphone.finished)
+    }
+
+    @Test
+    fun stop_finishesTheRecording() {
+        whisper.isDown = false
+        startListening()
+
+        viewModel.stopListening()
+
+        assertTrue(microphone.finished)
+        assertFalse(viewModel.uiState.value.transcription.isListening)
+    }
+
+    @Test
+    fun microphoneUnavailable_stopsWithMicrophoneProblem() {
+        whisper.isDown = false
+        startListening()
+
+        microphone.emit(AudioEvent.MicrophoneUnavailable)
+
+        assertEquals(TranscriptionProblem.MICROPHONE, viewModel.uiState.value.transcription.problem)
+    }
+
+    @Test
+    fun save_includesTheWhisperWords() {
+        whisper.isDown = false
+        whisper.replies += "Come back in four weeks."
+        viewModel.onReasonChanged("Check-up")
+        startListening()
+        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 0))
+
+        viewModel.save()
+
+        assertEquals("Doctor: Come back in four weeks.", tables.allVisits.single().transcript)
+    }
+
+    private fun createViewModel() = RecordVisitViewModel(
+        repository,
+        TranscriptionRepository(whisper),
+        { microphone },
+        savedStateHandle,
+        clock,
+    )
 }

@@ -13,7 +13,11 @@ import ca.kpu.visitwise.data.local.Visit
 import ca.kpu.visitwise.data.local.VisitItem
 import ca.kpu.visitwise.data.local.VisitItemType
 import ca.kpu.visitwise.data.local.VisitStatus
+import ca.kpu.visitwise.data.repository.TranscribeResult
+import ca.kpu.visitwise.data.repository.TranscriptionRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -78,6 +82,21 @@ data class VisitDraft(
     }
 }
 
+/** Which speech-to-text is doing the listening. */
+enum class TranscriptionEngine {
+    /** Checking whether Whisper is running on the computer. */
+    CHOOSING,
+
+    /**
+     * Whisper on the user's computer: the phone records, cuts the audio at pauses and sends the
+     * pieces there. Much more accurate, and it keeps recording through rotation.
+     */
+    WHISPER,
+
+    /** The phone's own speech recogniser, used when Whisper is not running. */
+    ANDROID,
+}
+
 /**
  * The state of live transcription. Kept in memory only, not in the saved draft: after the system
  * closes the app, the microphone must never come back on by itself.
@@ -87,13 +106,20 @@ data class VisitDraft(
  * @property partialText Words heard in the current stretch of speech, not yet in the transcript.
  * @property problem Why listening stopped by itself, or null.
  * @property silentStretches Listening sessions in a row that ended without hearing a word.
+ * @property engine Which speech-to-text is listening, or null when not listening.
+ * @property piecesInProgress Pieces of audio sent to Whisper whose words have not come back yet.
  */
 data class TranscriptionState(
     val isListening: Boolean = false,
     val partialText: String = "",
     val problem: TranscriptionProblem? = null,
     val silentStretches: Int = 0,
+    val engine: TranscriptionEngine? = null,
+    val piecesInProgress: Int = 0,
 ) {
+    /** True after listening stopped while Whisper is still writing down the last words. */
+    val isFinishing: Boolean get() = !isListening && piecesInProgress > 0
+
     /**
      * True when listening has heard nothing for a while (two silent sessions, about 10 seconds),
      * so the screen warns that the microphone may not be picking anything up. On the emulator
@@ -140,9 +166,12 @@ data class RecordVisitUiState(
  * complete a planned visit, builds the transcript from live speech, checks the input on Save,
  * and stores the visit with its follow-ups.
  *
- * The microphone itself is run by the Activity's [VisitSpeechRecognizer], because it needs a
- * Context. This ViewModel decides whether the screen should be listening and turns what was
- * heard into transcript lines, so that logic survives rotation and can be unit-tested.
+ * Listening uses Whisper on the user's computer when it is running ([TranscriptionEngine]), and
+ * the phone's own recogniser otherwise. For Whisper, this ViewModel records through
+ * [AudioChunkSource] and sends each piece to [transcription], so recording carries on through
+ * rotation. The phone's recogniser needs a Context, so the Activity runs it
+ * ([VisitSpeechRecognizer]); this ViewModel decides whether it should be listening. Either way,
+ * what was heard becomes transcript lines here, so that logic can be unit-tested.
  *
  * The doctor's name is personal information: it is stored on this phone only and must never be
  * sent to the AI summary.
@@ -152,6 +181,8 @@ data class RecordVisitUiState(
  */
 class RecordVisitViewModel(
     private val repository: VisitRepository,
+    private val transcription: TranscriptionRepository,
+    private val newAudioSource: () -> AudioChunkSource,
     private val savedStateHandle: SavedStateHandle,
     private val clock: Clock,
 ) : ViewModel() {
@@ -164,6 +195,18 @@ class RecordVisitViewModel(
      * talking, those words still go to the person who said them.
      */
     private var utteranceSpeaker: Speaker? = null
+
+    /** The recording of the current Whisper session, or null when Whisper is not listening. */
+    private var whisperSource: AudioChunkSource? = null
+
+    /** Records and writes down the current Whisper session; Save waits for it to finish. */
+    private var whisperJob: Job? = null
+
+    /**
+     * When the speaker changed during the Whisper session, as (milliseconds into the recording,
+     * new speaker). Each piece of audio is labelled with whoever was speaking when it started.
+     */
+    private val speakerChanges = mutableListOf<Pair<Long, Speaker>>()
 
     /** The form's current state. */
     val uiState: StateFlow<RecordVisitUiState> = _uiState.asStateFlow()
@@ -193,10 +236,18 @@ class RecordVisitViewModel(
     fun onTranscriptChanged(transcript: String) =
         updateDraft(VisitField.TRANSCRIPT) { it.copy(transcript = transcript) }
 
-    /** Records who is speaking now. */
+    /**
+     * Records who is speaking now. With Whisper, the piece being recorded ends here, so it stays
+     * with the person who said it and the next piece starts with the new speaker.
+     */
     fun onSpeakerChanged(speaker: Speaker) {
         if (_uiState.value.draft.speaker == speaker) return
         updateDraft { it.copy(speaker = speaker) }
+        val source = whisperSource
+        if (source != null && _uiState.value.transcription.isListening) {
+            speakerChanges += source.positionMs to speaker
+            source.cutNow()
+        }
     }
 
     /** The patient confirmed that the doctor agreed to the visit being transcribed. */
@@ -217,7 +268,76 @@ class RecordVisitViewModel(
             return
         }
         utteranceSpeaker = null
-        _uiState.update { it.copy(transcription = TranscriptionState(isListening = true)) }
+        val choosing = TranscriptionState(isListening = true, engine = TranscriptionEngine.CHOOSING)
+        _uiState.update { it.copy(transcription = choosing) }
+        viewModelScope.launch {
+            val useWhisper = transcription.isAvailable()
+            // The patient may have stopped while the check ran.
+            if (!_uiState.value.transcription.isListening) return@launch
+            if (useWhisper) {
+                startWhisperSession()
+            } else {
+                _uiState.update { it.copy(transcription = it.transcription.copy(engine = TranscriptionEngine.ANDROID)) }
+            }
+        }
+    }
+
+    /**
+     * Records with [newAudioSource] and sends each piece of speech to Whisper, one at a time and
+     * in order, so the transcript fills in during the visit.
+     */
+    private fun startWhisperSession() {
+        val source = newAudioSource()
+        whisperSource = source
+        speakerChanges.clear()
+        speakerChanges += 0L to _uiState.value.draft.speaker
+        _uiState.update { it.copy(transcription = it.transcription.copy(engine = TranscriptionEngine.WHISPER)) }
+        val pieces = Channel<AudioEvent.Speech>(Channel.UNLIMITED)
+        whisperJob = viewModelScope.launch {
+            val writer = launch { for (piece in pieces) writeDown(piece) }
+            source.record().collect { event ->
+                when (event) {
+                    is AudioEvent.Speech -> {
+                        changePiecesInProgress(+1)
+                        pieces.send(event)
+                    }
+                    AudioEvent.Silence -> onSpeechSilence()
+                    AudioEvent.MicrophoneUnavailable -> stopTranscription(TranscriptionProblem.MICROPHONE)
+                }
+            }
+            pieces.close()
+            writer.join()
+            if (whisperSource === source) whisperSource = null
+        }
+    }
+
+    /**
+     * Has Whisper transcribe [piece] and adds the words under whoever was speaking when it
+     * started. If Whisper stops answering, listening stops and says so; the rest is skipped.
+     */
+    private suspend fun writeDown(piece: AudioEvent.Speech) {
+        val failedAlready = _uiState.value.transcription.problem == TranscriptionProblem.WHISPER_UNREACHABLE
+        val result = if (failedAlready) TranscribeResult.Failed else transcription.transcribe(piece.wav)
+        changePiecesInProgress(-1)
+        when (result) {
+            is TranscribeResult.Success -> if (result.text.isNotBlank()) {
+                val speaker = speakerChanges.lastOrNull { (at, _) -> at <= piece.startMs }?.second
+                    ?: _uiState.value.draft.speaker
+                updateDraft(VisitField.TRANSCRIPT) { draft ->
+                    draft.copy(transcript = appendToTranscript(draft.transcript, speaker, result.text))
+                }
+                _uiState.update { it.copy(transcription = it.transcription.copy(silentStretches = 0)) }
+                if (_uiState.value.draft.transcript.isFull()) stopTranscription(TranscriptionProblem.TRANSCRIPT_FULL)
+            }
+            TranscribeResult.Failed -> if (!failedAlready) stopTranscription(TranscriptionProblem.WHISPER_UNREACHABLE)
+        }
+    }
+
+    private fun changePiecesInProgress(by: Int) {
+        _uiState.update { state ->
+            val transcription = state.transcription
+            state.copy(transcription = transcription.copy(piecesInProgress = transcription.piecesInProgress + by))
+        }
     }
 
     /** Stops live transcription; words heard so far are kept in the transcript. */
@@ -322,7 +442,22 @@ class RecordVisitViewModel(
         if (_uiState.value.isSaving || _uiState.value.isSaved) return
         // Saving ends the recording; the words heard so far are saved with the visit.
         if (_uiState.value.transcription.isListening) stopListening()
+        // Whisper may still be writing down the last words: wait for them, then save.
+        val writing = whisperJob
+        if (writing != null && writing.isActive) {
+            _uiState.update { it.copy(isSaving = true) }
+            viewModelScope.launch {
+                writing.join()
+                _uiState.update { it.copy(isSaving = false) }
+                checkAndStore()
+            }
+            return
+        }
+        checkAndStore()
+    }
 
+    /** The second half of [save]: checks the form, then stores the visit or marks the errors. */
+    private fun checkAndStore() {
         val state = _uiState.value
         val draft = state.draft
         val invalid = validateVisitInput(
@@ -365,7 +500,12 @@ class RecordVisitViewModel(
      */
     private fun stopTranscription(problem: TranscriptionProblem?) {
         commitPartialText()
-        _uiState.update { it.copy(transcription = TranscriptionState(problem = problem)) }
+        // Whisper hands on what it was still collecting, then stops; those words still arrive.
+        whisperSource?.finish()
+        _uiState.update {
+            val piecesInProgress = it.transcription.piecesInProgress
+            it.copy(transcription = TranscriptionState(problem = problem, piecesInProgress = piecesInProgress))
+        }
     }
 
     /** Moves the words still in progress into the transcript. */
@@ -434,7 +574,13 @@ class RecordVisitViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as VisitWiseApp).container
-                RecordVisitViewModel(container.visitRepository, createSavedStateHandle(), container.clock)
+                RecordVisitViewModel(
+                    container.visitRepository,
+                    container.transcriptionRepository,
+                    ::MicrophoneChunkSource,
+                    createSavedStateHandle(),
+                    container.clock,
+                )
             }
         }
     }

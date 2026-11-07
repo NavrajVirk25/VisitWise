@@ -25,6 +25,9 @@ enum class TranscriptionProblem {
 
     /** The patient left the screen (or turned the screen off), so listening was stopped. */
     LEFT_SCREEN,
+
+    /** Whisper on the computer stopped answering in the middle of the visit. */
+    WHISPER_UNREACHABLE,
 }
 
 /** What the restart loop does after the speech recogniser reports an error. */

@@ -13,6 +13,7 @@ import ca.kpu.visitwise.data.remote.HealthCanadaApi
 import ca.kpu.visitwise.data.remote.MedlinePlusConnectApi
 import ca.kpu.visitwise.data.remote.MedlinePlusTopicsApi
 import ca.kpu.visitwise.data.remote.OllamaApi
+import ca.kpu.visitwise.data.remote.WhisperApi
 import ca.kpu.visitwise.data.remote.createHttpClient
 import ca.kpu.visitwise.data.remote.createRetrofit
 import ca.kpu.visitwise.data.repository.AiSummaryRepository
@@ -24,6 +25,7 @@ import ca.kpu.visitwise.data.repository.HealthRepository
 import ca.kpu.visitwise.data.repository.LocalAppDataRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.data.repository.ProfileRepository
+import ca.kpu.visitwise.data.repository.TranscriptionRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
 import okhttp3.OkHttpClient
 import retrofit2.create
@@ -129,7 +131,20 @@ class AppContainer(private val appContext: Context) {
         )
     }
 
+    /**
+     * Speech-to-text from whisper.cpp's server on the user's own computer, at the address set in
+     * local.properties. A piece of audio is at most 20 seconds and takes a second or two, so a
+     * minute is plenty even on a slow computer.
+     */
+    val transcriptionRepository: TranscriptionRepository by lazy {
+        val client = httpClient.newBuilder().readTimeout(WHISPER_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
+        TranscriptionRepository(createRetrofit(client, BuildConfig.WHISPER_BASE_URL).create<WhisperApi>())
+    }
+
     private companion object {
+        /** How long to wait for Whisper to transcribe one piece of audio. */
+        const val WHISPER_TIMEOUT_SECONDS = 60L
+
         /** How long to wait for a local AI summary before giving up. */
         const val AI_TIMEOUT_MINUTES = 5L
 

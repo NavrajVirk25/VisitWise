@@ -73,7 +73,15 @@ app/src/main/java/ca/kpu/visitwise/
    - **Real phone over USB:** run `adb reverse tcp:11434 tcp:11434` after connecting, and add `ollama.url=http://127.0.0.1:11434/` to `local.properties`.
    - **Computer with 8 GB of memory:** use a smaller model: `ollama pull llama3.2:3b` and add `ollama.model=llama3.2:3b` to `local.properties`.
    - `local.properties` is ignored by Git, so these settings stay on your computer.
-6. **Sync Gradle** and **Run** the `app` configuration. In debug builds, **Profile → gear → Load demo data** gives a fictional patient with a visit transcript to summarize.
+6. **Set up Whisper** (live transcription; optional but much more accurate than the phone's own recognizer, especially on the emulator). Install it once:
+   ```
+   brew install whisper-cpp
+   mkdir -p "$HOME/Library/Application Support/whisper.cpp"
+   curl -L -o "$HOME/Library/Application Support/whisper.cpp/ggml-large-v3-turbo-q5_0.bin" \
+     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+   ```
+   Then, whenever you test recording, run `tools/start_whisper_server.sh` and leave it running. Record Visit uses Whisper when it is running and falls back to the phone's recognizer when it is not. For a real phone, run `adb reverse tcp:8178 tcp:8178` and add `whisper.url=http://127.0.0.1:8178/` to `local.properties`.
+7. **Sync Gradle** and **Run** the `app` configuration. In debug builds, **Profile → gear → Load demo data** gives a fictional patient with a visit transcript to summarize.
 
 ## Team workflow
 
@@ -96,6 +104,7 @@ Team: Navraj Singh, Naman, Aman.
 
 - [Health Canada Drug Product Database](https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database.html): API and data extract, used under Health Canada's terms and conditions. The marketed human drugs from the extract are bundled as `app/src/main/assets/databases/drugs.db`; the online API is only asked about medicines missing from it. To refresh the bundled list, run `python3 tools/build_drug_database.py` and raise the `DrugDatabase` version.
 - [MedlinePlus](https://medlineplus.gov/) (U.S. National Library of Medicine): plain-language drug information (MedlinePlus Connect) and health topic explanations.
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) with OpenAI's Whisper large-v3-turbo model (MIT licence): live transcription, run locally on the developer's computer.
 - [Ollama](https://ollama.com) with [Qwen2.5 7B](https://ollama.com/library/qwen2.5) (Alibaba Cloud, Apache 2.0 licence): visit summaries, run locally on the developer's computer.
 
 ## Disclaimer

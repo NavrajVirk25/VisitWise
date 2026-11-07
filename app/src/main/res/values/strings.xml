@@ -362,6 +362,10 @@
     <string name="record_visit_start_listening">Start listening</string>
     <string name="record_visit_stop_listening">Stop listening</string>
     <string name="record_visit_hearing_nothing">Listening, but no speech has been heard yet. Speak close to the microphone. On the emulator, turn on the host microphone: Extended controls (…) → Microphone.</string>
+    <string name="record_visit_starting">Starting…</string>
+    <string name="record_visit_listening_whisper">Listening with Whisper on your computer. Tap Doctor or Patient when the other person starts speaking. Words appear a few seconds after each pause.</string>
+    <string name="record_visit_whisper_writing">Writing down what was said…</string>
+    <string name="record_visit_finishing">Writing down the last words…</string>
     <string name="record_visit_listening">Listening. Tap Doctor or Patient when the other person starts speaking.</string>
     <string name="record_visit_speech_unavailable">Speech-to-text isn\'t available on this phone. You can type or paste a transcript below.</string>
     <string name="record_visit_transcript_field">Transcript (optional)</string>
@@ -369,7 +373,7 @@
     <!-- %1$s = words heard so far, not yet added to the transcript. -->
     <string name="record_visit_hearing">Hearing: %1$s</string>
     <string name="record_visit_consent_title">Ask your doctor first</string>
-    <string name="record_visit_consent_message">Only transcribe a visit if your doctor agrees. VisitWise saves the text, never the audio. Android\'s speech service turns speech into text and may use the internet to do it.</string>
+    <string name="record_visit_consent_message">Only transcribe a visit if your doctor agrees. VisitWise saves the text, never the audio. Speech is turned into text by Whisper on your computer, or by Android\'s speech service if Whisper isn\'t running.</string>
     <string name="record_visit_consent_agree">My doctor agreed</string>
     <string name="transcription_problem_permission">VisitWise needs microphone access to transcribe. You can still type or paste a transcript.</string>
     <string name="transcription_problem_connection">Listening stopped: couldn\'t reach the speech service. Check your internet connection and try again.</string>
@@ -377,6 +381,7 @@
     <string name="transcription_problem_language">Listening stopped: speech-to-text doesn\'t support your phone\'s language.</string>
     <string name="transcription_problem_service">Listening stopped because of a problem with the speech service. Try again.</string>
     <string name="transcription_problem_full">The transcript is full. Save this visit, or shorten the transcript to keep listening.</string>
+    <string name="transcription_problem_whisper">Listening stopped: couldn\'t reach Whisper on your computer. What was written so far is kept. Make sure Whisper is running, then start listening again.</string>
     <string name="transcription_problem_left_screen">Listening stopped when you left this screen. Tap Start listening to continue.</string>
     <string name="transcription_permission_settings">Microphone access is turned off for VisitWise.</string>
     <string name="action_open_settings">Settings</string>

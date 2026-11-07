@@ -28,6 +28,9 @@ android {
         // The default address is the emulator's name for the computer running it.
         buildConfigField("String", "OLLAMA_BASE_URL", "\"${localProperty("ollama.url", "http://10.0.2.2:11434/")}\"")
         buildConfigField("String", "OLLAMA_MODEL", "\"${localProperty("ollama.model", "qwen2.5:7b")}\"")
+        // Where the app finds whisper.cpp's server, which turns recorded speech into text on the
+        // same computer. Override with whisper.url=... in local.properties, like ollama.url.
+        buildConfigField("String", "WHISPER_BASE_URL", "\"${localProperty("whisper.url", "http://10.0.2.2:8178/")}\"")
     }
 
     buildTypes {

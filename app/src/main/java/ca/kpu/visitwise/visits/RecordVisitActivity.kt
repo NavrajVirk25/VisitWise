@@ -19,11 +19,14 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import ca.kpu.visitwise.BuildConfig
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.AllowedDays
+import ca.kpu.visitwise.core.LOCAL_NETWORK_PERMISSION
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.mediumDateText
+import ca.kpu.visitwise.core.needsLocalNetworkPermission
 import ca.kpu.visitwise.core.openAppSettings
 import ca.kpu.visitwise.core.reattachDatePicker
 import ca.kpu.visitwise.core.setTextIfDifferent
@@ -67,12 +70,14 @@ class RecordVisitActivity : AppCompatActivity() {
     private var consentDialog: AlertDialog? = null
 
     /**
-     * Asks Android for the microphone. Registered as a property, as the Activity Result API
-     * requires, so the answer still arrives if the screen is recreated while Android asks.
+     * Asks Android for the microphone and, on Android 17, for permission to reach Whisper on the
+     * computer. Registered as a property, as the Activity Result API requires, so the answer still
+     * arrives if the screen is recreated while Android asks. Only the microphone is needed to
+     * listen: without the network permission, the phone's own recogniser is used instead.
      */
-    private val microphonePermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) viewModel.startListening() else onMicrophoneRefused()
+    private val listeningPermissions =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (hasMicrophonePermission()) viewModel.startListening() else onMicrophoneRefused()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -211,11 +216,9 @@ class RecordVisitActivity : AppCompatActivity() {
      */
     private fun renderTranscription(state: RecordVisitUiState) {
         val transcription = state.transcription
-        val canListen = speechRecognizer != null
-        binding.textSpeechUnavailable.isVisible = !canListen
-        binding.textSpeakerLabel.isVisible = canListen
-        binding.groupSpeaker.isVisible = canListen
-        binding.buttonListen.isVisible = canListen
+        val engine = transcription.engine
+        // Whisper needs no speech service, so the controls show even when the phone has none.
+        binding.textSpeechUnavailable.isVisible = speechRecognizer == null
 
         val speakerButton = buttonFor(state.draft.speaker)
         if (binding.groupSpeaker.checkedButtonId != speakerButton) binding.groupSpeaker.check(speakerButton)
@@ -229,30 +232,50 @@ class RecordVisitActivity : AppCompatActivity() {
 
         val status = when {
             transcription.hearsNothing -> getString(R.string.record_visit_hearing_nothing)
+            engine == TranscriptionEngine.CHOOSING -> getString(R.string.record_visit_starting)
+            transcription.isListening && engine == TranscriptionEngine.WHISPER ->
+                getString(R.string.record_visit_listening_whisper)
             transcription.isListening -> getString(R.string.record_visit_listening)
+            transcription.isFinishing -> getString(R.string.record_visit_finishing)
             transcription.problem != null -> getString(messageFor(transcription.problem))
             else -> null
         }
         binding.textTranscriptionStatus.isVisible = status != null
         binding.textTranscriptionStatus.text = status
 
+        // The phone's recogniser shows words as they are heard; Whisper writes them down after
+        // each pause, so it shows that it is working instead.
         val partial = transcription.partialText
-        binding.textPartial.isVisible = partial.isNotBlank()
-        binding.textPartial.text = getString(R.string.record_visit_hearing, partial)
+        val progress = when {
+            transcription.isListening && transcription.piecesInProgress > 0 ->
+                getString(R.string.record_visit_whisper_writing)
+            partial.isNotBlank() -> getString(R.string.record_visit_hearing, partial)
+            else -> null
+        }
+        binding.textPartial.isVisible = progress != null
+        binding.textPartial.text = progress
 
         binding.inputTranscript.showGrowingText(state.draft.transcript)
 
-        syncMicrophone(transcription.isListening)
-        if (transcription.isListening) {
+        syncMicrophone(transcription.isListening && engine == TranscriptionEngine.ANDROID)
+        if (transcription.isListening || transcription.isFinishing) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 
-    /** Starts or stops the recogniser so it matches [shouldListen]. */
+    /**
+     * Starts or stops the phone's own recogniser so it matches [shouldListen]. Whisper does its
+     * own recording in the ViewModel, so this only applies when Whisper is not running.
+     */
     private fun syncMicrophone(shouldListen: Boolean) {
-        val recognizer = speechRecognizer ?: return
+        val recognizer = speechRecognizer
+        if (recognizer == null) {
+            // Neither Whisper nor a speech service: say so instead of seeming to listen.
+            if (shouldListen) viewModel.onSpeechStopped(TranscriptionProblem.SERVICE_ERROR)
+            return
+        }
         if (shouldListen && !recognizer.isRunning) {
             // The permission can be withdrawn in the phone's settings while the screen is in the background.
             if (hasMicrophonePermission()) recognizer.start() else viewModel.onMicrophonePermissionDenied()
@@ -286,11 +309,11 @@ class RecordVisitActivity : AppCompatActivity() {
     }
 
     private fun startListeningWithPermission() {
-        if (hasMicrophonePermission()) {
-            viewModel.startListening()
-        } else {
-            microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+        val missing = buildList {
+            if (!hasMicrophonePermission()) add(Manifest.permission.RECORD_AUDIO)
+            if (needsLocalNetworkPermission(BuildConfig.WHISPER_BASE_URL)) add(LOCAL_NETWORK_PERMISSION)
         }
+        if (missing.isEmpty()) viewModel.startListening() else listeningPermissions.launch(missing.toTypedArray())
     }
 
     private fun hasMicrophonePermission(): Boolean =
@@ -319,6 +342,7 @@ class RecordVisitActivity : AppCompatActivity() {
         TranscriptionProblem.SERVICE_ERROR -> R.string.transcription_problem_service
         TranscriptionProblem.TRANSCRIPT_FULL -> R.string.transcription_problem_full
         TranscriptionProblem.LEFT_SCREEN -> R.string.transcription_problem_left_screen
+        TranscriptionProblem.WHISPER_UNREACHABLE -> R.string.transcription_problem_whisper
     }
 
     private fun buttonFor(speaker: Speaker): Int = when (speaker) {
