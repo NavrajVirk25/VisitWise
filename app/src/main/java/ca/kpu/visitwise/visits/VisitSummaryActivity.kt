@@ -10,8 +10,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.core.MainTab
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
+import ca.kpu.visitwise.core.setUpBottomNavigation
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.data.local.VisitWithItems
 import ca.kpu.visitwise.databinding.ActivityVisitSummaryBinding
@@ -45,7 +47,9 @@ class VisitSummaryActivity : AppCompatActivity() {
         binding = ActivityVisitSummaryBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.applySystemBarInsetsExceptTop()
-        setUpToolbar(binding.appBar.toolbar, R.string.visit_summary_title, showUpArrow = true)
+        // A main tab, so no up arrow: the bottom bar moves between tabs.
+        setUpToolbar(binding.appBar.toolbar, R.string.visit_summary_title, showUpArrow = false)
+        setUpBottomNavigation(binding.bottomNav.root, MainTab.VISITS, binding.layoutListArea)
         // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
         ViewCompat.setAccessibilityHeading(binding.textEmptyTitle, true)
         adapter = VisitAdapter(onVisitClick = { visit -> openVisitDetail.launch(visit.id) })
@@ -76,6 +80,8 @@ class VisitSummaryActivity : AppCompatActivity() {
     private fun confirmDeleted(saved: VisitWithItems) {
         Snackbar.make(binding.root, R.string.visit_deleted, Snackbar.LENGTH_LONG)
             .setAction(R.string.action_undo) { viewModel.undoDelete(saved) }
+            // Anchored so it appears above the bottom bar instead of behind it.
+            .setAnchorView(binding.bottomNav.root)
             .show()
         viewModel.deletionShown()
     }

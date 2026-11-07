@@ -1,14 +1,12 @@
 package ca.kpu.visitwise.settings
 
 import android.os.Bundle
-import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
-import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -16,22 +14,19 @@ import ca.kpu.visitwise.BuildConfig
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
-import ca.kpu.visitwise.core.setTextIfDifferent
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.databinding.ActivitySettingsBinding
-import ca.kpu.visitwise.databinding.ItemAllergyChipBinding
-import ca.kpu.visitwise.visits.tooLongMessage
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * One scrolling screen with the patient's profile, allergies, privacy and data options and app
- * information. Debug builds also get a Developer section that loads the demo data.
+ * Settings, opened from the gear icon on the Profile tab: how the app treats the patient's data,
+ * the features still to come (app lock and dose reminders), and, in debug builds only, a
+ * Developer section that loads the demo data.
  *
- * The typed input lives in [SettingsViewModel], so it survives rotation and the app being closed
- * in the background. The inputs have saveEnabled="false" in the layout so the ViewModel is the
- * only place that input is kept and restored from.
+ * The patient's own details and Remove data are on the Profile tab itself. Its up arrow returns
+ * to Profile.
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -42,23 +37,17 @@ class SettingsActivity : AppCompatActivity() {
     /** The open confirmation dialog, kept so it can be closed with the screen. */
     private var confirmDialog: AlertDialog? = null
 
-    /** The allergies the chips show, so they are only rebuilt when the list changes. */
-    private var shownAllergies: List<String>? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLightEdgeToEdge()
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.applySystemBarInsetsExceptTop(includeKeyboard = true)
+        binding.root.applySystemBarInsetsExceptTop()
         setUpToolbar(binding.appBar.toolbar, R.string.settings_title, showUpArrow = true)
         markHeadings()
-        binding.layoutFirstName.counterMaxLength = ProfileLimits.FIRST_NAME_MAX_LENGTH
-        binding.layoutAllergy.counterMaxLength = ProfileLimits.ALLERGY_MAX_LENGTH
-        binding.textVersion.text = getString(R.string.settings_version, BuildConfig.VERSION_NAME)
+        // A release build never shows the demo button, so a patient cannot replace their data by accident.
         binding.cardDeveloper.isVisible = BuildConfig.DEBUG
-        listenForInput()
-        setUpDataButtons()
+        binding.buttonLoadDemoData.setOnClickListener { confirmLoadDemoData() }
         observeState()
     }
 
@@ -70,64 +59,19 @@ class SettingsActivity : AppCompatActivity() {
 
     /** Marks the section titles as headings so TalkBack users can jump between them. */
     private fun markHeadings() {
-        val headings = listOf(
-            binding.textProfileTitle,
-            binding.textAllergiesTitle,
-            binding.textPrivacyTitle,
-            binding.textAboutTitle,
-            binding.textDeveloperTitle,
-        )
         // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
-        headings.forEach { ViewCompat.setAccessibilityHeading(it, true) }
+        listOf(binding.textPrivacyTitle, binding.textComingTitle, binding.textDeveloperTitle)
+            .forEach { ViewCompat.setAccessibilityHeading(it, true) }
     }
 
-    /** Sends every change the user makes to the ViewModel. */
-    private fun listenForInput() {
-        binding.inputFirstName.doAfterTextChanged { viewModel.onFirstNameChanged(it.toString()) }
-        binding.inputBirthYear.doAfterTextChanged { viewModel.onBirthYearChanged(it.toString()) }
-        binding.inputHeight.doAfterTextChanged { viewModel.onHeightChanged(it.toString()) }
-        binding.inputAllergy.doAfterTextChanged { viewModel.onAllergyInputChanged(it.toString()) }
-        binding.inputAllergy.setOnEditorActionListener { _, actionId, _ ->
-            val isDone = actionId == EditorInfo.IME_ACTION_DONE
-            if (isDone) viewModel.addAllergy()
-            isDone
-        }
-        binding.buttonSaveProfile.setOnClickListener { viewModel.saveProfile() }
-        binding.buttonAddAllergy.setOnClickListener { viewModel.addAllergy() }
-    }
-
-    private fun setUpDataButtons() {
-        binding.buttonDeleteAllData.setOnClickListener {
-            showConfirmDialog(
-                titleRes = R.string.settings_delete_dialog_title,
-                messageRes = R.string.settings_delete_dialog_message,
-                confirmRes = R.string.settings_delete_dialog_confirm,
-                onConfirm = viewModel::deleteAllData,
-            )
-        }
-        binding.buttonLoadDemoData.setOnClickListener {
-            showConfirmDialog(
-                titleRes = R.string.settings_demo_dialog_title,
-                messageRes = R.string.settings_demo_dialog_message,
-                confirmRes = R.string.settings_demo_dialog_confirm,
-                onConfirm = viewModel::loadDemoData,
-            )
-        }
-    }
-
-    /** Asks the user to confirm an action; [onConfirm] runs only if they press [confirmRes]. */
-    private fun showConfirmDialog(
-        @StringRes titleRes: Int,
-        @StringRes messageRes: Int,
-        @StringRes confirmRes: Int,
-        onConfirm: () -> Unit,
-    ) {
+    /** Asks first, because loading the demo replaces everything the patient entered. */
+    private fun confirmLoadDemoData() {
         confirmDialog?.dismiss()
         confirmDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(titleRes)
-            .setMessage(messageRes)
+            .setTitle(R.string.settings_demo_dialog_title)
+            .setMessage(R.string.settings_demo_dialog_message)
             .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(confirmRes) { _, _ -> onConfirm() }
+            .setPositiveButton(R.string.settings_demo_dialog_confirm) { _, _ -> viewModel.loadDemoData() }
             .show()
     }
 
@@ -141,87 +85,19 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun render(state: SettingsUiState) {
-        binding.inputFirstName.setTextIfDifferent(state.draft.firstName)
-        binding.inputBirthYear.setTextIfDifferent(state.draft.birthYear)
-        binding.inputHeight.setTextIfDifferent(state.draft.height)
-        binding.inputAllergy.setTextIfDifferent(state.allergyInput)
-        binding.layoutBirthYear.helperText = state.approximateAge?.let { age ->
-            resources.getQuantityString(R.plurals.settings_approximate_age, age, age)
-        }
-        renderErrors(state)
-        renderAllergies(state.allergies)
-        renderButtons(canAct = !state.isLoading && !state.isBusy)
+        binding.buttonLoadDemoData.isEnabled = !state.isBusy
         state.message?.let(::showMessage)
-    }
-
-    private fun renderErrors(state: SettingsUiState) {
-        val invalid = state.invalidFields
-        binding.layoutFirstName.error = if (ProfileField.FIRST_NAME in invalid) {
-            tooLongMessage(this, ProfileLimits.FIRST_NAME_MAX_LENGTH)
-        } else {
-            null
-        }
-        binding.layoutBirthYear.error = if (ProfileField.BIRTH_YEAR in invalid) {
-            getString(R.string.settings_error_birth_year, ProfileLimits.MIN_BIRTH_YEAR, state.currentYear)
-        } else {
-            null
-        }
-        binding.layoutHeight.error = if (ProfileField.HEIGHT in invalid) {
-            getString(R.string.settings_error_height, ProfileLimits.HEIGHT_CM.first, ProfileLimits.HEIGHT_CM.last)
-        } else {
-            null
-        }
-        binding.layoutAllergy.error = state.allergyError?.let(::allergyErrorMessage)
-    }
-
-    private fun allergyErrorMessage(error: AllergyError): String = when (error) {
-        AllergyError.BLANK -> getString(R.string.settings_error_allergy_blank)
-        AllergyError.TOO_LONG -> tooLongMessage(this, ProfileLimits.ALLERGY_MAX_LENGTH)
-        AllergyError.DUPLICATE -> getString(R.string.settings_error_allergy_duplicate)
-        AllergyError.TOO_MANY -> resources.getQuantityString(
-            R.plurals.settings_error_allergy_limit,
-            ProfileLimits.MAX_ALLERGIES,
-            ProfileLimits.MAX_ALLERGIES,
-        )
-    }
-
-    /** Shows one chip per allergy, each with a remove icon. */
-    private fun renderAllergies(allergies: List<String>) {
-        if (allergies == shownAllergies) return
-        shownAllergies = allergies
-
-        val chipGroup = binding.chipGroupAllergies
-        chipGroup.isVisible = allergies.isNotEmpty()
-        chipGroup.removeAllViews()
-        allergies.forEach { allergy ->
-            val chip = ItemAllergyChipBinding.inflate(layoutInflater, chipGroup, false).root
-            chip.text = allergy
-            chip.closeIconContentDescription = getString(R.string.settings_remove_allergy, allergy)
-            chip.setOnCloseIconClickListener { viewModel.removeAllergy(allergy) }
-            chipGroup.addView(chip)
-        }
-    }
-
-    private fun renderButtons(canAct: Boolean) {
-        binding.buttonSaveProfile.isEnabled = canAct
-        binding.buttonAddAllergy.isEnabled = canAct
-        binding.buttonDeleteAllData.isEnabled = canAct
-        binding.buttonLoadDemoData.isEnabled = canAct
     }
 
     /** Shows [message], then tells the ViewModel it was shown. */
     private fun showMessage(message: SettingsMessage) {
-        Snackbar.make(binding.root, textFor(message), Snackbar.LENGTH_LONG).show()
+        Snackbar.make(binding.root, textFor(message), Snackbar.LENGTH_LONG)
+            .show()
         viewModel.messageShown()
     }
 
     @StringRes
     private fun textFor(message: SettingsMessage): Int = when (message) {
-        SettingsMessage.PROFILE_SAVED -> R.string.settings_profile_saved
-        SettingsMessage.PROFILE_SAVE_FAILED -> R.string.settings_profile_save_failed
-        SettingsMessage.ALLERGY_SAVE_FAILED -> R.string.settings_allergy_save_failed
-        SettingsMessage.DATA_DELETED -> R.string.settings_data_deleted
-        SettingsMessage.DELETE_FAILED -> R.string.settings_delete_failed
         SettingsMessage.DEMO_LOADED -> R.string.settings_demo_loaded
         SettingsMessage.DEMO_LOAD_FAILED -> R.string.settings_demo_load_failed
     }

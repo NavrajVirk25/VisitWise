@@ -9,6 +9,7 @@ enum class VisitField {
     REASON,
     DOCTOR_NAME,
     NOTES,
+    TRANSCRIPT,
 }
 
 /** Why the text of a question or follow-up was rejected. */
@@ -34,6 +35,13 @@ object VisitInputLimits {
     /** The patient's own notes. Generous, since notes from a long visit can run to pages. */
     const val NOTES_MAX_LENGTH = 10_000
 
+    /**
+     * The visit's transcript: roughly 40 minutes of conversation. The draft, transcript
+     * included, is kept in the screen's saved state, which Android limits in size, so the
+     * transcript cannot be unlimited.
+     */
+    const val TRANSCRIPT_MAX_LENGTH = 30_000
+
     /** One question or follow-up. */
     const val ITEM_TEXT_MAX_LENGTH = 500
 }
@@ -53,6 +61,7 @@ fun validateVisitInput(
     today: LocalDate,
     doctorName: String = "",
     notes: String = "",
+    transcript: String = "",
 ): Set<VisitField> {
     val invalid = mutableSetOf<VisitField>()
     if (date == null || !isAllowedDate(status, date, today)) {
@@ -67,6 +76,9 @@ fun validateVisitInput(
     }
     if (notes.trim().length > VisitInputLimits.NOTES_MAX_LENGTH) {
         invalid += VisitField.NOTES
+    }
+    if (transcript.trim().length > VisitInputLimits.TRANSCRIPT_MAX_LENGTH) {
+        invalid += VisitField.TRANSCRIPT
     }
     return invalid
 }

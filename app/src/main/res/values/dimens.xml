@@ -23,6 +23,11 @@
     <!-- Buttons -->
     <dimen name="primary_button_height">56dp</dimen>
 
+    <!-- Usual height of the shared bottom bar (Material 3 navigation bar). Tab screens start
+         with this much room at the bottom; setUpBottomNavigation then matches the bar's real
+         height, which grows with large font sizes. -->
+    <dimen name="bottom_nav_height">80dp</dimen>
+
     <!-- Lists and forms -->
     <!-- Space below a list's last item for the floating button:
          56dp button + 16dp margin below it + 16dp gap above it. -->

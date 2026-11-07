@@ -35,7 +35,7 @@ class MedicationsViewModelTest {
     @Before
     fun createViewModel() {
         viewModel = MedicationsViewModel(
-            MedicationRepository(medicationDao),
+            MedicationRepository(medicationDao, medicationDao),
             DoseRepository(medicationDao, doseLogDao, clock),
             clock,
         )

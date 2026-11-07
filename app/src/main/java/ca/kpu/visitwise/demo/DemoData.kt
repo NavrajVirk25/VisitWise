@@ -143,6 +143,32 @@ private const val COMPLETED_VISIT_NOTES =
         "morning and write it down. Blood test before next visit. Come back in 4 weeks with my " +
         "readings."
 
+/**
+ * The visit's transcript: the team's fictional test script (no real patient), in the format
+ * live transcription writes, one line per turn. It contains everything the features are tested
+ * with: names for the privacy scrub, medicines for the summary, and the pauses' sentence breaks.
+ */
+private val COMPLETED_VISIT_TRANSCRIPT = listOf(
+    "Doctor: Hi Jordan, I'm Dr. Morgan. What brings you in today?",
+    "Patient: My blood pressure was high at the pharmacy last week. And my right knee has been sore for about a month.",
+    "Doctor: Okay. Let me check your blood pressure first. It's 148 over 92. That's higher than we'd like.",
+    "Patient: Is that serious?",
+    "Doctor: It's called high blood pressure, or hypertension. It's common, and we can treat it. I'm starting you " +
+        "on amlodipine, 5 milligrams. Take one tablet every morning.",
+    "Patient: Okay. Any side effects?",
+    "Doctor: Some people get swollen ankles. If that happens, let me know.",
+    "Patient: And the knee?",
+    "Doctor: It sounds like mild arthritis. You can take acetaminophen for the pain when you need it.",
+    "Patient: I already take a cold medicine at night. Is that okay?",
+    "Doctor: Check the label. Many cold medicines also contain acetaminophen, so you could take too much.",
+    "Patient: I'll check. Oh, and I'm allergic to penicillin.",
+    "Doctor: Good to know, I'll note that. Please check your blood pressure at home every morning and write it " +
+        "down. And get a blood test before your next visit.",
+    "Patient: When should I come back?",
+    "Doctor: In four weeks. Bring your blood pressure readings.",
+    "Patient: Thank you, doctor.",
+).joinToString("\n")
+
 private const val PLANNED_VISIT_REASON = "Blood pressure follow-up"
 
 private const val FOLLOW_UP_DONE = "Check blood pressure every morning"
@@ -394,6 +420,7 @@ private fun completedVisit(today: LocalDate, zone: ZoneId): VisitWithItems {
             date = date,
             reason = COMPLETED_VISIT_REASON,
             doctorName = COMPLETED_VISIT_DOCTOR,
+            transcript = COMPLETED_VISIT_TRANSCRIPT,
             notes = COMPLETED_VISIT_NOTES,
             createdAt = recordedAt,
         ),

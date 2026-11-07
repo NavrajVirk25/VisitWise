@@ -1,6 +1,6 @@
 package ca.kpu.visitwise.tracking
 
-import ca.kpu.visitwise.settings.ageFrom
+import ca.kpu.visitwise.profile.ageFrom
 import java.time.LocalDate
 import kotlin.math.roundToInt
 

@@ -13,12 +13,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.core.MainTab
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
+import ca.kpu.visitwise.core.setUpBottomNavigation
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.data.local.Medication
 import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.databinding.ActivityMedicationsBinding
+import ca.kpu.visitwise.healthinfo.HealthInfoActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -43,7 +46,9 @@ class MedicationsActivity : AppCompatActivity() {
         binding = ActivityMedicationsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.applySystemBarInsetsExceptTop()
-        setUpToolbar(binding.appBar.toolbar, R.string.medications_title, showUpArrow = true)
+        // A main tab, so no up arrow: the bottom bar moves between tabs.
+        setUpToolbar(binding.appBar.toolbar, R.string.medications_title, showUpArrow = false)
+        setUpBottomNavigation(binding.bottomNav.root, MainTab.MEDICATIONS, binding.layoutListArea)
         // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
         ViewCompat.setAccessibilityHeading(binding.textEmptyTitle, true)
         setUpList()
@@ -67,6 +72,9 @@ class MedicationsActivity : AppCompatActivity() {
     private fun setUpList() {
         adapter = MedicationAdapter(
             formatter = MedicationFormatter(this),
+            onAboutClick = { medication ->
+                startActivity(HealthInfoActivity.medicineIntent(this, medication.id, medication.name))
+            },
             onStopClick = ::confirmStopTaking,
             onDeleteClick = ::confirmDelete,
             onDoseClick = viewModel::onDoseClick,

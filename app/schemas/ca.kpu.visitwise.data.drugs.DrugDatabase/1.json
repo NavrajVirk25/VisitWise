@@ -1,0 +1,106 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "22f311e048a563fc6c39e1466172b6be",
+    "entities": [
+      {
+        "tableName": "drug_products",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`din` TEXT NOT NULL, `brandName` TEXT NOT NULL, `company` TEXT, `form` TEXT, PRIMARY KEY(`din`))",
+        "fields": [
+          {
+            "fieldPath": "din",
+            "columnName": "din",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "brandName",
+            "columnName": "brandName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "company",
+            "columnName": "company",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "form",
+            "columnName": "form",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "din"
+          ]
+        }
+      },
+      {
+        "tableName": "drug_ingredients",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `din` TEXT NOT NULL, `name` TEXT NOT NULL, `strength` TEXT, FOREIGN KEY(`din`) REFERENCES `drug_products`(`din`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "din",
+            "columnName": "din",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "strength",
+            "columnName": "strength",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_drug_ingredients_din",
+            "unique": false,
+            "columnNames": [
+              "din"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_drug_ingredients_din` ON `${TABLE_NAME}` (`din`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "drug_products",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "din"
+            ],
+            "referencedColumns": [
+              "din"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '22f311e048a563fc6c39e1466172b6be')"
+    ]
+  }
+}

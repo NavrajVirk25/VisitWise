@@ -5,8 +5,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.view.Menu
-import android.view.MenuItem
 import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -20,10 +18,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.core.MainTab
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
+import ca.kpu.visitwise.core.setUpBottomNavigation
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.core.shortDateText
+import ca.kpu.visitwise.data.local.MEDICATION_NAME_SEPARATOR
 import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.databinding.ActivityHomeBinding
 import ca.kpu.visitwise.databinding.ItemHomeTileBinding
@@ -32,8 +33,8 @@ import ca.kpu.visitwise.medications.DoseState
 import ca.kpu.visitwise.medications.MedicationFormatter
 import ca.kpu.visitwise.medications.MedicationsActivity
 import ca.kpu.visitwise.medications.TodayDose
+import ca.kpu.visitwise.medications.readableIngredientName
 import ca.kpu.visitwise.medications.showDoseChangeSnackbar
-import ca.kpu.visitwise.settings.SettingsActivity
 import ca.kpu.visitwise.tracking.HealthLogActivity
 import ca.kpu.visitwise.tracking.PrepareVisitActivity
 import ca.kpu.visitwise.visits.RecordVisitActivity
@@ -65,6 +66,7 @@ class HomeActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarInsetsExceptTop()
         setUpToolbar(binding.appBar.toolbar, R.string.app_name, showUpArrow = false)
+        setUpBottomNavigation(binding.bottomNav.root, MainTab.HOME, binding.scrollContent)
         showBrandTitle()
         markHeadings()
         formatter = MedicationFormatter(this)
@@ -79,20 +81,6 @@ class HomeActivity : AppCompatActivity() {
         // greeting are still right if the app was left open past noon or midnight.
         showHeader()
     }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_home, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean =
-        when (item.itemId) {
-            R.id.action_settings -> {
-                openScreen(SettingsActivity::class.java)
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
-        }
 
     /**
      * Replaces the plain toolbar title with the brand mark and app name.
@@ -166,7 +154,7 @@ class HomeActivity : AppCompatActivity() {
         renderProgress(state)
         renderNextDose(state.nextDose)
         renderDosesDone(state)
-        renderRefillAlerts(state.refillAlerts)
+        renderAlerts(state)
         renderNextVisit(state)
         state.lastChange?.let(::confirmDoseChange)
     }
@@ -256,12 +244,30 @@ class HomeActivity : AppCompatActivity() {
         )
     }
 
-    /** Lists each refill alert on its own line in the alert strip, or hides the strip. */
-    private fun renderRefillAlerts(alerts: List<RefillAlert>) {
-        binding.cardAlert.isVisible = alerts.isNotEmpty()
-        binding.textAlert.text = alerts.joinToString(separator = "\n") { alert ->
+    /**
+     * Lists each alert in the strip, or hides it: allergy matches first, since they matter most,
+     * then doubled ingredients, then refills.
+     */
+    private fun renderAlerts(state: HomeUiState) {
+        val warnings = state.medicineWarnings
+        val lines = warnings.allergies.map { match ->
+            getString(
+                R.string.home_alert_allergy,
+                match.medicationName,
+                readableIngredientName(match.ingredient),
+                match.allergy,
+            )
+        } + warnings.duplicates.map { duplicate ->
+            val ingredient = readableIngredientName(duplicate.baseName)
+            val medicines = duplicate.medicationNames.split(MEDICATION_NAME_SEPARATOR)
+                .joinToString(getString(R.string.list_and))
+            getString(R.string.home_alert_duplicate, ingredient, medicines, ingredient.lowercase())
+        } + state.refillAlerts.map { alert ->
             getString(R.string.home_alert_refill, alert.medicationName, formatter.shortDate(alert.refillDate))
         }
+        binding.cardAlert.isVisible = lines.isNotEmpty()
+        // A blank line between alerts keeps the longer safety messages apart.
+        binding.textAlert.text = lines.joinToString(separator = "\n\n")
     }
 
     /** Confirms a dose change with an Undo button, then tells the ViewModel it was shown. */

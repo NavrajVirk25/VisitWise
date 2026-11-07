@@ -1,6 +1,10 @@
 package ca.kpu.visitwise.core
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
+import android.provider.Settings
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -29,6 +33,14 @@ fun ComponentActivity.enableLightEdgeToEdge() {
         ContextCompat.getColor(this, R.color.text_primary),
     )
     enableEdgeToEdge(statusBarStyle = lightBars, navigationBarStyle = lightBars)
+}
+
+/**
+ * Opens this app's page in the phone's Settings, where a permission the user refused for good
+ * (Android stops asking after two refusals) can still be turned on.
+ */
+fun Activity.openAppSettings() {
+    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 }
 
 /**

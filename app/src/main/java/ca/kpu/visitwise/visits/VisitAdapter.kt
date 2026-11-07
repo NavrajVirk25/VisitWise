@@ -7,13 +7,15 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.ai.showSummaryStatus
+import ca.kpu.visitwise.ai.summaryStatusOf
 import ca.kpu.visitwise.core.shortDateText
 import ca.kpu.visitwise.data.local.Visit
 import ca.kpu.visitwise.databinding.ItemVisitBinding
 
 /**
- * Shows one card per completed visit in [VisitSummaryActivity]'s list: its date, reason and
- * how many of its follow-ups are done.
+ * Shows one card per completed visit in [VisitSummaryActivity]'s list: its date, reason, how
+ * many of its follow-ups are done, and whether it was recorded and summarised.
  *
  * @param onVisitClick Called when a card is tapped.
  */
@@ -35,7 +37,7 @@ class VisitAdapter(
         private val binding: ItemVisitBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        /** Fills the card with [item]'s date, reason and follow-up progress. */
+        /** Fills the card with [item]'s date, reason, follow-up progress and summary status. */
         fun bind(item: VisitListItem) {
             binding.textDate.text = shortDateText(item.visit.date)
             binding.textReason.text = item.visit.reason
@@ -46,6 +48,7 @@ class VisitAdapter(
                 item.followUpsDone,
                 item.followUpsTotal,
             )
+            binding.textSummaryStatus.showSummaryStatus(summaryStatusOf(item.visit))
             binding.root.setOnClickListener { onVisitClick(item.visit) }
         }
     }

@@ -35,6 +35,189 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintWidth_max="@dimen/form_max_width">
 
+                <!-- Health Canada search. Picking a result fills in the fields below and keeps the
+                     medicine's DIN and ingredients for the allergy and doubled-ingredient checks.
+                     Typing the details by hand still works without it. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_drug_search"
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_medium">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_drug_search_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/add_medication_search_title"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <!-- Shown until a medicine is picked. -->
+                        <LinearLayout
+                            android:id="@+id/group_drug_search"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:text="@string/add_medication_search_helper"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/layout_drug_search"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:hint="@string/add_medication_search_hint">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/input_drug_search"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:imeOptions="actionSearch"
+                                    android:importantForAutofill="no"
+                                    android:inputType="text"
+                                    android:saveEnabled="false" />
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_drug_search"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="end"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/add_medication_search_button"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                            <com.google.android.material.progressindicator.LinearProgressIndicator
+                                android:id="@+id/progress_drug_search"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:indeterminate="true"
+                                android:visibility="gone" />
+
+                            <!-- How many results, or why there are none. The live region makes
+                                 TalkBack read it out when a search finishes. -->
+                            <TextView
+                                android:id="@+id/text_drug_search_status"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:accessibilityLiveRegion="polite"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurface"
+                                android:visibility="gone" />
+
+                            <!-- One row per result, added in code (at most 25, so no list view). -->
+                            <LinearLayout
+                                android:id="@+id/list_drug_results"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+
+                        </LinearLayout>
+
+                        <!-- Shown once a medicine is picked. -->
+                        <LinearLayout
+                            android:id="@+id/group_picked_drug"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <TextView
+                                android:id="@+id/text_picked_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textStyle="bold"
+                                tools:text="NORVASC" />
+
+                            <TextView
+                                android:id="@+id/text_picked_details"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="Amlodipine 5 MG\nDIN 00878928 · BGP PHARMA ULC" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_change_drug"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="end"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/add_medication_change_drug"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Allergy and doubled-ingredient warnings for the picked medicine, styled like
+                     Home's alert strip. The icon and text carry the meaning, not just the colour;
+                     the live region makes TalkBack read a new warning out. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_medicine_warnings"
+                    style="@style/Widget.Material3.CardView.Filled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_medium"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/warning_container"
+                    app:cardCornerRadius="@dimen/alert_corner_radius"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/spacing_medium"
+                        tools:ignore="UseCompoundDrawables">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_size_small"
+                            android:layout_height="@dimen/icon_size_small"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_warning"
+                            app:tint="@color/on_warning" />
+
+                        <TextView
+                            android:id="@+id/text_medicine_warnings"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_medium"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="@color/on_warning"
+                            tools:text="Contains ACETAMINOPHEN, which TYLENOL EXTRA STRENGTH also contains." />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/layout_name"
                     android:layout_width="match_parent"

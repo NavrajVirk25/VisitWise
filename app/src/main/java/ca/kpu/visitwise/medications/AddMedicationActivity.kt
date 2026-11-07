@@ -2,9 +2,13 @@ package ca.kpu.visitwise.medications
 
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
@@ -13,9 +17,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
+import ca.kpu.visitwise.core.networkErrorText
+import ca.kpu.visitwise.core.setTextIfDifferent
 import ca.kpu.visitwise.core.setUpToolbar
+import ca.kpu.visitwise.data.drugs.DrugInfo
 import ca.kpu.visitwise.databinding.ActivityAddMedicationBinding
 import ca.kpu.visitwise.databinding.ItemDoseTimeChipBinding
+import ca.kpu.visitwise.databinding.ItemDrugResultBinding
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.timepicker.MaterialTimePicker
@@ -29,8 +37,12 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 
 /**
- * Form for adding a medication by hand: name, strength, dose, how often, dose times,
- * quantity on hand and start date. Closes itself once the medication is saved.
+ * Form for adding a medication: name, strength, dose, how often, dose times, quantity on hand
+ * and start date. Closes itself once the medication is saved.
+ *
+ * At the top, the patient can find the medicine in Health Canada's drug list by name or DIN.
+ * Picking it fills in the details and shows a warning when an ingredient matches an allergy or
+ * is already in a medicine they take. The details can always be typed by hand instead.
  *
  * The typed input lives in [AddMedicationViewModel], so it survives rotation and the app being
  * closed in the background. The text fields have saveEnabled="false" in the layout so the
@@ -44,6 +56,9 @@ class AddMedicationActivity : AppCompatActivity() {
 
     private lateinit var formatter: MedicationFormatter
 
+    /** The results the rows show, so they are only rebuilt when the results change. */
+    private var shownResults: List<DrugInfo>? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLightEdgeToEdge()
@@ -51,6 +66,8 @@ class AddMedicationActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarInsetsExceptTop(includeKeyboard = true)
         setUpToolbar(binding.appBar.toolbar, R.string.add_medication_title, showUpArrow = true)
+        // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
+        ViewCompat.setAccessibilityHeading(binding.textDrugSearchTitle, true)
         formatter = MedicationFormatter(this)
         setUpDropdowns()
         // Filled before the listeners are added, so filling does not report "changes" back.
@@ -67,6 +84,7 @@ class AddMedicationActivity : AppCompatActivity() {
 
     /** Puts the ViewModel's saved input back into the fields, for example after rotation. */
     private fun fillForm(draft: MedicationDraft) {
+        binding.inputDrugSearch.setText(draft.drugSearch)
         binding.inputName.setText(draft.name)
         binding.inputStrength.setText(draft.strength)
         binding.inputDoseAmount.setText(draft.doseAmount)
@@ -81,6 +99,14 @@ class AddMedicationActivity : AppCompatActivity() {
 
     /** Sends every change the user makes to the ViewModel. */
     private fun listenForInput() {
+        binding.inputDrugSearch.doAfterTextChanged { viewModel.onDrugSearchChanged(it.toString()) }
+        binding.inputDrugSearch.setOnEditorActionListener { _, actionId, _ ->
+            val isSearch = actionId == EditorInfo.IME_ACTION_SEARCH
+            if (isSearch) searchDrugs()
+            isSearch
+        }
+        binding.buttonDrugSearch.setOnClickListener { searchDrugs() }
+        binding.buttonChangeDrug.setOnClickListener { viewModel.clearPickedDrug() }
         binding.inputName.doAfterTextChanged { viewModel.onNameChanged(it.toString()) }
         binding.inputStrength.doAfterTextChanged { viewModel.onStrengthChanged(it.toString()) }
         binding.inputDoseAmount.doAfterTextChanged { viewModel.onDoseAmountChanged(it.toString()) }
@@ -118,9 +144,94 @@ class AddMedicationActivity : AppCompatActivity() {
             finish()
             return
         }
+        val draft = state.draft
+        renderDrugSearch(state)
+        renderWarnings(state)
+        // Picking a Health Canada product changes these from the ViewModel, not by typing.
+        binding.inputName.setTextIfDifferent(draft.name)
+        binding.inputStrength.setTextIfDifferent(draft.strength)
+        val unitText = getString(draft.doseUnit.labelRes)
+        if (binding.inputDoseUnit.text.toString() != unitText) binding.inputDoseUnit.setText(unitText, false)
         renderErrors(state.invalidFields)
-        binding.inputStartDate.setText(formatter.date(state.draft.startDate))
+        binding.inputStartDate.setText(formatter.date(draft.startDate))
         binding.buttonSave.isEnabled = !state.isSaving
+    }
+
+    /** Closes the keyboard so the results are not hidden behind it, then searches. */
+    private fun searchDrugs() {
+        WindowCompat.getInsetsController(window, binding.inputDrugSearch).hide(WindowInsetsCompat.Type.ime())
+        viewModel.searchDrugs()
+    }
+
+    /** The search field and its results, or the picked medicine once there is one. */
+    private fun renderDrugSearch(state: AddMedicationUiState) {
+        val picked = state.draft.pickedDrug
+        binding.groupDrugSearch.isVisible = picked == null
+        binding.groupPickedDrug.isVisible = picked != null
+        if (picked != null) {
+            binding.textPickedName.text = picked.brandName
+            binding.textPickedDetails.text = detailsText(picked)
+            renderResults(emptyList())
+            return
+        }
+
+        val search = state.drugSearch
+        binding.progressDrugSearch.isVisible = search is DrugSearchState.Searching
+        binding.buttonDrugSearch.isEnabled = search !is DrugSearchState.Searching
+        val status = when (search) {
+            DrugSearchState.Idle, DrugSearchState.Searching -> null
+            is DrugSearchState.Results -> {
+                val count = search.drugs.size
+                resources.getQuantityString(R.plurals.add_medication_search_results, count, count)
+            }
+            DrugSearchState.NothingFound -> getString(R.string.add_medication_search_none)
+            is DrugSearchState.Failed ->
+                getString(R.string.add_medication_search_failed, getString(networkErrorText(search.error)))
+        }
+        binding.textDrugSearchStatus.isVisible = status != null
+        binding.textDrugSearchStatus.text = status
+        renderResults((search as? DrugSearchState.Results)?.drugs.orEmpty())
+    }
+
+    /** One tappable row per result. */
+    private fun renderResults(drugs: List<DrugInfo>) {
+        if (drugs == shownResults) return
+        shownResults = drugs
+        binding.listDrugResults.removeAllViews()
+        drugs.forEach { drug ->
+            val row = ItemDrugResultBinding.inflate(layoutInflater, binding.listDrugResults, false)
+            val details = detailsText(drug)
+            row.textBrand.text = drug.brandName
+            row.textDetails.text = details
+            row.root.contentDescription = getString(R.string.add_medication_result_description, drug.brandName, details)
+            row.root.setOnClickListener { viewModel.pickDrug(drug) }
+            binding.listDrugResults.addView(row.root)
+        }
+    }
+
+    /** "Amlodipine 5 MG" (one line per ingredient), then "DIN 00878928 · BGP PHARMA ULC". */
+    private fun detailsText(drug: DrugInfo): String {
+        val ingredients = drug.ingredients.map(::readableIngredient)
+        val identity = listOfNotNull(getString(R.string.add_medication_din, drug.din), drug.company)
+            .joinToString(getString(R.string.add_medication_separator))
+        val source = getString(R.string.add_medication_found_online).takeIf { drug.fromLiveService }
+        return (ingredients + identity + listOfNotNull(source)).joinToString("\n")
+    }
+
+    /**
+     * Allergy and doubled-ingredient warnings for the picked medicine: allergies first, then one
+     * line per shared ingredient naming every medicine that also has it.
+     */
+    private fun renderWarnings(state: AddMedicationUiState) {
+        val lines = state.allergyWarnings.map { match ->
+            getString(R.string.add_medication_warning_allergy, readableIngredientName(match.ingredient), match.allergy)
+        } + state.sharedIngredients.groupBy { it.ingredient }.map { (ingredient, shared) ->
+            val name = readableIngredientName(ingredient)
+            val medicines = shared.map { it.otherMedication }.joinToString(getString(R.string.list_and))
+            getString(R.string.add_medication_warning_shared, name, medicines, name.lowercase())
+        }
+        binding.cardMedicineWarnings.isVisible = lines.isNotEmpty()
+        binding.textMedicineWarnings.text = lines.joinToString("\n\n")
     }
 
     private fun renderErrors(invalidFields: Set<MedicationField>) {

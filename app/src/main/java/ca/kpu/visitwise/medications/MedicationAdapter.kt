@@ -23,12 +23,14 @@ import com.google.android.material.color.MaterialColors
  * [DiffCallback]) and only redraws the cards that changed, with an animation.
  *
  * @param formatter Builds the dose and refill text.
+ * @param onAboutClick Called when "About this medicine" is picked in a card's menu.
  * @param onStopClick Called when "Stop taking" is picked in a card's menu.
  * @param onDeleteClick Called when "Delete" is picked in a card's menu.
  * @param onDoseClick Called when one of today's dose chips is tapped.
  */
 class MedicationAdapter(
     private val formatter: MedicationFormatter,
+    private val onAboutClick: (Medication) -> Unit,
     private val onStopClick: (Medication) -> Unit,
     private val onDeleteClick: (Medication) -> Unit,
     private val onDoseClick: (TodayDose) -> Unit,
@@ -114,6 +116,7 @@ class MedicationAdapter(
                 inflate(R.menu.menu_medication_item)
                 setOnMenuItemClickListener { menuItem ->
                     when (menuItem.itemId) {
+                        R.id.action_about_medicine -> onAboutClick(medication)
                         R.id.action_stop_taking -> onStopClick(medication)
                         R.id.action_delete -> onDeleteClick(medication)
                     }

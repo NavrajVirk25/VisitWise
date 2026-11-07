@@ -1,4 +1,4 @@
-package ca.kpu.visitwise.settings
+package ca.kpu.visitwise.profile
 
 import ca.kpu.visitwise.data.repository.AppDataRepository
 import ca.kpu.visitwise.data.repository.Profile
@@ -7,7 +7,7 @@ import java.io.IOException
 
 /**
  * Stands in for the real repository, which needs a Room database. It changes only the profile,
- * which is all the settings screen shows.
+ * which is all the Profile and Settings tabs show.
  *
  * @property error Thrown by both actions while set.
  */

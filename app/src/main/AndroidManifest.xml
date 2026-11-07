@@ -1,6 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Online lookups: Health Canada's drug database (only for medicines missing from the copy
+         bundled with the app) and MedlinePlus explanations. Only search words are sent. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- AI summaries: Ollama runs on the user's computer, which is on the local network (the
+         emulator reaches it at 10.0.2.2). From Android 17, reaching the local network needs this
+         runtime permission; without it the connection is silently dropped. It is asked for only
+         when the user wants an AI summary. Older Android versions ignore it. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!-- Live transcription on the Record Visit screen. Asked for while the app runs, and only
+         after the patient confirms the doctor agreed. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- The microphone permission would otherwise hide the app from devices without a
+         microphone. Without one, transcripts can still be typed or pasted. -->
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- Since Android 11 an app only sees the services it declares here. Without this,
+         SpeechRecognizer.isRecognitionAvailable() reports false even when Google's speech
+         service is installed. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <application
         android:name=".VisitWiseApp"
         android:allowBackup="true"
@@ -8,6 +37,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.VisitWise">
@@ -41,10 +71,12 @@
             android:launchMode="singleTop"
             android:parentActivityName=".home.HomeActivity" />
 
+        <!-- adjustResize: the AI summary draft's fields must scroll above the keyboard. -->
         <activity
             android:name=".visits.VisitDetailActivity"
             android:exported="false"
-            android:parentActivityName=".visits.VisitSummaryActivity" />
+            android:parentActivityName=".visits.VisitSummaryActivity"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".medications.MedicationsActivity"
@@ -82,10 +114,35 @@
             android:parentActivityName=".home.HomeActivity"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- adjustResize: the profile and allergy fields must scroll above the keyboard. -->
+        <!-- Health information from MedlinePlus. Opened from medication cards, a visit and the
+             AI tab, so it has no fixed parent: its up arrow returns to whichever opened it.
+             adjustResize: the word field must stay above the keyboard. -->
+        <activity
+            android:name=".healthinfo.HealthInfoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Opened from the gear icon on the Profile tab; its up arrow returns there. -->
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
+            android:parentActivityName=".profile.ProfileActivity" />
+
+        <!-- The five main tabs (Home, Medications, AI, Visits and Profile) share the bottom bar
+             and have no up arrow; see core/BottomNavigation.kt. Their parentActivityName only
+             tells Android where they sit, under Home. -->
+
+        <activity
+            android:name=".ai.AiActivity"
+            android:exported="false"
+            android:parentActivityName=".home.HomeActivity" />
+
+        <!-- adjustResize: the profile and allergy fields must scroll above the keyboard.
+             singleTop lets Settings' up arrow return to this Profile instead of making another. -->
+        <activity
+            android:name=".profile.ProfileActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
             android:parentActivityName=".home.HomeActivity"
             android:windowSoftInputMode="adjustResize" />
     </application>
