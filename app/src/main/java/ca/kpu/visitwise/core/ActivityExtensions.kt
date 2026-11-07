@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -14,8 +15,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
+import androidx.core.view.marginLeft
+import androidx.core.view.marginRight
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updateMargins
 import androidx.core.view.updatePadding
 import ca.kpu.visitwise.R
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 
 /**
@@ -61,26 +68,71 @@ fun AppCompatActivity.setUpToolbar(
 }
 
 /**
- * Pads this view by the left, right and bottom system-bar insets so its content never
- * sits under the navigation bar or a display cutout.
+ * Keeps this screen clear of the navigation bar, the display cutout and, if asked, the keyboard,
+ * while the top app bar's background still reaches both screen edges. Call it on the screen's
+ * root view, after setContentView.
  *
- * The top inset is skipped because the shared toolbar's AppBarLayout already handles
- * it with android:fitsSystemWindows="true".
+ * Padding the root by the side insets would push every child inward, including the
+ * AppBarLayout, leaving a strip of page background beside the bar in landscape. So the side
+ * insets are given to the root's children instead:
+ * - The root keeps only the bottom inset, which lifts all of its children above the navigation
+ *   bar or the keyboard.
+ * - The AppBarLayout is padded. A view's background fills its whole width and only its children
+ *   move inward, so the bar stays edge to edge while the toolbar's contents stay clear.
+ * - Every other child gets a margin. Padding would make a floating button bigger instead of
+ *   moving it, and a margin leaves the padding of the lists inside these views untouched.
+ *
+ * The XML padding and margins are saved first and each inset is added to them, because this
+ * listener runs again on every rotation and every time the keyboard opens or closes.
+ *
+ * The top inset is skipped because the shared toolbar's AppBarLayout already handles it with
+ * android:fitsSystemWindows="true". The root sets the AppBarLayout's padding from here because
+ * a listener of its own would replace the one AppBarLayout uses to read that top inset.
+ *
+ * Snackbars are added later, so they are not among these children; they read the insets
+ * themselves.
  *
  * @param includeKeyboard Also pad by the on-screen keyboard's height while it is open. Form
  * screens need this: drawing edge to edge stops the window shrinking for the keyboard, so
  * without it the lower fields would stay hidden behind the keyboard.
  */
-fun View.applySystemBarInsetsExceptTop(includeKeyboard: Boolean = false) {
+fun ViewGroup.applySystemBarInsetsExceptTop(includeKeyboard: Boolean = false) {
     val keyboard = if (includeKeyboard) WindowInsetsCompat.Type.ime() else 0
-    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+    val xmlBottomPadding = paddingBottom
+    val xmlSideSpacing = children.associateWith { child -> child.sideSpacing() }
+    ViewCompat.setOnApplyWindowInsetsListener(this) { root, insets ->
         // Asking for several types returns the largest of them on each side, so the bottom
         // padding is the keyboard's height when it is open and the navigation bar's otherwise.
         val bars = insets.getInsets(
             WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or keyboard,
         )
-        view.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+        root.updatePadding(bottom = xmlBottomPadding + bars.bottom)
+        xmlSideSpacing.forEach { (child, xmlSpacing) ->
+            child.setSideSpacing(xmlSpacing.left + bars.left, xmlSpacing.right + bars.right)
+        }
         // Returned unconsumed so the AppBarLayout inside still receives the top inset.
         insets
+    }
+}
+
+/** The space a view keeps on its left and right, in pixels. */
+private data class SideSpacing(val left: Int, val right: Int)
+
+/** Reads this view's side padding if it is the app bar, otherwise its side margins. */
+private fun View.sideSpacing(): SideSpacing =
+    if (this is AppBarLayout) {
+        SideSpacing(paddingLeft, paddingRight)
+    } else {
+        SideSpacing(marginLeft, marginRight)
+    }
+
+/** Sets this view's side padding if it is the app bar, otherwise its side margins. */
+private fun View.setSideSpacing(left: Int, right: Int) {
+    if (this is AppBarLayout) {
+        updatePadding(left = left, right = right)
+    } else {
+        updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            updateMargins(left = left, right = right)
+        }
     }
 }

@@ -18,398 +18,415 @@
         android:layout_marginBottom="@dimen/bottom_nav_height"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <LinearLayout
+        <!-- The ConstraintLayout centres the content and caps its width on tablets and in
+             landscape, so the cards and tiles do not stretch across the whole screen.
+
+             Lint warns that this makes the layout more than 10 levels deep. We keep it: it is
+             one level over the limit, on a screen with few views, and every other screen caps
+             its width the same way. -->
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_medium">
+            tools:ignore="TooDeepLayout">
 
-            <!-- 1. Header: today's date and a time-of-day greeting, set by HomeActivity. -->
-            <TextView
-                android:id="@+id/text_date"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Sunday, October 25, 2026" />
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_medium"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/list_max_width">
 
-            <TextView
-                android:id="@+id/text_greeting"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.VisitWise.Greeting"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="@string/home_greeting_morning" />
-
-            <!-- 2. Today card. HomeActivity shows either the empty state (no medications)
-                 or today's dose progress and the next dose. Both stay hidden while loading,
-                 so the empty state never flashes before the data arrives. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_today"
-                style="@style/Widget.VisitWise.Card.Outlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium">
-
-                <LinearLayout
+                <!-- 1. Header: today's date and a time-of-day greeting, set by HomeActivity. -->
+                <TextView
+                    android:id="@+id/text_date"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_medium">
+                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Sunday, October 25, 2026" />
 
-                    <TextView
-                        android:id="@+id/text_today_title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/home_today_title"
-                        android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
-                        android:textColor="?attr/colorOnSurface" />
+                <TextView
+                    android:id="@+id/text_greeting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Greeting"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="@string/home_greeting_morning" />
 
-                    <!-- 2a. Empty state: no active medications. -->
+                <!-- 2. Today card. HomeActivity shows either the empty state (no medications)
+                     or today's dose progress and the next dose. Both stay hidden while loading,
+                     so the empty state never flashes before the data arrives. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_today"
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium">
+
                     <LinearLayout
-                        android:id="@+id/layout_today_empty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <!-- Decorative: the text below explains the empty state. -->
-                        <ImageView
-                            android:layout_width="@dimen/home_empty_state_icon_size"
-                            android:layout_height="@dimen/home_empty_state_icon_size"
-                            android:layout_gravity="center_horizontal"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_medication"
-                            app:tint="?attr/colorOnSurfaceVariant" />
+                        android:padding="@dimen/spacing_medium">
 
                         <TextView
+                            android:id="@+id/text_today_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:gravity="center"
-                            android:text="@string/home_no_medications"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            android:text="@string/home_today_title"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_add_medication"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:minHeight="@dimen/min_touch_target"
-                            android:text="@string/home_add_first_medication"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Button" />
-
-                    </LinearLayout>
-
-                    <!-- 2b. Today's doses. -->
-                    <LinearLayout
-                        android:id="@+id/layout_today_doses"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:id="@+id/text_doses_progress"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurface"
-                            tools:text="2 of 3 doses taken" />
-
-                        <!-- Hidden when no dose was due this week yet. -->
-                        <TextView
-                            android:id="@+id/text_adherence"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            tools:text="Adherence this week: 86%" />
-
-                        <!-- The next dose that still needs logging. A missed dose gets a
-                             warning icon and "Missed" in its text, not just a colour. -->
+                        <!-- 2a. Empty state: no active medications. -->
                         <LinearLayout
-                            android:id="@+id/layout_next_dose"
+                            android:id="@+id/layout_today_empty"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_medium"
-                            android:orientation="vertical">
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            tools:visibility="visible">
 
-                            <LinearLayout
+                            <!-- Decorative: the text below explains the empty state. -->
+                            <ImageView
+                                android:layout_width="@dimen/home_empty_state_icon_size"
+                                android:layout_height="@dimen/home_empty_state_icon_size"
+                                android:layout_gravity="center_horizontal"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_medication"
+                                app:tint="?attr/colorOnSurfaceVariant" />
+
+                            <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:gravity="center"
+                                android:text="@string/home_no_medications"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_add_medication"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center_horizontal"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/home_add_first_medication"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                        </LinearLayout>
+
+                        <!-- 2b. Today's doses. -->
+                        <LinearLayout
+                            android:id="@+id/layout_today_doses"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/text_doses_progress"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurface"
+                                tools:text="2 of 3 doses taken" />
+
+                            <!-- Hidden when no dose was due this week yet. -->
+                            <TextView
+                                android:id="@+id/text_adherence"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="Adherence this week: 86%" />
+
+                            <!-- The next dose that still needs logging. A missed dose gets a
+                                 warning icon and "Missed" in its text, not just a colour. -->
+                            <LinearLayout
+                                android:id="@+id/layout_next_dose"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_medium"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    tools:ignore="UseCompoundDrawables">
+
+                                    <!-- Decorative: the text beside it says the same thing. -->
+                                    <ImageView
+                                        android:id="@+id/image_next_dose"
+                                        android:layout_width="@dimen/icon_size_small"
+                                        android:layout_height="@dimen/icon_size_small"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_schedule"
+                                        app:tint="?attr/colorPrimary" />
+
+                                    <TextView
+                                        android:id="@+id/text_next_dose_time"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="@dimen/spacing_small"
+                                        android:layout_weight="1"
+                                        android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                        android:textColor="?attr/colorOnSurface"
+                                        tools:text="Next dose at 8:00 PM" />
+
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/text_next_dose_name"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/spacing_xsmall"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                                    android:textColor="?attr/colorOnSurface"
+                                    tools:text="Metformin 500 mg" />
+
+                                <TextView
+                                    android:id="@+id/text_next_dose_amount"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    tools:text="1 tablet" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/spacing_small"
+                                    android:gravity="end"
+                                    android:orientation="horizontal">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/button_skip"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:minHeight="@dimen/min_touch_target"
+                                        android:text="@string/home_skip"
+                                        android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                                        app:icon="@drawable/ic_skip_next" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/button_mark_taken"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="@dimen/spacing_small"
+                                        android:minHeight="@dimen/min_touch_target"
+                                        android:text="@string/home_mark_taken"
+                                        android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                                        app:icon="@drawable/ic_check" />
+
+                                </LinearLayout>
+
+                            </LinearLayout>
+
+                            <!-- Shown instead of the next dose when nothing is left to log today,
+                                 or when no dose is scheduled today. -->
+                            <LinearLayout
+                                android:id="@+id/layout_doses_done"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_medium"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
+                                android:visibility="gone"
                                 tools:ignore="UseCompoundDrawables">
 
                                 <!-- Decorative: the text beside it says the same thing. -->
                                 <ImageView
-                                    android:id="@+id/image_next_dose"
+                                    android:id="@+id/image_doses_done"
                                     android:layout_width="@dimen/icon_size_small"
                                     android:layout_height="@dimen/icon_size_small"
                                     android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_schedule"
+                                    android:src="@drawable/ic_check_circle"
                                     app:tint="?attr/colorPrimary" />
 
                                 <TextView
-                                    android:id="@+id/text_next_dose_time"
+                                    android:id="@+id/text_doses_done"
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="@dimen/spacing_small"
                                     android:layout_weight="1"
                                     android:textAppearance="@style/TextAppearance.VisitWise.Body"
                                     android:textColor="?attr/colorOnSurface"
-                                    tools:text="Next dose at 8:00 PM" />
+                                    tools:text="@string/home_all_doses_logged" />
 
                             </LinearLayout>
 
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 3. Alert strip for refill and duplicate-ingredient alerts. Hidden until
+                     there is an alert to show. The icon and text carry the meaning, not just
+                     the colour. The live region makes TalkBack read it out when it appears. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_alert"
+                    style="@style/Widget.Material3.CardView.Filled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/warning_container"
+                    app:cardCornerRadius="@dimen/alert_corner_radius"
+                    tools:visibility="visible">
+
+                    <!-- Separate ImageView instead of a compound drawable: we need separate
+                         control of the icon's size and tint. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/spacing_medium"
+                        tools:ignore="UseCompoundDrawables">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_size_small"
+                            android:layout_height="@dimen/icon_size_small"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_warning"
+                            app:tint="@color/on_warning" />
+
+                        <TextView
+                            android:id="@+id/text_alert"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_medium"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="@color/on_warning" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 4. Next visit card: "Nov 22 · 3 questions ready", or "No visit planned".
+                     The whole card is the tap target and opens the prepare screen. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_next_visit"
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:minHeight="@dimen/min_touch_target">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/spacing_medium">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
                             <TextView
-                                android:id="@+id/text_next_dose_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_next_visit"
+                                android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                                android:textColor="?attr/colorOnSurface" />
+
+                            <TextView
+                                android:id="@+id/text_next_visit"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/spacing_xsmall"
-                                android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
-                                android:textColor="?attr/colorOnSurface"
-                                tools:text="Metformin 500 mg" />
-
-                            <TextView
-                                android:id="@+id/text_next_dose_amount"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
+                                android:text="@string/home_no_visit_planned"
                                 android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                tools:text="1 tablet" />
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_small"
-                                android:gravity="end"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/button_skip"
-                                    style="@style/Widget.Material3.Button.TextButton"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:minHeight="@dimen/min_touch_target"
-                                    android:text="@string/home_skip"
-                                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
-                                    app:icon="@drawable/ic_skip_next" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/button_mark_taken"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="@dimen/spacing_small"
-                                    android:minHeight="@dimen/min_touch_target"
-                                    android:text="@string/home_mark_taken"
-                                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
-                                    app:icon="@drawable/ic_check" />
-
-                            </LinearLayout>
+                                android:textColor="?attr/colorOnSurfaceVariant" />
 
                         </LinearLayout>
 
-                        <!-- Shown instead of the next dose when nothing is left to log today,
-                             or when no dose is scheduled today. -->
-                        <LinearLayout
-                            android:id="@+id/layout_doses_done"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_medium"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:visibility="gone"
-                            tools:ignore="UseCompoundDrawables">
-
-                            <!-- Decorative: the text beside it says the same thing. -->
-                            <ImageView
-                                android:id="@+id/image_doses_done"
-                                android:layout_width="@dimen/icon_size_small"
-                                android:layout_height="@dimen/icon_size_small"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_check_circle"
-                                app:tint="?attr/colorPrimary" />
-
-                            <TextView
-                                android:id="@+id/text_doses_done"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/spacing_small"
-                                android:layout_weight="1"
-                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                                android:textColor="?attr/colorOnSurface"
-                                tools:text="@string/home_all_doses_logged" />
-
-                        </LinearLayout>
+                        <!-- Decorative: only hints that the card opens another screen. -->
+                        <ImageView
+                            android:layout_width="@dimen/icon_size_small"
+                            android:layout_height="@dimen/icon_size_small"
+                            android:layout_marginStart="@dimen/spacing_small"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="?attr/colorOnSurfaceVariant" />
 
                     </LinearLayout>
 
-                </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-            </com.google.android.material.card.MaterialCardView>
+                <!-- 5. Primary action. The insets are removed so the button really is 56dp
+                     tall instead of drawing a smaller shape inside a 56dp box. The Full
+                     corner shape rounds the ends completely (a pill) at any height. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_record_visit"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/primary_button_height"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/home_record_visit"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                    app:icon="@drawable/ic_mic"
+                    app:iconGravity="textStart"
+                    app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
 
-            <!-- 3. Alert strip for refill and duplicate-ingredient alerts. Hidden until
-                 there is an alert to show. The icon and text carry the meaning, not just
-                 the colour. The live region makes TalkBack read it out when it appears. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_alert"
-                style="@style/Widget.Material3.CardView.Filled"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:accessibilityLiveRegion="polite"
-                android:visibility="gone"
-                app:cardBackgroundColor="@color/warning_container"
-                app:cardCornerRadius="@dimen/alert_corner_radius"
-                tools:visibility="visible">
-
-                <!-- Separate ImageView instead of a compound drawable: we need separate
-                     control of the icon's size and tint. -->
+                <!-- 6. Shortcuts: one row of three equal-width tiles. The second and third
+                     tiles get a start margin, so the gaps stay even and the outer tiles
+                     line up with the cards above. Each tile is match_parent tall so the row
+                     makes all three the height of the tallest. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/spacing_medium"
-                    tools:ignore="UseCompoundDrawables">
+                    android:baselineAligned="false"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:orientation="horizontal">
 
-                    <ImageView
-                        android:layout_width="@dimen/icon_size_small"
-                        android:layout_height="@dimen/icon_size_small"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_warning"
-                        app:tint="@color/on_warning" />
-
-                    <TextView
-                        android:id="@+id/text_alert"
+                    <include
+                        android:id="@+id/tile_visit_summaries"
+                        layout="@layout/item_home_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
-                        android:layout_weight="1"
-                        android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                        android:textColor="@color/on_warning" />
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
 
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- 4. Next visit card: "Nov 22 · 3 questions ready", or "No visit planned".
-                 The whole card is the tap target and opens the prepare screen. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_next_visit"
-                style="@style/Widget.VisitWise.Card.Outlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="@dimen/min_touch_target">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/spacing_medium">
-
-                    <LinearLayout
+                    <include
+                        android:id="@+id/tile_medications"
+                        layout="@layout/item_home_tile"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_next_visit"
-                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
-                            android:textColor="?attr/colorOnSurface" />
-
-                        <TextView
-                            android:id="@+id/text_next_visit"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:text="@string/home_no_visit_planned"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-
-                    </LinearLayout>
-
-                    <!-- Decorative: only hints that the card opens another screen. -->
-                    <ImageView
-                        android:layout_width="@dimen/icon_size_small"
-                        android:layout_height="@dimen/icon_size_small"
+                        android:layout_height="match_parent"
                         android:layout_marginStart="@dimen/spacing_small"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_chevron_right"
-                        app:tint="?attr/colorOnSurfaceVariant" />
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/tile_health_log"
+                        layout="@layout/item_home_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="@dimen/spacing_small"
+                        android:layout_weight="1" />
 
                 </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- 5. Primary action. The insets are removed so the button really is 56dp
-                 tall instead of drawing a smaller shape inside a 56dp box. The Full
-                 corner shape rounds the ends completely (a pill) at any height. -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_record_visit"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/primary_button_height"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/home_record_visit"
-                android:textAppearance="@style/TextAppearance.VisitWise.Button"
-                app:icon="@drawable/ic_mic"
-                app:iconGravity="textStart"
-                app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
-
-            <!-- 6. Shortcuts: one row of three equal-width tiles. The second and third
-                 tiles get a start margin, so the gaps stay even and the outer tiles
-                 line up with the cards above. Each tile is match_parent tall so the row
-                 makes all three the height of the tallest. -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:orientation="horizontal">
-
-                <include
-                    android:id="@+id/tile_visit_summaries"
-                    layout="@layout/item_home_tile"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
-
-                <include
-                    android:id="@+id/tile_medications"
-                    layout="@layout/item_home_tile"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="@dimen/spacing_small"
-                    android:layout_weight="1" />
-
-                <include
-                    android:id="@+id/tile_health_log"
-                    layout="@layout/item_home_tile"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="@dimen/spacing_small"
-                    android:layout_weight="1" />
 
             </LinearLayout>
 
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.core.widget.NestedScrollView>
 
