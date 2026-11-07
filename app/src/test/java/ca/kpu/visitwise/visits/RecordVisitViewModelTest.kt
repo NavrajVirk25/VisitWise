@@ -207,6 +207,255 @@ class RecordVisitViewModelTest {
         assertEquals(listOf("Book a blood test"), restored.followUps.map { it.text })
     }
 
+    @Test
+    fun startListening_beforeDoctorAgreed_doesNothing() {
+        viewModel.startListening()
+
+        assertFalse(viewModel.uiState.value.transcription.isListening)
+    }
+
+    @Test
+    fun speech_isAddedUnderTheSelectedSpeaker() {
+        startListening()
+
+        viewModel.onSpeechPartial("what brings")
+        viewModel.onSpeechFinal("what brings you in today?")
+        viewModel.onSpeakerChanged(Speaker.PATIENT)
+        viewModel.onSpeechFinal("my knee is sore")
+
+        val state = viewModel.uiState.value
+        assertEquals(
+            "Doctor: What brings you in today?\nPatient: My knee is sore",
+            state.draft.transcript,
+        )
+        assertEquals("", state.transcription.partialText)
+        assertTrue(state.transcription.isListening)
+    }
+
+    @Test
+    fun partialText_isShownUntilFinal() {
+        startListening()
+
+        viewModel.onSpeechPartial("take one tablet")
+
+        assertEquals("take one tablet", viewModel.uiState.value.transcription.partialText)
+        assertEquals("", viewModel.uiState.value.draft.transcript)
+    }
+
+    @Test
+    fun speakerSwitchedMidSentence_wordsStayWithWhoeverStartedSpeaking() {
+        startListening()
+        viewModel.onSpeechPartial("take one tablet")
+
+        // The patient taps "Patient" before the doctor's sentence has been finalised.
+        viewModel.onSpeakerChanged(Speaker.PATIENT)
+        viewModel.onSpeechFinal("take one tablet every morning")
+
+        assertEquals("Doctor: Take one tablet every morning", viewModel.uiState.value.draft.transcript)
+    }
+
+    @Test
+    fun emptyFinalResult_usesThePartialText() {
+        startListening()
+        viewModel.onSpeechPartial("bring your readings")
+
+        viewModel.onSpeechFinal("")
+
+        assertEquals("Doctor: Bring your readings", viewModel.uiState.value.draft.transcript)
+    }
+
+    @Test
+    fun stopListening_keepsWordsInProgress() {
+        startListening()
+        viewModel.onSpeechPartial("in four weeks")
+
+        viewModel.stopListening()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.transcription.isListening)
+        assertNull(state.transcription.problem)
+        assertEquals("Doctor: In four weeks", state.draft.transcript)
+    }
+
+    @Test
+    fun speechAfterStopping_isIgnored() {
+        startListening()
+        viewModel.stopListening()
+
+        viewModel.onSpeechPartial("late words")
+        viewModel.onSpeechFinal("late words")
+
+        assertEquals("", viewModel.uiState.value.draft.transcript)
+        assertEquals("", viewModel.uiState.value.transcription.partialText)
+    }
+
+    @Test
+    fun recognizerError_stopsAndShowsWhy() {
+        startListening()
+        viewModel.onSpeechPartial("check the label")
+
+        viewModel.onSpeechStopped(TranscriptionProblem.NO_CONNECTION)
+
+        val transcription = viewModel.uiState.value.transcription
+        assertFalse(transcription.isListening)
+        assertEquals(TranscriptionProblem.NO_CONNECTION, transcription.problem)
+        assertEquals("Doctor: Check the label", viewModel.uiState.value.draft.transcript)
+    }
+
+    @Test
+    fun leavingTheScreen_stopsWithAReason_butOnlyWhileListening() {
+        viewModel.onLeftScreen()
+        assertNull(viewModel.uiState.value.transcription.problem)
+
+        startListening()
+        viewModel.onLeftScreen()
+
+        assertFalse(viewModel.uiState.value.transcription.isListening)
+        assertEquals(TranscriptionProblem.LEFT_SCREEN, viewModel.uiState.value.transcription.problem)
+    }
+
+    @Test
+    fun rotation_keepsListeningAndKeepsWordsInProgress() {
+        startListening()
+        viewModel.onSpeechPartial("some people get swollen ankles")
+
+        viewModel.onSpeechInterrupted()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.transcription.isListening)
+        assertEquals("Doctor: Some people get swollen ankles", state.draft.transcript)
+    }
+
+    @Test
+    fun startListening_clearsAnEarlierProblem() {
+        viewModel.onDoctorAgreedToRecording()
+        viewModel.onMicrophonePermissionDenied()
+        assertEquals(TranscriptionProblem.PERMISSION_DENIED, viewModel.uiState.value.transcription.problem)
+
+        viewModel.startListening()
+
+        assertNull(viewModel.uiState.value.transcription.problem)
+        assertTrue(viewModel.uiState.value.transcription.isListening)
+    }
+
+    @Test
+    fun fullTranscript_stopsListening() {
+        val almostFull = "a".repeat(VisitInputLimits.TRANSCRIPT_MAX_LENGTH - 5)
+        viewModel.onTranscriptChanged(almostFull)
+        startListening()
+
+        viewModel.onSpeechFinal("one more sentence")
+
+        assertFalse(viewModel.uiState.value.transcription.isListening)
+        assertEquals(TranscriptionProblem.TRANSCRIPT_FULL, viewModel.uiState.value.transcription.problem)
+    }
+
+    @Test
+    fun fullTranscript_doesNotStartListening() {
+        viewModel.onTranscriptChanged("a".repeat(VisitInputLimits.TRANSCRIPT_MAX_LENGTH))
+
+        startListening()
+
+        assertFalse(viewModel.uiState.value.transcription.isListening)
+        assertEquals(TranscriptionProblem.TRANSCRIPT_FULL, viewModel.uiState.value.transcription.problem)
+    }
+
+    @Test
+    fun save_whileListening_stopsAndSavesTheTranscriptWithWordsInProgress() {
+        viewModel.onReasonChanged("Blood pressure check")
+        startListening()
+        viewModel.onSpeechFinal("it's 148 over 92")
+        viewModel.onSpeechPartial("that's higher than we'd like")
+
+        viewModel.save()
+
+        assertFalse(viewModel.uiState.value.transcription.isListening)
+        assertEquals(
+            "Doctor: It's 148 over 92 that's higher than we'd like",
+            tables.allVisits.single().transcript,
+        )
+    }
+
+    @Test
+    fun save_pastedTranscript_isTrimmed() {
+        viewModel.onReasonChanged("Check-up")
+        viewModel.onTranscriptChanged("  Doctor: Hello.\n  ")
+        viewModel.save()
+        assertEquals("Doctor: Hello.", tables.allVisits.single().transcript)
+    }
+
+    @Test
+    fun save_withoutTranscript_storesNull() {
+        viewModel.onReasonChanged("Check-up")
+        viewModel.onTranscriptChanged("   ")
+
+        viewModel.save()
+
+        assertNull(tables.allVisits.single().transcript)
+    }
+
+    @Test
+    fun save_tooLongTranscript_marksTranscript() {
+        viewModel.onReasonChanged("Check-up")
+        viewModel.onTranscriptChanged("a".repeat(VisitInputLimits.TRANSCRIPT_MAX_LENGTH + 1))
+
+        viewModel.save()
+
+        assertEquals(setOf(VisitField.TRANSCRIPT), viewModel.uiState.value.invalidFields)
+        assertTrue(tables.allVisits.isEmpty())
+    }
+
+    @Test
+    fun transcriptSpeakerAndAgreement_areRestoredFromSavedState_butListeningIsNot() {
+        startListening()
+        viewModel.onSpeakerChanged(Speaker.PATIENT)
+        viewModel.onSpeechFinal("thank you, doctor")
+
+        // After the system closes the app, the microphone must not come back on by itself.
+        val restored = createViewModel().uiState.value
+
+        assertEquals("Patient: Thank you, doctor", restored.draft.transcript)
+        assertEquals(Speaker.PATIENT, restored.draft.speaker)
+        assertTrue(restored.draft.doctorAgreedToRecording)
+        assertFalse(restored.transcription.isListening)
+    }
+
+    @Test
+    fun longSilence_warnsThatNothingIsHeard() {
+        startListening()
+
+        viewModel.onSpeechSilence()
+        assertFalse(viewModel.uiState.value.transcription.hearsNothing)
+        viewModel.onSpeechSilence()
+
+        assertTrue(viewModel.uiState.value.transcription.hearsNothing)
+    }
+
+    @Test
+    fun speechAfterSilence_clearsTheWarning() {
+        startListening()
+        viewModel.onSpeechSilence()
+        viewModel.onSpeechSilence()
+
+        viewModel.onSpeechPartial("hello")
+
+        assertFalse(viewModel.uiState.value.transcription.hearsNothing)
+    }
+
+    @Test
+    fun silenceWhileNotListening_isIgnored() {
+        viewModel.onSpeechSilence()
+        viewModel.onSpeechSilence()
+
+        assertEquals(0, viewModel.uiState.value.transcription.silentStretches)
+        assertFalse(viewModel.uiState.value.transcription.hearsNothing)
+    }
+
+    private fun startListening() {
+        viewModel.onDoctorAgreedToRecording()
+        viewModel.startListening()
+    }
+
     private fun addFollowUp(text: String) {
         viewModel.onNewFollowUpTextChanged(text)
         viewModel.addFollowUp()

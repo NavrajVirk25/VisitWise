@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll) and places
-     the Snackbar at the bottom. -->
+<!-- Visits tab. CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll)
+     and places the Snackbar at the bottom, above the shared bottom bar. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -15,8 +15,10 @@
     <!-- The ConstraintLayout centres the list and caps its width on tablets and in landscape,
          so cards do not stretch across the whole screen. -->
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_list_area"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/bottom_nav_height"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <!-- Named scroll_content so the app bar lifts when the list scrolls under it. -->
@@ -97,5 +99,9 @@
         </androidx.core.widget.NestedScrollView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <include
+        android:id="@+id/bottom_nav"
+        layout="@layout/include_bottom_nav" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

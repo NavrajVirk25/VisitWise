@@ -66,15 +66,19 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="Doctor: Dr. Patel" />
 
-                <!-- Placeholder for the AI's plain-language summary, filled in by a later
-                     feature. It stays hidden until then. -->
+                <!-- The plain-language AI summary. Shown when the visit has a transcript or a saved
+                     summary. One of four things shows inside: the Summarize button, progress
+                     while the AI works, the draft for the patient to check (editable, one item
+                     per line), or the saved summary. The status line is a live region so TalkBack
+                     reads out progress and problems. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_ai_summary"
                     style="@style/Widget.VisitWise.Card.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_medium"
-                    android:visibility="gone">
+                    android:visibility="gone"
+                    tools:visibility="visible">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -90,13 +94,234 @@
                             android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
                             android:textColor="?attr/colorOnSurface" />
 
+                        <!-- Saved summary, as headed sections with bullet points. -->
                         <TextView
                             android:id="@+id/text_ai_summary"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_small"
                             android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurface" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textIsSelectable="true"
+                            android:visibility="gone"
+                            tools:text="You went in because your blood pressure was high."
+                            tools:visibility="visible" />
+
+                        <!-- Why to trust it only as far as it goes. Also explains the button. -->
+                        <TextView
+                            android:id="@+id/text_ai_note"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="@string/visit_detail_ai_intro" />
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progress_ai"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:indeterminate="true"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/text_ai_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:accessibilityLiveRegion="polite"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            android:visibility="gone" />
+
+                        <!-- Draft: each part of the summary as an editable field. -->
+                        <LinearLayout
+                            android:id="@+id/group_ai_draft"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_draft_overview"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/ai_section_overview">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_draft_overview"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:minLines="2"
+                                android:saveEnabled="false" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_draft_discussed"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/ai_section_discussed"
+                            app:helperText="@string/ai_one_per_line">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_draft_discussed"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:minLines="2"
+                                android:saveEnabled="false" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_draft_prescribed"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/ai_section_prescribed"
+                            app:helperText="@string/ai_one_per_line">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_draft_prescribed"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:minLines="2"
+                                android:saveEnabled="false" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_draft_suggested"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/ai_section_suggested"
+                            app:helperText="@string/ai_one_per_line">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_draft_suggested"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:minLines="2"
+                                android:saveEnabled="false" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_draft_instructions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/ai_section_instructions"
+                            app:helperText="@string/ai_one_per_line">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_draft_instructions"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:minLines="2"
+                                android:saveEnabled="false" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_draft_follow_ups"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/ai_section_follow_ups"
+                            app:helperText="@string/ai_one_per_line">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_draft_follow_ups"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:minLines="2"
+                                android:saveEnabled="false" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:gravity="end"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/button_discard_summary"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="@dimen/min_touch_target"
+                                    android:text="@string/visit_detail_ai_discard"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/button_save_summary"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/spacing_small"
+                                    android:minHeight="@dimen/min_touch_target"
+                                    android:text="@string/visit_detail_ai_save"
+                                    android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <!-- Summarize (or Try again / Summarize again) and, with a saved summary, Edit. -->
+                        <LinearLayout
+                            android:id="@+id/group_ai_actions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:gravity="end"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_edit_summary"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/visit_detail_ai_edit"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                                android:visibility="gone" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_summarize"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_small"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/visit_detail_ai_summarize"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                                app:icon="@drawable/ic_auto_awesome" />
+
+                        </LinearLayout>
 
                     </LinearLayout>
 
@@ -133,6 +358,42 @@
                             android:textColor="?attr/colorOnSurface"
                             android:textIsSelectable="true"
                             tools:text="Keep taking the same dose. Come back in 3 months." />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Hidden when the visit has no transcript. Selectable so it can be copied. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_transcript"
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_transcript_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/visit_detail_transcript"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:id="@+id/text_transcript"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textIsSelectable="true"
+                            tools:text="Doctor: What brings you in today?\nPatient: My blood pressure was high." />
 
                     </LinearLayout>
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The five main tabs, in the order they appear in the bottom bar. MainTab in
+     core/BottomNavigation.kt links each item to its screen. Labels are short so all five fit
+     on a phone; the content description gives screen readers the full name. Settings is not a
+     tab: it opens from the gear icon on the Profile tab. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_home" />
+
+    <item
+        android:id="@+id/nav_medications"
+        android:icon="@drawable/ic_medication"
+        android:title="@string/nav_medications"
+        app:contentDescription="@string/medications_title" />
+
+    <item
+        android:id="@+id/nav_ai"
+        android:icon="@drawable/ic_auto_awesome"
+        android:title="@string/nav_ai"
+        app:contentDescription="@string/nav_ai_description" />
+
+    <item
+        android:id="@+id/nav_visits"
+        android:icon="@drawable/ic_description"
+        android:title="@string/nav_visits" />
+
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_profile" />
+
+</menu>

@@ -11,8 +11,9 @@ import kotlinx.coroutines.withContext
 import java.time.Clock
 
 /**
- * Actions that touch everything the app has stored at once. An interface so SettingsViewModel
- * can be tested with a fake instead of a real database.
+ * Actions that touch everything the app has stored at once. An interface so ProfileViewModel
+ * (Remove data) and SettingsViewModel (demo data) can be tested with a fake instead of a
+ * real database.
  */
 interface AppDataRepository {
 

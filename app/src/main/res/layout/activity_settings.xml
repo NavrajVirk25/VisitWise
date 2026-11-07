@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings: one scrolling screen with a card per section. Every input has
-     saveEnabled="false": SettingsViewModel keeps the typed values and puts them back after
-     rotation, so the views must not restore their own copy as well.
-     importantForAutofill="no" keeps personal and health details away from autofill services. -->
+<!-- Settings, opened from the gear icon on the Profile tab: one scrolling screen with a card
+     per section. The patient's own details and Remove data are on Profile itself. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -21,7 +19,7 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <!-- The ConstraintLayout centres the sections and caps their width on tablets and in
-             landscape, where full-width text fields would be hard to read. -->
+             landscape, where full-width text would be hard to read. -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
@@ -36,172 +34,11 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintWidth_max="@dimen/form_max_width">
 
-                <!-- 1. Profile. The counter's limit is set in code from ProfileLimits, so it is
-                     defined once. -->
+                <!-- 1. Privacy. -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.VisitWise.Card.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_medium">
-
-                        <TextView
-                            android:id="@+id/text_profile_title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_profile_title"
-                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
-                            android:textColor="?attr/colorOnSurface" />
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layout_first_name"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:hint="@string/settings_first_name"
-                            app:counterEnabled="true">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/input_first_name"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:importantForAutofill="no"
-                                android:inputType="textPersonName|textCapWords"
-                                android:saveEnabled="false" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <!-- Its helper text ("About 34 years old") is set in code. -->
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layout_birth_year"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:hint="@string/settings_birth_year">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/input_birth_year"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:importantForAutofill="no"
-                                android:inputType="number"
-                                android:saveEnabled="false" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layout_height"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:hint="@string/settings_height"
-                            app:suffixText="@string/settings_unit_cm">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/input_height"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:importantForAutofill="no"
-                                android:inputType="number"
-                                android:saveEnabled="false" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_save_profile"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_medium"
-                            android:minHeight="@dimen/min_touch_target"
-                            android:text="@string/settings_save_profile"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Button" />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- 2. Allergies. SettingsActivity adds one chip per allergy. -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.VisitWise.Card.Outlined"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_medium">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_medium">
-
-                        <TextView
-                            android:id="@+id/text_allergies_title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_allergies_title"
-                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
-                            android:textColor="?attr/colorOnSurface" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:text="@string/settings_allergies_helper"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chip_group_allergies"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:visibility="gone"
-                            app:chipSpacingHorizontal="@dimen/spacing_small" />
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layout_allergy"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:hint="@string/settings_new_allergy"
-                            app:counterEnabled="true">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/input_allergy"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:imeOptions="actionDone"
-                                android:importantForAutofill="no"
-                                android:inputType="textCapSentences"
-                                android:saveEnabled="false" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_add_allergy"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:minHeight="@dimen/min_touch_target"
-                            android:text="@string/settings_add_allergy"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Button"
-                            app:icon="@drawable/ic_add" />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- 3. Privacy and data. -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.VisitWise.Card.Outlined"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_medium">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -225,23 +62,11 @@
                             android:textAppearance="@style/TextAppearance.VisitWise.Body"
                             android:textColor="?attr/colorOnSurfaceVariant" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_delete_all_data"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_medium"
-                            android:minHeight="@dimen/min_touch_target"
-                            android:text="@string/settings_delete_all_data"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Button"
-                            android:textColor="?attr/colorError"
-                            app:strokeColor="?attr/colorError" />
-
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 4. About. The version is set in code from BuildConfig. -->
+                <!-- 2. Coming soon. Placeholder for the app lock and dose reminder switches. -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.VisitWise.Card.Outlined"
                     android:layout_width="match_parent"
@@ -255,27 +80,18 @@
                         android:padding="@dimen/spacing_medium">
 
                         <TextView
-                            android:id="@+id/text_about_title"
+                            android:id="@+id/text_coming_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/settings_about_title"
+                            android:text="@string/settings_coming_title"
                             android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
-                            android:id="@+id/text_version"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurface"
-                            tools:text="Version 1.0" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:text="@string/settings_disclaimer"
+                            android:text="@string/settings_coming_text"
                             android:textAppearance="@style/TextAppearance.VisitWise.Body"
                             android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -283,7 +99,7 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 5. Developer. Hidden in code unless this is a debug build. -->
+                <!-- 3. Developer. Hidden in code unless this is a debug build. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_developer"
                     style="@style/Widget.VisitWise.Card.Outlined"

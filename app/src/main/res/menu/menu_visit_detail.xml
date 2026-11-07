@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Visit detail toolbar actions. Delete stays in the overflow (three-dot) menu so it is not
-     tapped by accident. -->
+<!-- Visit detail toolbar actions, both in the overflow (three-dot) menu. Delete stays there so
+     it is not tapped by accident. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_look_up_word"
+        android:title="@string/visit_action_look_up_word"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_delete_visit"

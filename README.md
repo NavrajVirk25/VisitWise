@@ -17,18 +17,23 @@ The AI explains and organizes; it never diagnoses.
 | Tier | Features | Status |
 | --- | --- | --- |
 | Must | 7 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Done |
-| Should | Live transcription with a Doctor / Patient toggle and paste-transcript fallback; Gemini visit summary; Health Canada drug lookup with duplicate-ingredient and allergy warnings; MedlinePlus explanations; privacy scrub; trend charts; dose reminders; app lock (fingerprint, face or phone PIN); unit tests | Planned |
+| Should | **Done:** live transcription with a Doctor / Patient toggle and paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations. **Still to do:** trend charts; dose reminders; app lock (fingerprint, face or phone PIN). Unit tests grow with each feature | In progress |
 | Could | AI-suggested questions; one-page PDF summary for the doctor; dark theme | Planned if time allows |
 
 ## Screens
 
-Home · Record Visit · Visit Summary · Medications · Health Log · Prepare Next Visit · Settings
+A bottom bar links the five main tabs: **Home · Meds · AI · Visits · Profile**. Settings opens from the gear icon on Profile.
+
+Other screens open from them: Record Visit (live transcription or typed notes) · Visit details · Health Log · Prepare Next Visit.
+
+VisitWise has no accounts; all data stays on the phone. Instead of logging out, **Profile → Remove data** deletes everything entered on the phone.
 
 ## Tech stack
 
 - Kotlin, XML layouts with View Binding, Material 3
 - Architecture: Activity → ViewModel → Repository → Room / online services
-- Room, DataStore Preferences, Retrofit + kotlinx.serialization, Kotlin coroutines and Flow, WorkManager, MPAndroidChart
+- Room (the patient's data, plus a separate read-only drug database bundled in `assets/`), DataStore Preferences, Retrofit + kotlinx-serialization-json, Kotlin coroutines and Flow
+- Planned: WorkManager (dose reminders), MPAndroidChart (trend charts)
 - Manual dependency injection through `AppContainer` in `VisitWiseApp`
 - Minimum SDK 26 (Android 8.0)
 
@@ -36,14 +41,18 @@ Home · Record Visit · Visit Summary · Medications · Health Log · Prepare Ne
 
 ```
 app/src/main/java/ca/kpu/visitwise/
-├── home/          Home screen and greeting logic
-├── visits/        Record Visit, Visit Summary
-├── medications/   Medications
+├── home/          Home tab and greeting logic
+├── visits/        Record Visit (with live transcription), Visits tab, visit details
+├── medications/   Meds tab
 ├── tracking/      Health Log, Prepare Next Visit
-├── settings/      Settings
-├── data/          Room tables and DAOs (local/), repositories (repository/)
+├── ai/            AI tab, visit summary format, prompt and privacy scrub
+├── settings/      Settings (opened from Profile)
+├── profile/       Profile tab: details, allergies, Remove data
+├── healthinfo/    About this medicine / Look up a word (MedlinePlus)
+├── data/          Room tables and DAOs (local/), bundled drug list (drugs/),
+│                  Health Canada and MedlinePlus clients (remote/), repositories (repository/)
 ├── demo/          Fictional demo patient, loaded from Settings in debug builds
-├── core/          Shared helpers (toolbar, edge-to-edge insets)
+├── core/          Shared helpers (toolbar, bottom bar navigation, edge-to-edge insets)
 ├── AppContainer.kt
 └── VisitWiseApp.kt
 ```
@@ -54,12 +63,17 @@ app/src/main/java/ca/kpu/visitwise/
 2. **Create an emulator:** a Pixel device with a **Google Play** system image. Live transcription needs Google's speech service, which Play images include.
 3. **Allow the microphone:** on macOS, **System Settings → Privacy & Security → Microphone** → allow Android Studio / the emulator.
 4. **Every time the emulator starts:** open **Extended Controls (…) → Microphone** and turn on **Enable Host Microphone Access**. It turns off on every restart; without it, transcription hears nothing.
-5. **Add your Gemini API key** (free from Google AI Studio) to `local.properties` in the project root:
+5. **Set up the local AI** (visit summaries). VisitWise uses [Ollama](https://ollama.com), which runs the AI on your own computer, so transcripts never go to an online AI service. On a Mac with Homebrew:
    ```
-   GEMINI_API_KEY=your_key_here
+   brew install ollama
+   brew services start ollama      # runs it in the background, also after a restart
+   ollama pull qwen2.5:7b          # the model, about 4.7 GB
    ```
-   `local.properties` is ignored by Git. Never commit a key or paste it anywhere else.
-6. **Sync Gradle** and **Run** the `app` configuration.
+   Ollama only listens on your own computer (127.0.0.1:11434). The emulator reaches it at `10.0.2.2`, which is the default, so nothing else is needed. On Android 17 the app asks once for permission to connect to devices on your network; allow it from the AI tab.
+   - **Real phone over USB:** run `adb reverse tcp:11434 tcp:11434` after connecting, and add `ollama.url=http://127.0.0.1:11434/` to `local.properties`.
+   - **Computer with 8 GB of memory:** use a smaller model: `ollama pull llama3.2:3b` and add `ollama.model=llama3.2:3b` to `local.properties`.
+   - `local.properties` is ignored by Git, so these settings stay on your computer.
+6. **Sync Gradle** and **Run** the `app` configuration. In debug builds, **Profile → gear → Load demo data** gives a fictional patient with a visit transcript to summarize.
 
 ## Team workflow
 
@@ -80,10 +94,10 @@ Team: Navraj Singh, Naman, Aman.
 
 ## Data sources
 
-- [Health Canada Drug Product Database](https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database.html): API and data extract, used under Health Canada's terms and conditions.
-- [MedlinePlus](https://medlineplus.gov/) (U.S. National Library of Medicine): plain-language health topic explanations.
-- [Gemini API](https://ai.google.dev/) (Google): visit summaries.
+- [Health Canada Drug Product Database](https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database.html): API and data extract, used under Health Canada's terms and conditions. The marketed human drugs from the extract are bundled as `app/src/main/assets/databases/drugs.db`; the online API is only asked about medicines missing from it. To refresh the bundled list, run `python3 tools/build_drug_database.py` and raise the `DrugDatabase` version.
+- [MedlinePlus](https://medlineplus.gov/) (U.S. National Library of Medicine): plain-language drug information (MedlinePlus Connect) and health topic explanations.
+- [Ollama](https://ollama.com) with [Qwen2.5 7B](https://ollama.com/library/qwen2.5) (Alibaba Cloud, Apache 2.0 licence): visit summaries, run locally on the developer's computer.
 
 ## Disclaimer
 
-VisitWise is a student project. It is not a medical device and does not give medical advice. All testing uses fictional conversations; no real patient data is used. On Gemini's free tier, Google may use submitted text to improve its models, so a real release would need a paid tier or an on-device model.
+VisitWise is a student project. It is not a medical device and does not give medical advice. All testing uses fictional conversations; no real patient data is used. AI summaries come from a model on the user's own computer, with names and numbers removed from the transcript first; a real release would need the model on the phone itself or a secure server, since patients will not run Ollama.

@@ -4,10 +4,13 @@ import ca.kpu.visitwise.core.FakePreferencesDataStore
 import ca.kpu.visitwise.core.MainDispatcherRule
 import ca.kpu.visitwise.core.MutableClock
 import ca.kpu.visitwise.core.collectInBackground
+import ca.kpu.visitwise.data.drugs.TestDrugs
+import ca.kpu.visitwise.data.drugs.toDrugInfo
 import ca.kpu.visitwise.data.local.DoseStatus
 import ca.kpu.visitwise.data.local.Medication
 import ca.kpu.visitwise.data.repository.DoseChangeType
 import ca.kpu.visitwise.data.repository.DoseRepository
+import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.data.repository.Profile
 import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
@@ -16,6 +19,7 @@ import ca.kpu.visitwise.medications.FakeDoseLogDao
 import ca.kpu.visitwise.medications.FakeMedicationDao
 import ca.kpu.visitwise.medications.testLog
 import ca.kpu.visitwise.medications.testMedication
+import ca.kpu.visitwise.medications.toMedicationIngredients
 import ca.kpu.visitwise.visits.FakeVisitTables
 import ca.kpu.visitwise.visits.plannedVisit
 import ca.kpu.visitwise.visits.question
@@ -34,7 +38,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Checks Home's dose progress, next dose, adherence, refill alerts and logging actions. */
+/** Checks Home's dose progress, next dose, adherence, refill and safety alerts and logging actions. */
 class HomeViewModelTest {
 
     @get:Rule
@@ -57,6 +61,7 @@ class HomeViewModelTest {
             DoseRepository(medicationDao, doseLogDao, clock),
             VisitRepository(visitTables.visitDao, visitTables.visitItemDao),
             profileRepository,
+            MedicationRepository(medicationDao, medicationDao),
             clock,
         )
     }
@@ -181,6 +186,40 @@ class HomeViewModelTest {
         collectInBackground(viewModel.uiState)
 
         assertEquals(listOf(RefillAlert("Amlodipine", today.plusDays(5))), viewModel.uiState.value.refillAlerts)
+    }
+
+    @Test
+    fun sameIngredientInTwoMedicines_givesDuplicateAlert() = runTest {
+        medicationDao.insertWithIngredients(
+            testMedication("TYLENOL EXTRA STRENGTH", startDate = yesterday),
+            TestDrugs.tylenol.toDrugInfo().toMedicationIngredients(),
+        )
+        medicationDao.insertWithIngredients(
+            testMedication("COLD MEDICATION", startDate = yesterday),
+            TestDrugs.coldMedicine.toDrugInfo().toMedicationIngredients(),
+        )
+        collectInBackground(viewModel.uiState)
+
+        val duplicates = viewModel.uiState.value.medicineWarnings.duplicates
+        assertEquals(listOf("ACETAMINOPHEN"), duplicates.map { it.baseName })
+        assertEquals("COLD MEDICATION; TYLENOL EXTRA STRENGTH", duplicates.single().medicationNames)
+    }
+
+    @Test
+    fun medicineMatchingAnAllergy_givesAllergyAlert_andUpdatesWithTheList() = runTest {
+        medicationDao.insertWithIngredients(
+            testMedication("NOVAMOXIN", startDate = yesterday),
+            TestDrugs.novamoxin.toDrugInfo().toMedicationIngredients(),
+        )
+        collectInBackground(viewModel.uiState)
+        assertTrue(viewModel.uiState.value.medicineWarnings.allergies.isEmpty())
+
+        profileRepository.addAllergy("amoxicillin")
+
+        assertEquals(
+            listOf("NOVAMOXIN"),
+            viewModel.uiState.value.medicineWarnings.allergies.map { it.medicationName },
+        )
     }
 
     @Test

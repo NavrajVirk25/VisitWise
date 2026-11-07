@@ -52,6 +52,11 @@ data class FollowUpDraft(
  * is a new visit. Saving then completes that planned visit instead of adding another.
  * @property plannedPromptDismissed True once the user answered No to "Is this your planned
  * visit?", so the question is not asked again.
+ * @property transcript The conversation, filled by live transcription, typed or pasted, as lines
+ * such as "Doctor: Take one tablet every morning."
+ * @property speaker Who is speaking now; new speech is added to the transcript under this name.
+ * @property doctorAgreedToRecording True once the patient confirmed that the doctor agreed to
+ * the visit being transcribed. Asked once per visit, before listening first starts.
  */
 data class VisitDraft(
     val date: LocalDate,
@@ -63,10 +68,41 @@ data class VisitDraft(
     val newFollowUpDueDate: LocalDate? = null,
     val plannedVisitId: Long? = null,
     val plannedPromptDismissed: Boolean = false,
+    val transcript: String = "",
+    val speaker: Speaker = Speaker.DOCTOR,
+    val doctorAgreedToRecording: Boolean = false,
 ) : Serializable {
     companion object {
         /** Version of this class's saved form; raise it if fields change incompatibly. */
         private const val serialVersionUID = 1L
+    }
+}
+
+/**
+ * The state of live transcription. Kept in memory only, not in the saved draft: after the system
+ * closes the app, the microphone must never come back on by itself.
+ *
+ * @property isListening True while the screen should be listening. It survives rotation, so
+ * listening carries on in the new screen.
+ * @property partialText Words heard in the current stretch of speech, not yet in the transcript.
+ * @property problem Why listening stopped by itself, or null.
+ * @property silentStretches Listening sessions in a row that ended without hearing a word.
+ */
+data class TranscriptionState(
+    val isListening: Boolean = false,
+    val partialText: String = "",
+    val problem: TranscriptionProblem? = null,
+    val silentStretches: Int = 0,
+) {
+    /**
+     * True when listening has heard nothing for a while (two silent sessions, about 10 seconds),
+     * so the screen warns that the microphone may not be picking anything up. On the emulator
+     * that usually means its host microphone access is off, which resets on every restart.
+     */
+    val hearsNothing: Boolean get() = isListening && silentStretches >= SILENT_STRETCHES_FOR_WARNING
+
+    private companion object {
+        const val SILENT_STRETCHES_FOR_WARNING = 2
     }
 }
 
@@ -83,6 +119,7 @@ data class VisitDraft(
 data class RecordVisitUiState(
     val draft: VisitDraft,
     val today: LocalDate,
+    val transcription: TranscriptionState = TranscriptionState(),
     val plannedVisit: Visit? = null,
     val invalidFields: Set<VisitField> = emptySet(),
     val followUpError: ItemTextError? = null,
@@ -100,7 +137,12 @@ data class RecordVisitUiState(
 
 /**
  * Holds the record-visit form: keeps the typed input (also in [savedStateHandle]), offers to
- * complete a planned visit, checks the input on Save, and stores the visit with its follow-ups.
+ * complete a planned visit, builds the transcript from live speech, checks the input on Save,
+ * and stores the visit with its follow-ups.
+ *
+ * The microphone itself is run by the Activity's [VisitSpeechRecognizer], because it needs a
+ * Context. This ViewModel decides whether the screen should be listening and turns what was
+ * heard into transcript lines, so that logic survives rotation and can be unit-tested.
  *
  * The doctor's name is personal information: it is stored on this phone only and must never be
  * sent to the AI summary.
@@ -115,6 +157,13 @@ class RecordVisitViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState())
+
+    /**
+     * Who was speaking when the current stretch of speech began. The recogniser only sends its
+     * final words after a pause, so if the patient switches speaker while someone is still
+     * talking, those words still go to the person who said them.
+     */
+    private var utteranceSpeaker: Speaker? = null
 
     /** The form's current state. */
     val uiState: StateFlow<RecordVisitUiState> = _uiState.asStateFlow()
@@ -139,6 +188,85 @@ class RecordVisitViewModel(
 
     /** Records a change to the notes. */
     fun onNotesChanged(notes: String) = updateDraft(VisitField.NOTES) { it.copy(notes = notes) }
+
+    /** Records a change to the transcript typed, pasted or edited by the patient. */
+    fun onTranscriptChanged(transcript: String) =
+        updateDraft(VisitField.TRANSCRIPT) { it.copy(transcript = transcript) }
+
+    /** Records who is speaking now. */
+    fun onSpeakerChanged(speaker: Speaker) {
+        if (_uiState.value.draft.speaker == speaker) return
+        updateDraft { it.copy(speaker = speaker) }
+    }
+
+    /** The patient confirmed that the doctor agreed to the visit being transcribed. */
+    fun onDoctorAgreedToRecording() = updateDraft { it.copy(doctorAgreedToRecording = true) }
+
+    /**
+     * Starts live transcription. Does nothing until the doctor's agreement is confirmed; when
+     * the transcript is already full it shows that instead of listening.
+     *
+     * The Activity checks the microphone permission before calling this.
+     */
+    fun startListening() {
+        val state = _uiState.value
+        if (!state.draft.doctorAgreedToRecording || state.transcription.isListening) return
+        if (state.draft.transcript.isFull()) {
+            val full = TranscriptionState(problem = TranscriptionProblem.TRANSCRIPT_FULL)
+            _uiState.update { it.copy(transcription = full) }
+            return
+        }
+        utteranceSpeaker = null
+        _uiState.update { it.copy(transcription = TranscriptionState(isListening = true)) }
+    }
+
+    /** Stops live transcription; words heard so far are kept in the transcript. */
+    fun stopListening() = stopTranscription(problem = null)
+
+    /** The patient left the screen while listening, so listening stops and says why. */
+    fun onLeftScreen() {
+        if (_uiState.value.transcription.isListening) stopTranscription(TranscriptionProblem.LEFT_SCREEN)
+    }
+
+    /** The patient refused the microphone permission. */
+    fun onMicrophonePermissionDenied() = stopTranscription(TranscriptionProblem.PERMISSION_DENIED)
+
+    /** The recogniser stopped by itself because of [problem]. */
+    fun onSpeechStopped(problem: TranscriptionProblem) = stopTranscription(problem)
+
+    /**
+     * The screen is being recreated (for example on rotation) and its recogniser was stopped.
+     * Words still in progress are kept; listening carries on in the new screen.
+     */
+    fun onSpeechInterrupted() = commitPartialText()
+
+    /** Shows the words heard so far in the current stretch of speech. */
+    fun onSpeechPartial(text: String) {
+        if (!_uiState.value.transcription.isListening) return
+        if (utteranceSpeaker == null) utteranceSpeaker = _uiState.value.draft.speaker
+        _uiState.update { it.copy(transcription = it.transcription.copy(partialText = text, silentStretches = 0)) }
+    }
+
+    /** A listening session heard no words; counted, so a long silence can be pointed out. */
+    fun onSpeechSilence() {
+        if (!_uiState.value.transcription.isListening) return
+        _uiState.update { state ->
+            val transcription = state.transcription
+            state.copy(transcription = transcription.copy(silentStretches = transcription.silentStretches + 1))
+        }
+    }
+
+    /**
+     * Adds a finished stretch of speech to the transcript. Some recognisers send empty final
+     * results after showing partial ones, so the partial text is used then.
+     */
+    fun onSpeechFinal(text: String) {
+        if (!_uiState.value.transcription.isListening) return
+        val heard = text.ifBlank { _uiState.value.transcription.partialText }
+        commitHeard(heard)
+        if (heard.isNotBlank()) _uiState.update { it.copy(transcription = it.transcription.copy(silentStretches = 0)) }
+        if (_uiState.value.draft.transcript.isFull()) stopTranscription(TranscriptionProblem.TRANSCRIPT_FULL)
+    }
 
     /** Records a change to the new follow-up's text and clears its error. */
     fun onNewFollowUpTextChanged(text: String) {
@@ -191,9 +319,11 @@ class RecordVisitViewModel(
      * when the user forgets to press Add.
      */
     fun save() {
-        val state = _uiState.value
-        if (state.isSaving || state.isSaved) return
+        if (_uiState.value.isSaving || _uiState.value.isSaved) return
+        // Saving ends the recording; the words heard so far are saved with the visit.
+        if (_uiState.value.transcription.isListening) stopListening()
 
+        val state = _uiState.value
         val draft = state.draft
         val invalid = validateVisitInput(
             status = VisitStatus.COMPLETED,
@@ -202,6 +332,7 @@ class RecordVisitViewModel(
             today = state.today,
             doctorName = draft.doctorName,
             notes = draft.notes,
+            transcript = draft.transcript,
         )
         val followUpError = draft.newFollowUpText.takeIf { it.isNotBlank() }?.let(::validateFollowUp)
         if (invalid.isNotEmpty() || followUpError != null) {
@@ -227,6 +358,33 @@ class RecordVisitViewModel(
             repository.saveVisitWithItems(draft.applyTo(newVisit), followUps)
         }
     }
+
+    /**
+     * Ends listening with [problem] (null when the patient stopped it), keeping any words still
+     * in progress in the transcript.
+     */
+    private fun stopTranscription(problem: TranscriptionProblem?) {
+        commitPartialText()
+        _uiState.update { it.copy(transcription = TranscriptionState(problem = problem)) }
+    }
+
+    /** Moves the words still in progress into the transcript. */
+    private fun commitPartialText() = commitHeard(_uiState.value.transcription.partialText)
+
+    /** Adds [heard] to the transcript under the speaker who said it, and clears the partial text. */
+    private fun commitHeard(heard: String) {
+        val speaker = utteranceSpeaker ?: _uiState.value.draft.speaker
+        utteranceSpeaker = null
+        if (heard.isNotBlank()) {
+            updateDraft(VisitField.TRANSCRIPT) { draft ->
+                draft.copy(transcript = appendToTranscript(draft.transcript, speaker, heard))
+            }
+        }
+        _uiState.update { it.copy(transcription = it.transcription.copy(partialText = "")) }
+    }
+
+    /** True when no more speech fits in this transcript. */
+    private fun String.isFull(): Boolean = trim().length >= VisitInputLimits.TRANSCRIPT_MAX_LENGTH
 
     /** A saved draft (after rotation or the app being closed), or a new one dated today. */
     private fun initialState(): RecordVisitUiState {
@@ -262,6 +420,7 @@ class RecordVisitViewModel(
         reason = reason.trim(),
         doctorName = doctorName.trim().ifEmpty { null },
         notes = notes.trim().ifEmpty { null },
+        transcript = transcript.trim().ifEmpty { null },
     )
 
     private fun FollowUpDraft.toItem(createdAt: Instant): VisitItem =

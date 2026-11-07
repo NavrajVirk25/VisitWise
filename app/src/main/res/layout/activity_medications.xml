@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- CoordinatorLayout lets the shared app bar react to scrolling (lift on scroll) and keeps
-     the floating button in the bottom corner. The root is padded by the navigation bar inset
-     in code, so the button always sits above the navigation bar. -->
+     the floating button in the bottom corner, above the shared bottom bar. The root is padded
+     by the navigation bar inset in code, so both sit above the navigation bar. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -14,8 +14,10 @@
         layout="@layout/include_toolbar" />
 
     <FrameLayout
+        android:id="@+id/layout_list_area"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/bottom_nav_height"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <!-- Named scroll_content so the app bar lifts when the list scrolls under it.
@@ -88,6 +90,11 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/spacing_medium"
         android:text="@string/medications_add"
-        app:icon="@drawable/ic_add" />
+        app:icon="@drawable/ic_add"
+        app:layout_dodgeInsetEdges="bottom" />
+
+    <include
+        android:id="@+id/bottom_nav"
+        layout="@layout/include_bottom_nav" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

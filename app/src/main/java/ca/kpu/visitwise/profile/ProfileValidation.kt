@@ -1,4 +1,4 @@
-package ca.kpu.visitwise.settings
+package ca.kpu.visitwise.profile
 
 import java.time.LocalDate
 

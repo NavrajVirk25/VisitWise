@@ -23,7 +23,7 @@ class MedicationRepositoryTest {
     @Before
     fun createDatabase() {
         database = createInMemoryDatabase()
-        repository = MedicationRepository(database.medicationDao())
+        repository = MedicationRepository(database.medicationDao(), database.medicationIngredientDao())
     }
 
     @After

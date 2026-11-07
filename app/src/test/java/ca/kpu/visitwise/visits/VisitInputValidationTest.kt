@@ -79,6 +79,14 @@ class VisitInputValidationTest {
     }
 
     @Test
+    fun transcriptAtLimit_isValid_andOneMoreIsNot() {
+        val atLimit = "a".repeat(VisitInputLimits.TRANSCRIPT_MAX_LENGTH)
+
+        assertTrue(withTranscript(atLimit).isEmpty())
+        assertEquals(setOf(VisitField.TRANSCRIPT), withTranscript(atLimit + "a"))
+    }
+
+    @Test
     fun question_blankOrSpaces_isBlank() {
         assertEquals(ItemTextError.BLANK, validateQuestion(""))
         assertEquals(ItemTextError.BLANK, validateQuestion("  \n "))
@@ -108,6 +116,9 @@ class VisitInputValidationTest {
 
     private fun completed(date: LocalDate? = today, reason: String = "Check-up") =
         validateVisitInput(VisitStatus.COMPLETED, date, reason, today)
+
+    private fun withTranscript(transcript: String) =
+        validateVisitInput(VisitStatus.COMPLETED, today, "Check-up", today, transcript = transcript)
 
     private fun planned(date: LocalDate?, reason: String = "Check-up") =
         validateVisitInput(VisitStatus.PLANNED, date, reason, today)

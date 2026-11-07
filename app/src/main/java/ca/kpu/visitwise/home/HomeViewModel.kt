@@ -8,15 +8,19 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ca.kpu.visitwise.VisitWiseApp
 import ca.kpu.visitwise.core.minuteTicker
+import ca.kpu.visitwise.data.local.DuplicateIngredient
 import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.data.repository.DoseRepository
+import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.data.repository.NextVisit
 import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
+import ca.kpu.visitwise.medications.AllergyMatch
 import ca.kpu.visitwise.medications.DoseLogActions
 import ca.kpu.visitwise.medications.DoseOverview
 import ca.kpu.visitwise.medications.DoseState
 import ca.kpu.visitwise.medications.TodayDose
+import ca.kpu.visitwise.medications.allergyMatches
 import ca.kpu.visitwise.medications.needsRefillSoon
 import ca.kpu.visitwise.medications.observeDoseOverview
 import ca.kpu.visitwise.medications.refillDate
@@ -36,6 +40,17 @@ import java.time.LocalDate
 data class RefillAlert(val medicationName: String, val refillDate: LocalDate)
 
 /**
+ * Safety alerts about the medicines the patient takes, shown in Home's alert strip.
+ *
+ * @property duplicates Ingredients found in more than one of them.
+ * @property allergies Ingredients that match one of the patient's allergies.
+ */
+data class MedicineWarnings(
+    val duplicates: List<DuplicateIngredient> = emptyList(),
+    val allergies: List<AllergyMatch> = emptyList(),
+)
+
+/**
  * Everything the Home screen shows about medications and the next visit.
  *
  * @property isLoading True until the first data arrives, so the empty state does not flash.
@@ -46,6 +61,7 @@ data class RefillAlert(val medicationName: String, val refillDate: LocalDate)
  * upcoming), or null when every dose today is logged.
  * @property weeklyAdherencePercent Adherence over the last 7 days, or null when no dose was due.
  * @property refillAlerts Medications that need a refill within a week.
+ * @property medicineWarnings Doubled ingredients and allergy matches among current medicines.
  * @property lastChange A dose change to confirm with a Snackbar, or null.
  * @property nextVisitDate Day of the next planned visit, or null when none is planned.
  * @property readyQuestionCount Questions written for the next visit and not yet asked.
@@ -59,6 +75,7 @@ data class HomeUiState(
     val nextDose: TodayDose? = null,
     val weeklyAdherencePercent: Int? = null,
     val refillAlerts: List<RefillAlert> = emptyList(),
+    val medicineWarnings: MedicineWarnings = MedicineWarnings(),
     val lastChange: DoseChange? = null,
     val nextVisitDate: LocalDate? = null,
     val readyQuestionCount: Int = 0,
@@ -78,13 +95,14 @@ class HomeViewModel(
     doseRepository: DoseRepository,
     private val visitRepository: VisitRepository,
     profileRepository: ProfileRepository,
+    medicationRepository: MedicationRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
     private val doseActions = DoseLogActions(doseRepository, viewModelScope)
 
     /**
-     * Home's state, rebuilt when doses, visits or the profile change and every minute.
+     * Home's state, rebuilt when doses, visits, medicines or the profile change and every minute.
      *
      * WhileSubscribed keeps the queries and the ticker running for 5 seconds after the screen
      * stops, so a rotation does not restart them, but they stop when the app is in the background.
@@ -95,6 +113,7 @@ class HomeViewModel(
             doseActions.lastChange,
             observeNextVisit(),
             profileRepository.observeProfile().map { it.firstName },
+            observeMedicineWarnings(medicationRepository, profileRepository),
             ::toUiState,
         )
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HomeUiState())
@@ -124,11 +143,28 @@ class HomeViewModel(
             .distinctUntilChanged()
             .flatMapLatest { today -> visitRepository.observeNextVisit(today) }
 
+    /**
+     * Doubled ingredients (one SQL query) and allergy matches among the medicines the patient
+     * takes, updated whenever the medicines or the allergy list change.
+     */
+    private fun observeMedicineWarnings(
+        medicationRepository: MedicationRepository,
+        profileRepository: ProfileRepository,
+    ): Flow<MedicineWarnings> =
+        combine(
+            medicationRepository.observeDuplicateIngredients(),
+            medicationRepository.observeActiveIngredients(),
+            profileRepository.observeProfile().map { it.allergies.toList() }.distinctUntilChanged(),
+        ) { duplicates, active, allergies ->
+            MedicineWarnings(duplicates, allergyMatches(active, allergies))
+        }
+
     private fun toUiState(
         overview: DoseOverview,
         lastChange: DoseChange?,
         nextVisit: NextVisit,
         firstName: String?,
+        medicineWarnings: MedicineWarnings,
     ): HomeUiState {
         val doses = overview.todayDoses
         return HomeUiState(
@@ -139,6 +175,7 @@ class HomeViewModel(
             nextDose = doses.firstOrNull { it.state in STATES_TO_LOG },
             weeklyAdherencePercent = overview.weeklyAdherencePercent,
             refillAlerts = refillAlerts(overview),
+            medicineWarnings = medicineWarnings,
             lastChange = lastChange,
             nextVisitDate = nextVisit.plannedVisit?.date,
             readyQuestionCount = nextVisit.openQuestions.size,
@@ -171,6 +208,7 @@ class HomeViewModel(
                     container.doseRepository,
                     container.visitRepository,
                     container.profileRepository,
+                    container.medicationRepository,
                     container.clock,
                 )
             }

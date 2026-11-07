@@ -31,6 +31,35 @@
         <item name="closeIconEndPadding">@dimen/spacing_small</item>
     </style>
 
+    <!-- The shared bottom bar. The selected tab's pill uses the app's light teal instead of
+         Material's default lavender. -->
+    <style name="Widget.VisitWise.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.VisitWise.TealSelection</item>
+    </style>
+
+    <!-- A button in a single-choice row (such as Doctor / Patient). The picked one is filled
+         with the app's light teal, the same as a picked filter chip, instead of Material's
+         default lavender. The colours are set directly: a theme overlay here left the unpicked
+         button magenta. -->
+    <style name="Widget.VisitWise.Button.Choice" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/chip_filter_background</item>
+        <item name="android:textColor">@color/choice_button_text</item>
+    </style>
+
+    <!-- Material draws selected states with a secondary container colour that the app theme
+         leaves at Material's default lavender; this sets it to the light teal for one widget.
+         Used by the bottom bar. -->
+    <style name="ThemeOverlay.VisitWise.TealSelection" parent="">
+        <item name="colorSecondaryContainer">@color/primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_primary_container</item>
+    </style>
+
+    <!-- Progress bars: the empty track in the app's light teal instead of Material's default
+         lavender, which comes from a secondary colour the theme leaves unset. -->
+    <style name="Widget.VisitWise.LinearProgressIndicator" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackColor">@color/primary_container</item>
+    </style>
+
     <!-- Text appearances. Each starts from a Material 3 type style and sets its size
          from dimens.xml so all sizes are kept in one place. -->
     <style name="TextAppearance.VisitWise.ToolbarBrand" parent="TextAppearance.Material3.TitleLarge">

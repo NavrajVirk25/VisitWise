@@ -16,5 +16,9 @@
         <item name="colorError">@color/error</item>
     </style>
 
-    <style name="Theme.VisitWise" parent="Base.Theme.VisitWise" />
+    <!-- Set here rather than in the base theme so the night theme, which redefines the base,
+         keeps it too. -->
+    <style name="Theme.VisitWise" parent="Base.Theme.VisitWise">
+        <item name="linearProgressIndicatorStyle">@style/Widget.VisitWise.LinearProgressIndicator</item>
+    </style>
 </resources>

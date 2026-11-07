@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
@@ -18,6 +20,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Where the app finds Ollama, the local AI that writes visit summaries, and which model
+        // it asks. Each teammate can override them in local.properties (not in Git):
+        //   ollama.url=http://127.0.0.1:11434/   (a real phone, after: adb reverse tcp:11434 tcp:11434)
+        //   ollama.model=llama3.2:3b             (a smaller model for a computer with less memory)
+        // The default address is the emulator's name for the computer running it.
+        buildConfigField("String", "OLLAMA_BASE_URL", "\"${localProperty("ollama.url", "http://10.0.2.2:11434/")}\"")
+        buildConfigField("String", "OLLAMA_MODEL", "\"${localProperty("ollama.model", "qwen2.5:7b")}\"")
     }
 
     buildTypes {
@@ -63,6 +73,10 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    // Online lookups (Health Canada, MedlinePlus). Responses are read as plain text and parsed
+    // by hand into JSON elements or XML, so no serialization compiler plugin is needed.
+    implementation(libs.retrofit)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -70,4 +84,12 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.test)
     // MigrationTestHelper, which builds an old database version and checks a migration.
     androidTestImplementation(libs.androidx.room.testing)
+}
+
+/** A value from local.properties, which is not in Git, or [default] when it is missing (as on CI). */
+fun localProperty(key: String, default: String): String {
+    val file = rootProject.file("local.properties")
+    if (!file.exists()) return default
+    val properties = Properties().apply { file.inputStream().use(::load) }
+    return properties.getProperty(key, default)
 }

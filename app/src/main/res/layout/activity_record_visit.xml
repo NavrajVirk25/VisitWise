@@ -166,8 +166,157 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Week 4: the live transcription card goes here, above the notes, so the
-                     transcript and the patient's own notes sit together. -->
+                <!-- Live transcription, above the notes so the transcript and the patient's own
+                     notes sit together. The speaker buttons and Start listening are hidden on
+                     phones without a speech service; the transcript field always stays, so a
+                     transcript can still be typed or pasted. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_transcript"
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_transcript_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/record_visit_transcript_title"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:id="@+id/text_transcript_intro"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:text="@string/record_visit_transcript_intro"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/text_speech_unavailable"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:text="@string/record_visit_speech_unavailable"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/text_speaker_label"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_medium"
+                            android:labelFor="@id/group_speaker"
+                            android:text="@string/record_visit_speaker_label"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <!-- One of the two is always selected. New speech goes under this name. -->
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/group_speaker"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_speaker_doctor"
+                                style="@style/Widget.VisitWise.Button.Choice"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/record_visit_speaker_doctor"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_speaker_patient"
+                                style="@style/Widget.VisitWise.Button.Choice"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/record_visit_speaker_patient"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                        <!-- Reads "Start listening" with a mic, or "Stop listening" with a stop
+                             icon while listening. -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/button_listen"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:minHeight="@dimen/min_touch_target"
+                            android:text="@string/record_visit_start_listening"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                            app:icon="@drawable/ic_mic" />
+
+                        <!-- "Listening", or why listening stopped. The live region makes TalkBack
+                             read each change out. -->
+                        <TextView
+                            android:id="@+id/text_transcription_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:accessibilityLiveRegion="polite"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            android:visibility="gone"
+                            tools:text="@string/record_visit_listening"
+                            tools:visibility="visible" />
+
+                        <!-- Words heard but not yet final. Not a live region: it changes with
+                             every word, which TalkBack would read over the conversation. -->
+                        <TextView
+                            android:id="@+id/text_partial"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textStyle="italic"
+                            android:visibility="gone"
+                            tools:text="Hearing: take one tablet every morning"
+                            tools:visibility="visible" />
+
+                        <!-- Grows from 3 to 8 lines, then scrolls inside itself, like the notes. -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layout_transcript"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:hint="@string/record_visit_transcript_field"
+                            app:helperText="@string/record_visit_transcript_helper">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/input_transcript"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="top|start"
+                                android:importantForAutofill="no"
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:maxLines="8"
+                                android:minLines="3"
+                                android:saveEnabled="false"
+                                android:scrollbars="vertical" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Grows from 3 to 5 lines, then scrolls inside itself; RecordVisitActivity lets
                      it take the scroll gesture from the page while it has more lines to show. -->
@@ -175,7 +324,7 @@
                     android:id="@+id/layout_notes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     android:hint="@string/visit_field_notes"
                     app:helperText="@string/visit_field_notes_helper">
 

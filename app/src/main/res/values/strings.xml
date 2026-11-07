@@ -3,12 +3,23 @@
 
     <!-- Screen titles. Some are also used as home-screen tile labels. -->
     <string name="record_visit_title">Record visit</string>
-    <string name="visit_summary_title">Visit summaries</string>
+    <string name="visit_summary_title">Visits</string>
     <string name="visit_detail_title">Visit details</string>
     <string name="medications_title">Medications</string>
     <string name="health_log_title">Health log</string>
     <string name="prepare_visit_title">Prepare for next visit</string>
     <string name="settings_title">Settings</string>
+    <string name="profile_title">Profile</string>
+    <string name="ai_title">AI summaries</string>
+
+    <!-- Bottom bar tab labels. Kept short so all five fit on a phone. -->
+    <string name="nav_home">Home</string>
+    <string name="nav_ai">AI</string>
+    <!-- Screen-reader name of the AI tab. -->
+    <string name="nav_ai_description">AI summaries</string>
+    <string name="nav_medications">Meds</string>
+    <string name="nav_visits">Visits</string>
+    <string name="nav_profile">Profile</string>
     <string name="add_medication_title">Add medication</string>
 
     <!-- Shared actions -->
@@ -56,6 +67,13 @@
     <string name="home_no_doses_today">No doses scheduled today</string>
     <!-- One line in the alert strip. %1$s = medication name, %2$s = date, e.g. "Nov 6". -->
     <string name="home_alert_refill">Refill %1$s by %2$s</string>
+    <!-- %1$s = medicine; %2$s = ingredient, e.g. "Amoxicillin"; %3$s = allergy as the patient wrote it. -->
+    <string name="home_alert_allergy">%1$s contains %2$s, which matches your allergy: %3$s. Check with your pharmacist or doctor.</string>
+    <!-- %1$s = ingredient, e.g. "Acetaminophen"; %2$s = the medicines, joined with list_and;
+         %3$s = the ingredient again, in lower case. -->
+    <string name="home_alert_duplicate">%1$s is in %2$s. Taking them together could mean too much %3$s.</string>
+    <!-- Joins names in a sentence: "TYLENOL and NIGHTTIME COLD & FLU". -->
+    <string name="list_and">" and "</string>
     <string name="home_next_visit">Next visit</string>
     <string name="home_no_visit_planned">No visit planned</string>
     <!-- Next visit card. %1$s = date, e.g. "Nov 22"; %2$s = home_questions_ready or
@@ -67,7 +85,7 @@
     </plurals>
     <string name="home_no_questions_yet">No questions yet</string>
     <string name="home_record_visit">Record a visit</string>
-    <string name="home_tile_visit_summaries">Visit summaries</string>
+    <string name="home_tile_visit_summaries">Visits</string>
 
     <!-- Medication list -->
     <string name="medications_add">Add medication</string>
@@ -95,6 +113,7 @@
     <string name="medication_dose_skipped_description">%1$s dose, skipped. Tap to undo</string>
     <!-- Description of a card's menu button for screen readers. %1$s = medication name. -->
     <string name="medication_more_options">More options for %1$s</string>
+    <string name="medication_action_about">About this medicine</string>
     <string name="medication_action_stop">Stop taking</string>
     <string name="medication_action_delete">Delete</string>
     <string name="medication_stop_dialog_title">Stop taking %1$s?</string>
@@ -162,6 +181,39 @@
     <string name="add_medication_quantity_helper">How much you have left. Used to work out your refill date.</string>
     <string name="add_medication_start_date">Start date</string>
     <string name="add_medication_save">Save medication</string>
+
+    <!-- Add medication: Health Canada search -->
+    <string name="add_medication_search_title">Find it in Health Canada\'s list</string>
+    <string name="add_medication_search_helper">Search by brand name, ingredient or the 8-digit DIN on the box. Picking a result fills in the details below and lets VisitWise check its ingredients.</string>
+    <string name="add_medication_search_hint">Name or DIN</string>
+    <string name="add_medication_search_button">Search</string>
+    <!-- %d = number of results. -->
+    <plurals name="add_medication_search_results">
+        <item quantity="one">%d result. Tap it to use it.</item>
+        <item quantity="other">%d results. Tap one to use it.</item>
+    </plurals>
+    <string name="add_medication_search_none">Nothing found. Check the spelling or the DIN, or type the details below yourself.</string>
+    <!-- %1$s = what went wrong, e.g. "No internet connection." -->
+    <string name="add_medication_search_failed">It isn\'t in the list saved on this phone, and the online search didn\'t work: %1$s You can type the details below yourself.</string>
+    <!-- Screen-reader description of a result row. %1$s = brand name, %2$s = ingredients and DIN. -->
+    <string name="add_medication_result_description">%1$s. %2$s</string>
+    <!-- %1$s = Drug Identification Number, e.g. "00878928". -->
+    <string name="add_medication_din">DIN %1$s</string>
+    <string name="add_medication_separator">" · "</string>
+    <string name="add_medication_found_online">Found in Health Canada\'s online database</string>
+    <string name="add_medication_change_drug">Choose another</string>
+    <!-- %1$s = ingredient, e.g. "Amoxicillin"; %2$s = the allergy as the patient wrote it. -->
+    <string name="add_medication_warning_allergy">Contains %1$s, which matches your allergy: %2$s. Check with your pharmacist or doctor before taking it.</string>
+    <!-- %1$s = ingredient, e.g. "Acetaminophen"; %2$s = medicines the patient already takes, joined
+         with list_and; %3$s = the ingredient again, in lower case. -->
+    <string name="add_medication_warning_shared">%1$s is also in %2$s, which you already take. Taking them together could mean too much %3$s.</string>
+
+    <!-- Online lookups: what went wrong. Each is a full sentence. -->
+    <string name="network_error_no_connection">No internet connection.</string>
+    <string name="network_error_timeout">The service took too long to answer.</string>
+    <string name="network_error_secure">Couldn\'t connect securely.</string>
+    <string name="network_error_service_down">The service isn\'t working right now.</string>
+    <string name="network_error_unexpected">Something went wrong.</string>
     <string name="add_medication_error_name">Enter the medication name</string>
     <string name="add_medication_error_dose_amount">Enter an amount greater than 0</string>
     <string name="add_medication_error_doses_per_day">Choose how often you take it</string>
@@ -301,6 +353,34 @@
     <string name="record_visit_error_follow_up">Enter the follow-up, or leave this empty</string>
     <string name="record_visit_save">Save visit</string>
 
+    <!-- Record visit: live transcription -->
+    <string name="record_visit_transcript_title">Transcript</string>
+    <string name="record_visit_transcript_intro">With your doctor\'s permission, VisitWise can write down what you both say. Only the text is saved, never the audio.</string>
+    <string name="record_visit_speaker_label">Who is speaking now?</string>
+    <string name="record_visit_speaker_doctor">Doctor</string>
+    <string name="record_visit_speaker_patient">Patient (me)</string>
+    <string name="record_visit_start_listening">Start listening</string>
+    <string name="record_visit_stop_listening">Stop listening</string>
+    <string name="record_visit_hearing_nothing">Listening, but no speech has been heard yet. Speak close to the microphone. On the emulator, turn on the host microphone: Extended controls (…) → Microphone.</string>
+    <string name="record_visit_listening">Listening. Tap Doctor or Patient when the other person starts speaking.</string>
+    <string name="record_visit_speech_unavailable">Speech-to-text isn\'t available on this phone. You can type or paste a transcript below.</string>
+    <string name="record_visit_transcript_field">Transcript (optional)</string>
+    <string name="record_visit_transcript_helper">Fills in as you listen. You can also type, edit or paste a transcript.</string>
+    <!-- %1$s = words heard so far, not yet added to the transcript. -->
+    <string name="record_visit_hearing">Hearing: %1$s</string>
+    <string name="record_visit_consent_title">Ask your doctor first</string>
+    <string name="record_visit_consent_message">Only transcribe a visit if your doctor agrees. VisitWise saves the text, never the audio. Android\'s speech service turns speech into text and may use the internet to do it.</string>
+    <string name="record_visit_consent_agree">My doctor agreed</string>
+    <string name="transcription_problem_permission">VisitWise needs microphone access to transcribe. You can still type or paste a transcript.</string>
+    <string name="transcription_problem_connection">Listening stopped: couldn\'t reach the speech service. Check your internet connection and try again.</string>
+    <string name="transcription_problem_microphone">Listening stopped: the microphone couldn\'t be used. Close other apps that use it and try again.</string>
+    <string name="transcription_problem_language">Listening stopped: speech-to-text doesn\'t support your phone\'s language.</string>
+    <string name="transcription_problem_service">Listening stopped because of a problem with the speech service. Try again.</string>
+    <string name="transcription_problem_full">The transcript is full. Save this visit, or shorten the transcript to keep listening.</string>
+    <string name="transcription_problem_left_screen">Listening stopped when you left this screen. Tap Start listening to continue.</string>
+    <string name="transcription_permission_settings">Microphone access is turned off for VisitWise.</string>
+    <string name="action_open_settings">Settings</string>
+
     <!-- Visit list and details -->
     <string name="visits_empty_title">No visits recorded yet</string>
     <string name="visits_empty_message">After an appointment, record what was said. Your visits and their follow-ups will appear here.</string>
@@ -314,10 +394,92 @@
     <string name="visit_detail_doctor">Doctor: %1$s</string>
     <string name="visit_detail_notes">Notes</string>
     <string name="visit_detail_ai_summary">Plain-language summary</string>
+    <string name="visit_detail_transcript">Transcript</string>
+    <string name="visit_detail_ai_intro">Turn the transcript into a short summary in plain language. The AI runs on your own computer, and names and numbers are taken out first.</string>
+    <string name="visit_detail_ai_intro_notes">There\'s no transcript, so the AI will summarize your notes instead. It runs on your own computer, and names and numbers are taken out first.</string>
+    <string name="visit_detail_ai_nothing">This visit has no transcript or notes, so there is nothing to summarize. Next time, use Start listening when you record a visit, or type notes.</string>
+    <string name="visit_detail_ai_working">Summarizing on your computer. This can take up to a minute.</string>
+    <string name="visit_detail_ai_check">Check each part against what your doctor said. Fix anything wrong, then save. One item per line.</string>
+    <string name="visit_detail_ai_saved_note">Written by AI from your transcript and checked by you. It explains; it does not replace your doctor\'s advice.</string>
+    <string name="visit_detail_ai_summarize">Summarize with AI</string>
+    <string name="visit_detail_ai_summarize_again">Summarize again</string>
+    <string name="visit_detail_ai_try_again">Try again</string>
+    <string name="visit_detail_ai_edit">Edit</string>
+    <string name="visit_detail_ai_save">Save summary</string>
+    <string name="visit_detail_ai_discard">Discard</string>
+
+    <!-- AI tab -->
+    <string name="ai_server_title">AI on your computer</string>
+    <string name="ai_server_explanation">Visit summaries are written by Ollama, a free AI that runs on your own computer, so your transcript never goes to an online AI service.</string>
+    <string name="ai_server_checking">Checking the AI on your computer…</string>
+    <!-- %1$s = model name, e.g. "qwen2.5:7b". -->
+    <string name="ai_server_ready">Ready: %1$s is running on your computer.</string>
+    <!-- %1$s = the address the app tries, e.g. "http://10.0.2.2:11434/". -->
+    <string name="ai_server_not_reachable">Can\'t reach the AI at %1$s. On your computer, start Ollama (brew services start ollama), then check again.</string>
+    <string name="ai_check_again">Check again</string>
+    <string name="ai_permission_needed">To reach the AI on your computer, Android needs your permission for VisitWise to connect to devices on your network. Only AI summaries use it.</string>
+    <string name="ai_allow_access">Allow access</string>
+    <string name="ai_permission_denied">VisitWise can\'t reach the AI on your computer without permission to connect to devices on your network.</string>
+    <string name="ai_visits_title">Your recorded visits</string>
+    <string name="ai_visits_hint">Every visit you recorded and where its summary stands. Tap a visit to see what was recorded.</string>
+    <string name="ai_no_visits">No visits recorded yet. Record one with Start listening, or type notes.</string>
+    <!-- How many visits are summarized (%1$d), ready to summarize (%2$d) and have nothing to summarize (%3$d). -->
+    <string name="ai_visit_counts">Summarized: %1$d · Ready: %2$d · Nothing to summarize: %3$d</string>
+    <string name="ai_visit_summarized">Summary saved</string>
+    <string name="ai_visit_ready_transcript">Not summarized yet · transcript saved</string>
+    <string name="ai_visit_ready_notes">Not summarized yet · will use your notes</string>
+    <string name="ai_visit_nothing">Nothing to summarize</string>
+    <string name="ai_visit_nothing_detail">No transcript or notes were saved with this visit. If you used Start listening, the microphone may not have heard anything.</string>
+    <!-- Screen-reader description of a visit's Summarize button. %1$s = the visit's reason. -->
+    <string name="ai_summarize_visit_description">Summarize %1$s with AI</string>
+
+    <!-- AI summary sections, as field labels and as headings in the saved summary. -->
+    <string name="ai_section_overview">In short</string>
+    <string name="ai_section_discussed">What was discussed</string>
+    <string name="ai_section_prescribed">Medicines prescribed</string>
+    <string name="ai_section_suggested">Medicines suggested, no prescription</string>
+    <string name="ai_section_instructions">What to do</string>
+    <string name="ai_section_follow_ups">Follow-ups</string>
+    <string name="ai_one_per_line">One per line</string>
+    <!-- One item in a saved summary section. %1$s = the item. -->
+    <string name="ai_bullet">• %1$s</string>
+
+    <!-- What went wrong with the local AI, and what to do. -->
+    <string name="ai_problem_not_running">Couldn\'t reach the AI on your computer. Make sure Ollama is running, then try again.</string>
+    <!-- %1$s = model name, e.g. "qwen2.5:7b". -->
+    <string name="ai_problem_model_missing">The AI model isn\'t downloaded yet. On your computer, run: ollama pull %1$s</string>
+    <string name="ai_problem_timeout">The AI took too long to answer. Try again, or use a smaller model.</string>
+    <string name="ai_problem_bad_answer">The AI\'s answer couldn\'t be read. Try again.</string>
+    <string name="ai_problem_other">Something went wrong talking to the AI. Try again.</string>
+    <string name="ai_placeholder_disclaimer">The AI explains and organises. It never diagnoses.</string>
+    <string name="ai_record_visit">Record a visit</string>
+    <string name="ai_look_up_word">Look up a medical word</string>
+
+    <!-- Health information (MedlinePlus) -->
+    <string name="health_info_medicine_title">About this medicine</string>
+    <string name="health_info_word_title">Look up a word</string>
+    <!-- %1$s = the medicine's name, e.g. "NORVASC". -->
+    <string name="health_info_medicine_intro">Plain-language information about %1$s and what it contains, from MedlinePlus.</string>
+    <string name="health_info_word_intro">Heard a word at your visit you didn\'t understand? Look it up in plain language on MedlinePlus.</string>
+    <string name="health_info_word_hint">Word or condition</string>
+    <string name="health_info_word_helper">For example: hypertension, arthritis</string>
+    <string name="health_info_look_up">Look up</string>
+    <string name="health_info_none_medicine">MedlinePlus has no information under this medicine\'s name. Ask your pharmacist about it.</string>
+    <string name="health_info_none_word">Nothing found. Try another spelling or a simpler word.</string>
+    <!-- %1$s = what went wrong, e.g. "No internet connection." -->
+    <string name="health_info_failed">Couldn\'t reach MedlinePlus. %1$s</string>
+    <string name="health_info_retry">Try again</string>
+    <string name="health_info_read_more">Read more on MedlinePlus</string>
+    <!-- Screen-reader description of the Read more button. %1$s = article title. -->
+    <string name="health_info_read_more_description">Read more about %1$s on MedlinePlus</string>
+    <string name="health_info_ellipsis">…</string>
+    <string name="health_info_no_browser">No web browser is installed to open the page.</string>
+    <string name="health_info_attribution">From MedlinePlus, a service of the U.S. National Library of Medicine. It explains and informs; it does not replace advice from your doctor or pharmacist.</string>
     <string name="visit_detail_follow_ups">Follow-ups</string>
     <string name="visit_detail_no_follow_ups">No follow-ups for this visit</string>
     <string name="visit_detail_questions">Questions you planned to ask</string>
     <string name="visit_action_delete">Delete visit</string>
+    <string name="visit_action_look_up_word">Look up a word</string>
     <string name="visit_delete_dialog_title">Delete this visit?</string>
     <string name="visit_delete_dialog_message">This permanently removes the visit with its notes, follow-ups and questions.</string>
 
@@ -361,56 +523,65 @@
     <string name="prepare_since_follow_up_line_due">• %1$s (due %2$s)</string>
     <string name="prepare_since_no_visit">After you record your first visit, this page will also show how things have gone since then: medication doses taken, readings outside the usual range and open follow-ups.</string>
 
-    <!-- Settings: profile -->
-    <string name="settings_profile_title">Profile</string>
-    <string name="settings_first_name">First name (optional)</string>
-    <string name="settings_birth_year">Birth year (optional)</string>
-    <string name="settings_height">Height (optional)</string>
-    <string name="settings_unit_cm">cm</string>
+    <!-- Profile: details -->
+    <string name="profile_details_title">Your details</string>
+    <string name="profile_first_name">First name (optional)</string>
+    <string name="profile_birth_year">Birth year (optional)</string>
+    <string name="profile_height">Height (optional)</string>
+    <string name="profile_unit_cm">cm</string>
     <!-- Worked out from the birth year only, so it is approximate. -->
-    <plurals name="settings_approximate_age">
+    <plurals name="profile_approximate_age">
         <item quantity="one">About %d year old</item>
         <item quantity="other">About %d years old</item>
     </plurals>
-    <string name="settings_save_profile">Save profile</string>
-    <string name="settings_profile_saved">Profile saved</string>
-    <string name="settings_profile_save_failed">Couldn\'t save your profile. Try again.</string>
+    <string name="profile_save">Save profile</string>
+    <string name="profile_saved">Profile saved</string>
+    <string name="profile_save_failed">Couldn\'t save your profile. Try again.</string>
     <!-- %1$d = earliest year, %2$d = this year. -->
-    <string name="settings_error_birth_year">Enter a year from %1$d to %2$d</string>
+    <string name="profile_error_birth_year">Enter a year from %1$d to %2$d</string>
     <!-- %1$d = shortest height, %2$d = tallest height, both in centimetres. -->
-    <string name="settings_error_height">Enter a whole number from %1$d to %2$d</string>
+    <string name="profile_error_height">Enter a whole number from %1$d to %2$d</string>
 
-    <!-- Settings: allergies -->
-    <string name="settings_allergies_title">Allergies</string>
-    <string name="settings_allergies_helper">Saved on this phone. Warnings about medicines that contain these come in a later version.</string>
-    <string name="settings_new_allergy">New allergy</string>
-    <string name="settings_add_allergy">Add allergy</string>
+    <!-- Profile: allergies -->
+    <string name="profile_allergies_title">Allergies</string>
+    <string name="profile_allergies_helper">Saved on this phone. VisitWise warns you when a medicine found in Health Canada\'s list contains one of these. It matches names only, so an allergy to a group of drugs (such as penicillins) is not recognised.</string>
+    <string name="profile_new_allergy">New allergy</string>
+    <string name="profile_add_allergy">Add allergy</string>
     <!-- Screen-reader description of a chip's remove icon. %1$s = the allergy. -->
-    <string name="settings_remove_allergy">Remove %1$s</string>
-    <string name="settings_allergy_save_failed">Couldn\'t update your allergies. Try again.</string>
-    <string name="settings_error_allergy_blank">Enter an allergy</string>
-    <string name="settings_error_allergy_duplicate">This allergy is already in your list</string>
+    <string name="profile_remove_allergy">Remove %1$s</string>
+    <string name="profile_allergy_save_failed">Couldn\'t update your allergies. Try again.</string>
+    <string name="profile_error_allergy_blank">Enter an allergy</string>
+    <string name="profile_error_allergy_duplicate">This allergy is already in your list</string>
     <!-- %d = the most allergies allowed. -->
-    <plurals name="settings_error_allergy_limit">
+    <plurals name="profile_error_allergy_limit">
         <item quantity="one">You can add up to %d allergy</item>
         <item quantity="other">You can add up to %d allergies</item>
     </plurals>
 
-    <!-- Settings: privacy and data -->
-    <string name="settings_privacy_title">Privacy and data</string>
-    <string name="settings_privacy_text">Your data stays on this phone. From a later version, only the anonymised transcript will be sent to the AI to write summaries. Your health data is excluded from cloud backup.</string>
-    <string name="settings_delete_all_data">Delete all my data</string>
-    <string name="settings_delete_dialog_title">Delete all your data?</string>
-    <string name="settings_delete_dialog_message">This permanently removes your visits, medications, dose history, health log, profile and allergies from this phone. This can\'t be undone.</string>
-    <string name="settings_delete_dialog_confirm">Delete everything</string>
-    <string name="settings_data_deleted">All your data was deleted</string>
-    <string name="settings_delete_failed">Couldn\'t delete all your data. Try again.</string>
+    <!-- Settings: privacy -->
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_text">Your data stays on this phone and is excluded from cloud backup. Medicine searches can go to Health Canada and word look-ups go to MedlinePlus, but only the words you search for are sent. AI summaries are written by Ollama on your own computer, from the transcript with names and numbers taken out; nothing goes to an online AI service.</string>
 
-    <!-- Settings: about -->
-    <string name="settings_about_title">About</string>
+    <!-- Profile: remove data. VisitWise has no accounts, so this takes the place of logging out:
+         it wipes everything entered on this phone. -->
+    <string name="profile_data_title">Your data on this phone</string>
+    <string name="profile_data_text">Everything you enter stays on this phone. Remove data deletes it all, so you can start again or hand the phone on.</string>
+    <string name="profile_remove_data">Remove data</string>
+    <string name="profile_remove_data_dialog_title">Remove all your data?</string>
+    <string name="profile_remove_data_dialog_message">This permanently removes your visits, medications, dose history, health log, profile and allergies from this phone. This can\'t be undone.</string>
+    <string name="profile_remove_data_dialog_confirm">Remove data</string>
+    <string name="profile_data_removed">All your data was removed</string>
+    <string name="profile_remove_data_failed">Couldn\'t remove your data. Try again.</string>
+
+    <!-- Profile: about -->
+    <string name="profile_about_title">About</string>
     <!-- %1$s = version name, e.g. "1.0". -->
-    <string name="settings_version">Version %1$s</string>
-    <string name="settings_disclaimer">VisitWise explains and organises. It does not give medical advice or a diagnosis.</string>
+    <string name="profile_version">Version %1$s</string>
+    <string name="profile_disclaimer">VisitWise explains and organises. It does not give medical advice or a diagnosis.</string>
+
+    <!-- Settings: features still to come. -->
+    <string name="settings_coming_title">Coming soon</string>
+    <string name="settings_coming_text">App lock with fingerprint, face or your phone\'s PIN, and reminders when a dose is due.</string>
 
     <!-- Settings: developer. Only shown in debug builds. -->
     <string name="settings_developer_title">Developer</string>

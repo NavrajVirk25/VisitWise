@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Health Canada's API (health-products.canada.ca) has a certificate chain that ends at
+     Sectigo Public Server Authentication Root R46. Some Android versions, including the
+     emulator images we test on, do not have that root, so the connection failed with "Trust
+     anchor for certification path not found".
+
+     The fix adds that one root, for that one domain only, next to the phone's own trusted
+     roots. Every other connection keeps Android's normal checks, and certificate checking is
+     never turned off.
+
+     The root (res/raw/sectigo_public_server_authentication_root_r46.pem, valid to 2046) was
+     downloaded from crt.sh, its SHA-256 fingerprint
+     7B:B6:47:A6:2A:EE:AC:88:BF:25:7A:A5:22:D0:1F:FE:A3:95:E0:AB:45:C7:3F:93:F6:56:54:EC:38:F2:5A:06
+     matched the copy in macOS's system roots, and openssl verify confirmed it signs Health
+     Canada's chain. -->
+<network-security-config>
+    <!-- Ollama, the local AI that writes visit summaries, runs on the developer's computer and
+         only speaks plain HTTP. Plain HTTP is allowed for these local addresses only, which
+         never leave the computer: 10.0.2.2 is the emulator's name for the computer it runs
+         on, and localhost reaches the computer from a real phone after
+         "adb reverse tcp:11434 tcp:11434". Every other address still requires HTTPS. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+
+    <domain-config>
+        <domain includeSubdomains="false">health-products.canada.ca</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/sectigo_public_server_authentication_root_r46" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

@@ -1,9 +1,18 @@
 package ca.kpu.visitwise.visits
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.speech.SpeechRecognizer
+import android.view.View
+import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -15,20 +24,29 @@ import ca.kpu.visitwise.core.AllowedDays
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.mediumDateText
+import ca.kpu.visitwise.core.openAppSettings
 import ca.kpu.visitwise.core.reattachDatePicker
 import ca.kpu.visitwise.core.setTextIfDifferent
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.core.shortDateText
 import ca.kpu.visitwise.core.showDatePicker
+import ca.kpu.visitwise.core.showGrowingText
 import ca.kpu.visitwise.databinding.ActivityRecordVisitBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
 
 /**
- * Form for recording a visit with typed notes: date, reason, optional doctor's name, notes and
- * a list of follow-ups. If a planned visit is due today or earlier, it asks whether this is that
+ * Form for recording a visit: date, reason, optional doctor's name, a transcript, notes and a
+ * list of follow-ups. If a planned visit is due today or earlier, it asks whether this is that
  * visit, and saving then completes it, keeping the questions written for it.
  * Closes itself once the visit is saved.
+ *
+ * The transcript can be filled by live transcription, with the doctor's agreement, or typed or
+ * pasted. This screen owns the [VisitSpeechRecognizer], because it needs a Context, and keeps
+ * it in step with [RecordVisitViewModel]: the ViewModel decides whether to listen, and builds
+ * the transcript from what is heard. Leaving the screen stops listening; rotating does not.
  *
  * The typed input lives in [RecordVisitViewModel], so it survives rotation and the app being
  * closed in the background. The doctor's name is stored on this phone only and is never sent
@@ -42,6 +60,21 @@ class RecordVisitActivity : AppCompatActivity() {
 
     private lateinit var followUpAdapter: FollowUpDraftAdapter
 
+    /** The speech recogniser, or null on phones without a speech service. */
+    private var speechRecognizer: VisitSpeechRecognizer? = null
+
+    /** The "Ask your doctor first" dialog while it is open, so it can be closed with the screen. */
+    private var consentDialog: AlertDialog? = null
+
+    /**
+     * Asks Android for the microphone. Registered as a property, as the Activity Result API
+     * requires, so the answer still arrives if the screen is recreated while Android asks.
+     */
+    private val microphonePermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) viewModel.startListening() else onMicrophoneRefused()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLightEdgeToEdge()
@@ -50,15 +83,36 @@ class RecordVisitActivity : AppCompatActivity() {
         binding.root.applySystemBarInsetsExceptTop(includeKeyboard = true)
         setUpToolbar(binding.appBar.toolbar, R.string.record_visit_title, showUpArrow = true)
         // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
+        ViewCompat.setAccessibilityHeading(binding.textTranscriptTitle, true)
         ViewCompat.setAccessibilityHeading(binding.textFollowUpsTitle, true)
         setCounterLimits()
         followUpAdapter = FollowUpDraftAdapter(onRemoveClick = viewModel::removeFollowUp)
         binding.listFollowUps.adapter = followUpAdapter
+        createSpeechRecognizer()
         listenForInput()
-        letNotesScrollInsidePage()
+        letLongFieldsScrollInsidePage()
         reattachDatePicker(VISIT_DATE_PICKER_TAG, viewModel::onDateChanged)
         reattachDatePicker(DUE_DATE_PICKER_TAG, viewModel::onNewFollowUpDueDateChanged)
         observeState()
+    }
+
+    /**
+     * Stops the microphone whenever the screen is no longer visible. On rotation the words in
+     * progress are kept and listening carries on in the new screen; when the patient really
+     * leaves (or turns the screen off), listening ends and the screen says so on return.
+     */
+    override fun onStop() {
+        if (isChangingConfigurations) viewModel.onSpeechInterrupted() else viewModel.onLeftScreen()
+        speechRecognizer?.stop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        // Closed here so the dialog does not outlive the Activity it belongs to.
+        consentDialog?.dismiss()
+        speechRecognizer?.destroy()
+        speechRecognizer = null
+        super.onDestroy()
     }
 
     /** Sets each counter's limit from [VisitInputLimits], so the limits are defined in one place. */
@@ -68,12 +122,31 @@ class RecordVisitActivity : AppCompatActivity() {
         binding.layoutNewFollowUp.counterMaxLength = VisitInputLimits.ITEM_TEXT_MAX_LENGTH
     }
 
+    /** Creates the recogniser if this phone has a speech service; otherwise the screen hides its controls. */
+    private fun createSpeechRecognizer() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) return
+        speechRecognizer = VisitSpeechRecognizer(
+            this,
+            object : VisitSpeechRecognizer.Listener {
+                override fun onPartialText(text: String) = viewModel.onSpeechPartial(text)
+                override fun onFinalText(text: String) = viewModel.onSpeechFinal(text)
+                override fun onSilence() = viewModel.onSpeechSilence()
+                override fun onStopped(problem: TranscriptionProblem) = viewModel.onSpeechStopped(problem)
+            },
+        )
+    }
+
     /** Sends every change the user makes to the ViewModel. */
     private fun listenForInput() {
         binding.inputReason.doAfterTextChanged { viewModel.onReasonChanged(it.toString()) }
         binding.inputDoctor.doAfterTextChanged { viewModel.onDoctorNameChanged(it.toString()) }
+        binding.inputTranscript.doAfterTextChanged { viewModel.onTranscriptChanged(it.toString()) }
         binding.inputNotes.doAfterTextChanged { viewModel.onNotesChanged(it.toString()) }
         binding.inputNewFollowUp.doAfterTextChanged { viewModel.onNewFollowUpTextChanged(it.toString()) }
+        binding.groupSpeaker.addOnButtonCheckedListener { _, buttonId, isChecked ->
+            if (isChecked) viewModel.onSpeakerChanged(speakerFor(buttonId))
+        }
+        binding.buttonListen.setOnClickListener { onListenClicked() }
         binding.inputDate.setOnClickListener { showVisitDatePicker() }
         binding.inputNewFollowUpDue.setOnClickListener { showDueDatePicker() }
         binding.layoutNewFollowUpDue.setEndIconOnClickListener { viewModel.onNewFollowUpDueDateChanged(null) }
@@ -84,20 +157,22 @@ class RecordVisitActivity : AppCompatActivity() {
     }
 
     /**
-     * Lets the notes field scroll its own lines. Without this, the page around it takes every
-     * up or down drag, so notes longer than 5 lines could not be scrolled by touch.
+     * Lets the transcript and notes fields scroll their own lines. Without this, the page
+     * around them takes every up or down drag, so long text could not be scrolled by touch.
      *
      * The listener returns false, so the field still handles the touch normally (including the
      * tap that places the cursor); that is why lint's warning about clicks does not apply.
      */
     @SuppressLint("ClickableViewAccessibility")
-    private fun letNotesScrollInsidePage() {
-        binding.inputNotes.setOnTouchListener { view, _ ->
+    private fun letLongFieldsScrollInsidePage() {
+        val scrollInside = View.OnTouchListener { view, _ ->
             if (view.canScrollVertically(SCROLL_UP) || view.canScrollVertically(SCROLL_DOWN)) {
                 view.parent.requestDisallowInterceptTouchEvent(true)
             }
             false
         }
+        binding.inputTranscript.setOnTouchListener(scrollInside)
+        binding.inputNotes.setOnTouchListener(scrollInside)
     }
 
     /** Redraws the screen each time the state changes, but only while the screen is visible. */
@@ -119,6 +194,7 @@ class RecordVisitActivity : AppCompatActivity() {
         binding.inputDate.setText(mediumDateText(draft.date))
         binding.inputReason.setTextIfDifferent(draft.reason)
         binding.inputDoctor.setTextIfDifferent(draft.doctorName)
+        renderTranscription(state)
         binding.inputNotes.setTextIfDifferent(draft.notes)
         binding.inputNewFollowUp.setTextIfDifferent(draft.newFollowUpText)
         binding.inputNewFollowUpDue.setText(draft.newFollowUpDueDate?.let(::mediumDateText).orEmpty())
@@ -127,6 +203,131 @@ class RecordVisitActivity : AppCompatActivity() {
         renderErrors(state)
         binding.buttonSave.isEnabled = !state.isSaving
     }
+
+    /**
+     * Shows the transcript card, and starts or stops the microphone to match the ViewModel.
+     * The screen is kept on while listening, because a screen that turns itself off mid-visit
+     * would stop the transcription.
+     */
+    private fun renderTranscription(state: RecordVisitUiState) {
+        val transcription = state.transcription
+        val canListen = speechRecognizer != null
+        binding.textSpeechUnavailable.isVisible = !canListen
+        binding.textSpeakerLabel.isVisible = canListen
+        binding.groupSpeaker.isVisible = canListen
+        binding.buttonListen.isVisible = canListen
+
+        val speakerButton = buttonFor(state.draft.speaker)
+        if (binding.groupSpeaker.checkedButtonId != speakerButton) binding.groupSpeaker.check(speakerButton)
+
+        val listenLabel = when {
+            transcription.isListening -> R.string.record_visit_stop_listening
+            else -> R.string.record_visit_start_listening
+        }
+        binding.buttonListen.setText(listenLabel)
+        binding.buttonListen.setIconResource(if (transcription.isListening) R.drawable.ic_stop else R.drawable.ic_mic)
+
+        val status = when {
+            transcription.hearsNothing -> getString(R.string.record_visit_hearing_nothing)
+            transcription.isListening -> getString(R.string.record_visit_listening)
+            transcription.problem != null -> getString(messageFor(transcription.problem))
+            else -> null
+        }
+        binding.textTranscriptionStatus.isVisible = status != null
+        binding.textTranscriptionStatus.text = status
+
+        val partial = transcription.partialText
+        binding.textPartial.isVisible = partial.isNotBlank()
+        binding.textPartial.text = getString(R.string.record_visit_hearing, partial)
+
+        binding.inputTranscript.showGrowingText(state.draft.transcript)
+
+        syncMicrophone(transcription.isListening)
+        if (transcription.isListening) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    /** Starts or stops the recogniser so it matches [shouldListen]. */
+    private fun syncMicrophone(shouldListen: Boolean) {
+        val recognizer = speechRecognizer ?: return
+        if (shouldListen && !recognizer.isRunning) {
+            // The permission can be withdrawn in the phone's settings while the screen is in the background.
+            if (hasMicrophonePermission()) recognizer.start() else viewModel.onMicrophonePermissionDenied()
+        } else if (!shouldListen && recognizer.isRunning) {
+            recognizer.stop()
+        }
+    }
+
+    /** Stop while listening; otherwise ask for the doctor's agreement (once) and the microphone. */
+    private fun onListenClicked() {
+        val state = viewModel.uiState.value
+        when {
+            state.transcription.isListening -> viewModel.stopListening()
+            !state.draft.doctorAgreedToRecording -> askForDoctorsAgreement()
+            else -> startListeningWithPermission()
+        }
+    }
+
+    /** Reminds the patient to ask the doctor before transcribing, and starts only after they confirm. */
+    private fun askForDoctorsAgreement() {
+        consentDialog?.dismiss()
+        consentDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.record_visit_consent_title)
+            .setMessage(R.string.record_visit_consent_message)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.record_visit_consent_agree) { _, _ ->
+                viewModel.onDoctorAgreedToRecording()
+                startListeningWithPermission()
+            }
+            .show()
+    }
+
+    private fun startListeningWithPermission() {
+        if (hasMicrophonePermission()) {
+            viewModel.startListening()
+        } else {
+            microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun hasMicrophonePermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * Shows why transcription cannot start. When Android will no longer ask (the patient chose
+     * "Don't allow" more than once), only the app's settings page can turn the microphone on,
+     * so a Settings button is offered.
+     */
+    private fun onMicrophoneRefused() {
+        viewModel.onMicrophonePermissionDenied()
+        if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+            Snackbar.make(binding.root, R.string.transcription_permission_settings, Snackbar.LENGTH_LONG)
+                .setAction(R.string.action_open_settings) { openAppSettings() }
+                .show()
+        }
+    }
+
+    @StringRes
+    private fun messageFor(problem: TranscriptionProblem): Int = when (problem) {
+        TranscriptionProblem.PERMISSION_DENIED -> R.string.transcription_problem_permission
+        TranscriptionProblem.NO_CONNECTION -> R.string.transcription_problem_connection
+        TranscriptionProblem.MICROPHONE -> R.string.transcription_problem_microphone
+        TranscriptionProblem.LANGUAGE -> R.string.transcription_problem_language
+        TranscriptionProblem.SERVICE_ERROR -> R.string.transcription_problem_service
+        TranscriptionProblem.TRANSCRIPT_FULL -> R.string.transcription_problem_full
+        TranscriptionProblem.LEFT_SCREEN -> R.string.transcription_problem_left_screen
+    }
+
+    private fun buttonFor(speaker: Speaker): Int = when (speaker) {
+        Speaker.DOCTOR -> R.id.button_speaker_doctor
+        Speaker.PATIENT -> R.id.button_speaker_patient
+    }
+
+    private fun speakerFor(buttonId: Int): Speaker =
+        if (buttonId == R.id.button_speaker_patient) Speaker.PATIENT else Speaker.DOCTOR
 
     /**
      * Before an answer: "Is this your visit planned for Nov 22?" with No and Yes. After Yes: that
@@ -159,6 +360,9 @@ class RecordVisitActivity : AppCompatActivity() {
         }
         showError(binding.layoutDoctor, VisitField.DOCTOR_NAME in invalid) {
             tooLongMessage(this, VisitInputLimits.DOCTOR_NAME_MAX_LENGTH)
+        }
+        showError(binding.layoutTranscript, VisitField.TRANSCRIPT in invalid) {
+            tooLongMessage(this, VisitInputLimits.TRANSCRIPT_MAX_LENGTH)
         }
         showError(binding.layoutNotes, VisitField.NOTES in invalid) {
             tooLongMessage(this, VisitInputLimits.NOTES_MAX_LENGTH)

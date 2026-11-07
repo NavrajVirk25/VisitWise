@@ -7,15 +7,28 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import ca.kpu.visitwise.data.drugs.DrugDatabase
 import ca.kpu.visitwise.data.local.VisitWiseDatabase
+import ca.kpu.visitwise.data.remote.HealthCanadaApi
+import ca.kpu.visitwise.data.remote.MedlinePlusConnectApi
+import ca.kpu.visitwise.data.remote.MedlinePlusTopicsApi
+import ca.kpu.visitwise.data.remote.OllamaApi
+import ca.kpu.visitwise.data.remote.createHttpClient
+import ca.kpu.visitwise.data.remote.createRetrofit
+import ca.kpu.visitwise.data.repository.AiSummaryRepository
 import ca.kpu.visitwise.data.repository.AppDataRepository
 import ca.kpu.visitwise.data.repository.DoseRepository
+import ca.kpu.visitwise.data.repository.DrugRepository
+import ca.kpu.visitwise.data.repository.HealthInfoRepository
 import ca.kpu.visitwise.data.repository.HealthRepository
 import ca.kpu.visitwise.data.repository.LocalAppDataRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
+import okhttp3.OkHttpClient
+import retrofit2.create
 import java.time.Clock
+import java.util.concurrent.TimeUnit
 
 /**
  * Holds the objects that many screens share, such as repositories, the database
@@ -39,9 +52,9 @@ class AppContainer(private val appContext: Context) {
      */
     val clock: Clock = Clock.systemDefaultZone()
 
-    /** The single [MedicationRepository], shared by every medication screen. */
+    /** The single [MedicationRepository], shared by every medication screen and Home. */
     val medicationRepository: MedicationRepository by lazy {
-        MedicationRepository(database.medicationDao())
+        MedicationRepository(database.medicationDao(), database.medicationIngredientDao())
     }
 
     /** The single [DoseRepository], shared by Home and the medication list. */
@@ -70,15 +83,56 @@ class AppContainer(private val appContext: Context) {
         )
     }
 
-    /** The single [ProfileRepository], shared by Home, the health log and Settings. */
+    /** The single [ProfileRepository], shared by Home, the health log and Profile. */
     val profileRepository: ProfileRepository by lazy { ProfileRepository(profileDataStore) }
 
-    /** The single [AppDataRepository], used by Settings. */
+    /** The single [AppDataRepository], used by Profile (Remove data) and Settings (demo data). */
     val appDataRepository: AppDataRepository by lazy {
         LocalAppDataRepository(database, profileRepository, clock)
     }
 
+    /**
+     * Health Canada's drug list, bundled with the app. A separate database from the patient's,
+     * because it is reference data that is replaced with each app update.
+     */
+    private val drugDatabase: DrugDatabase by lazy { DrugDatabase.create(appContext) }
+
+    /** The one HTTP client all online lookups share, so they share one connection pool. */
+    private val httpClient: OkHttpClient by lazy { createHttpClient() }
+
+    /** Medicine lookups: the bundled drug list first, Health Canada's online service second. */
+    val drugRepository: DrugRepository by lazy {
+        DrugRepository(
+            drugDatabase.drugDao(),
+            createRetrofit(httpClient, HealthCanadaApi.BASE_URL).create<HealthCanadaApi>(),
+        )
+    }
+
+    /** Plain-language explanations of medicines and health words from MedlinePlus. */
+    val healthInfoRepository: HealthInfoRepository by lazy {
+        HealthInfoRepository(
+            createRetrofit(httpClient, MedlinePlusConnectApi.BASE_URL).create<MedlinePlusConnectApi>(),
+            createRetrofit(httpClient, MedlinePlusTopicsApi.BASE_URL).create<MedlinePlusTopicsApi>(),
+        )
+    }
+
+    /**
+     * AI visit summaries from Ollama on the user's own computer, at the address and with the
+     * model set in local.properties (see app/build.gradle.kts). A local model can take minutes
+     * on a slower computer, so it gets a much longer read timeout than the other lookups.
+     */
+    val aiSummaryRepository: AiSummaryRepository by lazy {
+        val client = httpClient.newBuilder().readTimeout(AI_TIMEOUT_MINUTES, TimeUnit.MINUTES).build()
+        AiSummaryRepository(
+            createRetrofit(client, BuildConfig.OLLAMA_BASE_URL).create<OllamaApi>(),
+            BuildConfig.OLLAMA_MODEL,
+        )
+    }
+
     private companion object {
+        /** How long to wait for a local AI summary before giving up. */
+        const val AI_TIMEOUT_MINUTES = 5L
+
         /** Name of the profile's file in the app's private DataStore folder. */
         const val PROFILE_FILE_NAME = "profile"
     }

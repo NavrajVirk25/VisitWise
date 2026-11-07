@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bottom bar shared by the five main tabs. Include it as the last child of the screen's
+     CoordinatorLayout. It sits at the bottom, over the content, and its height depends on the
+     font size, so setUpBottomNavigation keeps the content's bottom margin equal to it. Give the
+     content layout_marginBottom="@dimen/bottom_nav_height" as a starting value.
+
+     layout_insetEdge lets a floating button with layout_dodgeInsetEdges="bottom" move up above
+     the bar by itself.
+
+     The screen's root is already padded by the navigation bar in code
+     (applySystemBarInsetsExceptTop), so the bar must not add that padding again; see
+     setUpBottomNavigation. -->
+<com.google.android.material.bottomnavigation.BottomNavigationView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottom_nav"
+    style="@style/Widget.VisitWise.BottomNavigation"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    app:layout_insetEdge="bottom"
+    app:labelVisibilityMode="labeled"
+    app:menu="@menu/menu_bottom_nav" />
