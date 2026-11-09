@@ -50,6 +50,8 @@ class FakeMedicationDao : MedicationDao, MedicationIngredientDao {
         ingredients.update { list -> list.filterNot { it.medicationId == medication.id } }
     }
 
+    override suspend fun getById(id: Long): Medication? = medications.value.find { it.id == id }
+
     override fun observeActive(): Flow<List<Medication>> =
         medications.map { list -> list.filter { it.active }.sortedBy { it.name.lowercase() } }
 

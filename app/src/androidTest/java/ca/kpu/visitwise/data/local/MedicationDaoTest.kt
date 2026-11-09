@@ -5,13 +5,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Duration
 
-/** Checks medication writes, the foreign-key cascades and the duplicate-ingredient query. */
+/** Checks medication writes and reads, the foreign-key cascades and the duplicate-ingredient query. */
 @RunWith(AndroidJUnit4::class)
 class MedicationDaoTest {
 
@@ -52,6 +53,14 @@ class MedicationDaoTest {
 
         assertTrue(ingredientDao.observeForMedication(medicationId).first().isEmpty())
         assertTrue(doseLogDao.observeBetween(dayStart, dayEnd).first().isEmpty())
+    }
+
+    @Test
+    fun getById_findsStoppedMedication_andNullForUnknownId() = runTest {
+        val id = medicationDao.insert(testMedication("METFORMIN", active = false))
+
+        assertEquals("METFORMIN", medicationDao.getById(id)?.name)
+        assertNull(medicationDao.getById(id + 1))
     }
 
     @Test

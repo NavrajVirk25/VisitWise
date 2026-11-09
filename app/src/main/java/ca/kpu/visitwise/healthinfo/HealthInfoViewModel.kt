@@ -58,6 +58,10 @@ data class HealthInfoUiState(
  * Which one comes from the screen's Intent extras, which Android puts in [savedStateHandle]:
  * [HealthInfoActivity.EXTRA_MEDICATION_ID] and [HealthInfoActivity.EXTRA_MEDICATION_NAME] for a
  * medicine, nothing for a word.
+ *
+ * The answer itself is not saved (it can be a long list of articles), only what was asked. A
+ * medicine is looked up again whenever the screen is created; a word is looked up again if it
+ * had been looked up before Android closed the app in the background.
  */
 class HealthInfoViewModel(
     private val healthInfoRepository: HealthInfoRepository,
@@ -82,8 +86,13 @@ class HealthInfoViewModel(
     private var lookupJob: Job? = null
 
     init {
-        // A medicine is explained straight away; a word waits until the patient searches.
-        if (_uiState.value.isMedicine) lookUp()
+        // A medicine is explained straight away; a word waits until the patient searches, unless
+        // this is the app coming back after being closed with an answer on screen.
+        if (_uiState.value.isMedicine) {
+            lookUp()
+        } else {
+            savedStateHandle.get<String>(KEY_LOOKED_UP_WORD)?.let(::lookUpWord)
+        }
     }
 
     /** Records a change to the word field. */
@@ -95,15 +104,30 @@ class HealthInfoViewModel(
     /** Looks up the medicine, or the typed word; also used by the Try again button. */
     fun lookUp() {
         val state = _uiState.value
-        if (!state.isMedicine && state.word.isBlank()) return
+        when {
+            state.isMedicine -> startLookup {
+                healthInfoRepository.aboutMedicine(ingredientNames(state.medicationName.orEmpty()))
+            }
+            state.word.isNotBlank() -> lookUpWord(state.word)
+        }
+    }
+
+    /**
+     * Looks up [word], and remembers it in [savedStateHandle] so the answer can be fetched again
+     * after the app is closed. The word asked is kept apart from the field, because the patient
+     * may change the field afterwards without searching again.
+     */
+    private fun lookUpWord(word: String) {
+        savedStateHandle[KEY_LOOKED_UP_WORD] = word
+        startLookup { healthInfoRepository.explainWord(word) }
+    }
+
+    /** Runs [fetch], replacing any lookup still running so an old answer cannot replace a newer one. */
+    private fun startLookup(fetch: suspend () -> HealthInfoResult) {
         lookupJob?.cancel()
         _uiState.update { it.copy(lookup = HealthInfoLookup.Loading) }
         lookupJob = viewModelScope.launch {
-            val result = if (state.isMedicine) {
-                healthInfoRepository.aboutMedicine(ingredientNames(state.medicationName.orEmpty()))
-            } else {
-                healthInfoRepository.explainWord(state.word)
-            }
+            val result = fetch()
             _uiState.update { it.copy(lookup = result.toLookup()) }
         }
     }
@@ -126,6 +150,9 @@ class HealthInfoViewModel(
     companion object {
         /** SavedStateHandle key for the typed word. */
         private const val KEY_WORD = "word"
+
+        /** SavedStateHandle key for the word last looked up, which may differ from the typed one. */
+        private const val KEY_LOOKED_UP_WORD = "looked_up_word"
 
         /** Creates this ViewModel with the shared repositories from [VisitWiseApp]'s container. */
         val Factory: ViewModelProvider.Factory = viewModelFactory {

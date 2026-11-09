@@ -2,7 +2,6 @@ package ca.kpu.visitwise.tracking
 
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -12,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.AllowedDays
+import ca.kpu.visitwise.core.ConfirmDialogFragment
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.fullDateText
@@ -30,7 +30,6 @@ import ca.kpu.visitwise.visits.VisitInputLimits
 import ca.kpu.visitwise.visits.VisitItemAdapter
 import ca.kpu.visitwise.visits.itemTextErrorMessage
 import ca.kpu.visitwise.visits.reasonErrorMessage
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -50,9 +49,6 @@ class PrepareVisitActivity : AppCompatActivity() {
 
     private lateinit var questionAdapter: VisitItemAdapter
 
-    /** The confirmation dialog on screen, if any, so it can be closed with the Activity. */
-    private var confirmDialog: AlertDialog? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLightEdgeToEdge()
@@ -70,14 +66,11 @@ class PrepareVisitActivity : AppCompatActivity() {
         binding.listQuestions.adapter = questionAdapter
         listenForInput()
         reattachDatePicker(PLAN_DATE_PICKER_TAG, viewModel::onPlanDateChanged)
+        // Heard here in onCreate, so a screen re-created while the dialog is open still hears it.
+        supportFragmentManager.setFragmentResultListener(CLEAR_PLAN_REQUEST_KEY, this) { _, _ ->
+            viewModel.clearPlannedVisit()
+        }
         observeState()
-    }
-
-    override fun onDestroy() {
-        // Without this, a dialog left open during rotation would be "leaked": its window would
-        // outlive the Activity it belongs to.
-        confirmDialog?.dismiss()
-        super.onDestroy()
     }
 
     /** Marks the card titles as headings so TalkBack users can jump between them. */
@@ -243,13 +236,12 @@ class PrepareVisitActivity : AppCompatActivity() {
 
     /** Asks before clearing the plan, explaining that the questions are kept. */
     private fun confirmClearPlan() {
-        confirmDialog?.dismiss()
-        confirmDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.prepare_clear_dialog_title)
-            .setMessage(R.string.prepare_clear_dialog_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.prepare_clear_plan) { _, _ -> viewModel.clearPlannedVisit() }
-            .show()
+        ConfirmDialogFragment.newInstance(
+            requestKey = CLEAR_PLAN_REQUEST_KEY,
+            titleRes = R.string.prepare_clear_dialog_title,
+            messageRes = R.string.prepare_clear_dialog_message,
+            confirmRes = R.string.prepare_clear_plan,
+        ).showOnce(supportFragmentManager)
     }
 
     /** Days before today are greyed out, since a planned visit is still to come. */
@@ -267,5 +259,8 @@ class PrepareVisitActivity : AppCompatActivity() {
 
     private companion object {
         const val PLAN_DATE_PICKER_TAG = "plan_date_picker"
+
+        /** Names the clear-plan confirmation: its tag and the key its answer comes back under. */
+        const val CLEAR_PLAN_REQUEST_KEY = "clear_plan"
     }
 }

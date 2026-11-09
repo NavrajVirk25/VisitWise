@@ -28,6 +28,10 @@ interface MedicationDao {
     @Delete
     suspend fun delete(medication: Medication)
 
+    /** The medication with [id], active or not, or null if there is none. */
+    @Query("SELECT * FROM medications WHERE id = :id")
+    suspend fun getById(id: Long): Medication?
+
     /** Medications the patient still takes, sorted by name ignoring case. */
     @Query("SELECT * FROM medications WHERE active = 1 ORDER BY name COLLATE NOCASE")
     fun observeActive(): Flow<List<Medication>>

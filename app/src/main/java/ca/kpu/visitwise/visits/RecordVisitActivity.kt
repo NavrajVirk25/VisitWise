@@ -10,7 +10,6 @@ import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -22,6 +21,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.BuildConfig
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.AllowedDays
+import ca.kpu.visitwise.core.ConfirmDialogFragment
 import ca.kpu.visitwise.core.LOCAL_NETWORK_PERMISSION
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
@@ -35,7 +35,6 @@ import ca.kpu.visitwise.core.shortDateText
 import ca.kpu.visitwise.core.showDatePicker
 import ca.kpu.visitwise.core.showGrowingText
 import ca.kpu.visitwise.databinding.ActivityRecordVisitBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
@@ -66,9 +65,6 @@ class RecordVisitActivity : AppCompatActivity() {
     /** The speech recogniser, or null on phones without a speech service. */
     private var speechRecognizer: VisitSpeechRecognizer? = null
 
-    /** The "Ask your doctor first" dialog while it is open, so it can be closed with the screen. */
-    private var consentDialog: AlertDialog? = null
-
     /**
      * Asks Android for the microphone and, on Android 17, for permission to reach Whisper on the
      * computer. Registered as a property, as the Activity Result API requires, so the answer still
@@ -98,6 +94,7 @@ class RecordVisitActivity : AppCompatActivity() {
         letLongFieldsScrollInsidePage()
         reattachDatePicker(VISIT_DATE_PICKER_TAG, viewModel::onDateChanged)
         reattachDatePicker(DUE_DATE_PICKER_TAG, viewModel::onNewFollowUpDueDateChanged)
+        listenForDoctorsAgreement()
         observeState()
     }
 
@@ -113,8 +110,6 @@ class RecordVisitActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        // Closed here so the dialog does not outlive the Activity it belongs to.
-        consentDialog?.dismiss()
         speechRecognizer?.destroy()
         speechRecognizer = null
         super.onDestroy()
@@ -296,16 +291,25 @@ class RecordVisitActivity : AppCompatActivity() {
 
     /** Reminds the patient to ask the doctor before transcribing, and starts only after they confirm. */
     private fun askForDoctorsAgreement() {
-        consentDialog?.dismiss()
-        consentDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.record_visit_consent_title)
-            .setMessage(R.string.record_visit_consent_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.record_visit_consent_agree) { _, _ ->
-                viewModel.onDoctorAgreedToRecording()
-                startListeningWithPermission()
-            }
-            .show()
+        ConfirmDialogFragment.newInstance(
+            requestKey = CONSENT_REQUEST_KEY,
+            titleRes = R.string.record_visit_consent_title,
+            messageRes = R.string.record_visit_consent_message,
+            confirmRes = R.string.record_visit_consent_agree,
+        ).showOnce(supportFragmentManager)
+    }
+
+    /**
+     * On "Doctor agreed", records the agreement and asks for the microphone. Registered in
+     * onCreate, so a screen re-created while the dialog is open (rotation, or the app being
+     * closed) still hears the answer. A Fragment Result is delivered once and then cleared, and
+     * startListening ignores a second call while listening, so recording starts only once.
+     */
+    private fun listenForDoctorsAgreement() {
+        supportFragmentManager.setFragmentResultListener(CONSENT_REQUEST_KEY, this) { _, _ ->
+            viewModel.onDoctorAgreedToRecording()
+            startListeningWithPermission()
+        }
     }
 
     private fun startListeningWithPermission() {
@@ -425,12 +429,15 @@ class RecordVisitActivity : AppCompatActivity() {
         )
     }
 
-    private companion object {
-        const val VISIT_DATE_PICKER_TAG = "visit_date_picker"
-        const val DUE_DATE_PICKER_TAG = "follow_up_due_date_picker"
+    companion object {
+        /** Names the "Ask your doctor first" dialog: its tag and the key its answer comes back under. */
+        const val CONSENT_REQUEST_KEY = "doctor_consent"
+
+        private const val VISIT_DATE_PICKER_TAG = "visit_date_picker"
+        private const val DUE_DATE_PICKER_TAG = "follow_up_due_date_picker"
 
         /** Direction values for View.canScrollVertically. */
-        const val SCROLL_UP = -1
-        const val SCROLL_DOWN = 1
+        private const val SCROLL_UP = -1
+        private const val SCROLL_DOWN = 1
     }
 }

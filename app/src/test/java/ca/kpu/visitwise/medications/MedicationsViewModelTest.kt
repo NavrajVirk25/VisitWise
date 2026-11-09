@@ -121,7 +121,7 @@ class MedicationsViewModelTest {
         val id = medicationDao.insert(testMedication("Metformin", startDate = today))
         collectInBackground(viewModel.uiState)
 
-        viewModel.stopTaking(viewModel.uiState.value.items.single().medication)
+        viewModel.stopTaking(id)
 
         assertTrue(viewModel.uiState.value.isEmpty)
         assertFalse(medicationDao.all.single { it.id == id }.active)
@@ -129,13 +129,25 @@ class MedicationsViewModelTest {
 
     @Test
     fun delete_removesRow() = runTest {
-        medicationDao.insert(testMedication("Metformin", startDate = today))
+        val id = medicationDao.insert(testMedication("Metformin", startDate = today))
         collectInBackground(viewModel.uiState)
 
-        viewModel.delete(viewModel.uiState.value.items.single().medication)
+        viewModel.delete(id)
 
         assertTrue(viewModel.uiState.value.isEmpty)
         assertTrue(medicationDao.all.isEmpty())
+    }
+
+    @Test
+    fun stopAndDelete_ofMissingMedication_changeNothing() = runTest {
+        // A confirmation can come back after the medication was already deleted elsewhere.
+        val id = medicationDao.insert(testMedication("Metformin", startDate = today))
+        collectInBackground(viewModel.uiState)
+
+        viewModel.stopTaking(id + 1)
+        viewModel.delete(id + 1)
+
+        assertTrue(medicationDao.all.single().active)
     }
 
     /** The only medication's 20:00 dose, as currently shown. */

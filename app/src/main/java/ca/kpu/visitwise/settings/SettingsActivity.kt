@@ -3,7 +3,6 @@ package ca.kpu.visitwise.settings
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -12,11 +11,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.BuildConfig
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.core.ConfirmDialogFragment
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.databinding.ActivitySettingsBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -34,9 +33,6 @@ class SettingsActivity : AppCompatActivity() {
 
     private val viewModel: SettingsViewModel by viewModels { SettingsViewModel.Factory }
 
-    /** The open confirmation dialog, kept so it can be closed with the screen. */
-    private var confirmDialog: AlertDialog? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLightEdgeToEdge()
@@ -48,13 +44,11 @@ class SettingsActivity : AppCompatActivity() {
         // A release build never shows the demo button, so a patient cannot replace their data by accident.
         binding.cardDeveloper.isVisible = BuildConfig.DEBUG
         binding.buttonLoadDemoData.setOnClickListener { confirmLoadDemoData() }
+        // Heard here in onCreate, so a screen re-created while the dialog is open still hears it.
+        supportFragmentManager.setFragmentResultListener(LOAD_DEMO_REQUEST_KEY, this) { _, _ ->
+            viewModel.loadDemoData()
+        }
         observeState()
-    }
-
-    override fun onDestroy() {
-        // Closed here because a dialog cannot outlive the Activity it was opened from.
-        confirmDialog?.dismiss()
-        super.onDestroy()
     }
 
     /** Marks the section titles as headings so TalkBack users can jump between them. */
@@ -66,13 +60,12 @@ class SettingsActivity : AppCompatActivity() {
 
     /** Asks first, because loading the demo replaces everything the patient entered. */
     private fun confirmLoadDemoData() {
-        confirmDialog?.dismiss()
-        confirmDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings_demo_dialog_title)
-            .setMessage(R.string.settings_demo_dialog_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.settings_demo_dialog_confirm) { _, _ -> viewModel.loadDemoData() }
-            .show()
+        ConfirmDialogFragment.newInstance(
+            requestKey = LOAD_DEMO_REQUEST_KEY,
+            titleRes = R.string.settings_demo_dialog_title,
+            messageRes = R.string.settings_demo_dialog_message,
+            confirmRes = R.string.settings_demo_dialog_confirm,
+        ).showOnce(supportFragmentManager)
     }
 
     /** Redraws the screen each time the state changes, but only while the screen is visible. */
@@ -100,5 +93,10 @@ class SettingsActivity : AppCompatActivity() {
     private fun textFor(message: SettingsMessage): Int = when (message) {
         SettingsMessage.DEMO_LOADED -> R.string.settings_demo_loaded
         SettingsMessage.DEMO_LOAD_FAILED -> R.string.settings_demo_load_failed
+    }
+
+    private companion object {
+        /** Names the load-demo confirmation: its tag and the key its answer comes back under. */
+        const val LOAD_DEMO_REQUEST_KEY = "load_demo_data"
     }
 }
