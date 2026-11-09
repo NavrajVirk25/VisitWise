@@ -24,6 +24,7 @@ import androidx.core.view.updatePadding
 import ca.kpu.visitwise.R
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 /**
  * Draws the app edge to edge (behind the status and navigation bars) with dark
@@ -69,16 +70,17 @@ fun AppCompatActivity.setUpToolbar(
 
 /**
  * Keeps this screen clear of the navigation bar, the display cutout and, if asked, the keyboard,
- * while the top app bar's background still reaches both screen edges. Call it on the screen's
- * root view, after setContentView.
+ * while the backgrounds of the top app bar and the bottom tab bar still reach both screen edges.
+ * Call it on the screen's root view, after setContentView.
  *
- * Padding the root by the side insets would push every child inward, including the
- * AppBarLayout, leaving a strip of page background beside the bar in landscape. So the side
- * insets are given to the root's children instead:
+ * Padding the root by the side insets would push every child inward, including both bars,
+ * leaving a strip of page background beside them in landscape. So the side insets are given to
+ * the root's children instead:
  * - The root keeps only the bottom inset, which lifts all of its children above the navigation
  *   bar or the keyboard.
- * - The AppBarLayout is padded. A view's background fills its whole width and only its children
- *   move inward, so the bar stays edge to edge while the toolbar's contents stay clear.
+ * - The AppBarLayout and the BottomNavigationView are padded. A view's background fills its
+ *   whole width and only its children move inward, so each bar stays edge to edge while its
+ *   toolbar or tab items stay clear of the cutout and a side navigation bar.
  * - Every other child gets a margin. Padding would make a floating button bigger instead of
  *   moving it, and a margin leaves the padding of the lists inside these views untouched.
  *
@@ -88,6 +90,10 @@ fun AppCompatActivity.setUpToolbar(
  * The top inset is skipped because the shared toolbar's AppBarLayout already handles it with
  * android:fitsSystemWindows="true". The root sets the AppBarLayout's padding from here because
  * a listener of its own would replace the one AppBarLayout uses to read that top inset.
+ *
+ * The bottom bar's own insets listener is replaced by setUpBottomNavigation, so nothing else
+ * sets its side padding. Its padding is set here, not there, so that it starts from the same
+ * saved XML values as everything else.
  *
  * Snackbars are added later, so they are not among these children; they read the insets
  * themselves.
@@ -118,17 +124,23 @@ fun ViewGroup.applySystemBarInsetsExceptTop(includeKeyboard: Boolean = false) {
 /** The space a view keeps on its left and right, in pixels. */
 private data class SideSpacing(val left: Int, val right: Int)
 
-/** Reads this view's side padding if it is the app bar, otherwise its side margins. */
+/**
+ * True for the top app bar and the bottom tab bar, whose backgrounds must reach both screen
+ * edges, so they take the side insets as padding instead of margins.
+ */
+private fun View.isEdgeToEdgeBar(): Boolean = this is AppBarLayout || this is BottomNavigationView
+
+/** Reads this view's side padding if it is an edge-to-edge bar, otherwise its side margins. */
 private fun View.sideSpacing(): SideSpacing =
-    if (this is AppBarLayout) {
+    if (isEdgeToEdgeBar()) {
         SideSpacing(paddingLeft, paddingRight)
     } else {
         SideSpacing(marginLeft, marginRight)
     }
 
-/** Sets this view's side padding if it is the app bar, otherwise its side margins. */
+/** Sets this view's side padding if it is an edge-to-edge bar, otherwise its side margins. */
 private fun View.setSideSpacing(left: Int, right: Int) {
-    if (this is AppBarLayout) {
+    if (isEdgeToEdgeBar()) {
         updatePadding(left = left, right = right)
     } else {
         updateLayoutParams<ViewGroup.MarginLayoutParams> {

@@ -95,7 +95,9 @@ private fun keepClearOf(bar: View, content: View) {
 
     // This listener also replaces the bar's own one. The screen's root is already padded by the
     // navigation bar, and the bar would add that padding again (despite
-    // paddingBottomSystemWindowInsets="false"), leaving an empty strip under its labels.
+    // paddingBottomSystemWindowInsets="false"), leaving an empty strip under its labels. The
+    // bar's side padding for the cutout and a side navigation bar is set by the root's listener
+    // in applySystemBarInsetsExceptTop instead.
     ViewCompat.setOnApplyWindowInsetsListener(bar) { _, insets ->
         bar.isVisible = !keyboardCoversBottom(insets)
         matchBar()
