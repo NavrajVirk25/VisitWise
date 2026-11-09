@@ -52,8 +52,9 @@ sealed interface AiServerStatus {
  * The one place ViewModels go for AI visit summaries, written by [model] through Ollama on the
  * user's own computer.
  *
- * The transcript or notes must be scrubbed of names and numbers (ca.kpu.visitwise.ai.scrubForAi)
- * before they are passed in; this class sends them as given.
+ * The transcript or notes must be scrubbed of names, contact details and ID numbers
+ * (ca.kpu.visitwise.ai.scrubForAi) before they are passed in; doses and readings are kept. This
+ * class sends them as given.
  *
  * @param api The Ollama server.
  * @param model The model to use, for example "qwen2.5:7b".

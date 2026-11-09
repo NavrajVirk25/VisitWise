@@ -13,7 +13,10 @@
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <FrameLayout
+    <!-- The ConstraintLayout centres the empty-state message and caps its width on tablets and in
+         landscape, so its lines do not stretch across the whole screen. The list itself stays
+         full width: it adds columns on wide screens instead (integers.xml). -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_list_area"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -25,23 +28,32 @@
              last card; clipToPadding="false" lets cards scroll through that padding. -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/scroll_content"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:clipToPadding="false"
             android:paddingHorizontal="@dimen/spacing_small"
             android:paddingTop="@dimen/spacing_small"
             android:paddingBottom="@dimen/list_bottom_padding_for_fab"
             android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             tools:listitem="@layout/item_medication"
             tools:visibility="visible" />
 
         <!-- Scrolls so the message stays readable with large font sizes in landscape. -->
         <androidx.core.widget.NestedScrollView
             android:id="@+id/layout_empty"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:fillViewport="true"
-            android:visibility="gone">
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/list_max_width">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -81,7 +93,7 @@
 
         </androidx.core.widget.NestedScrollView>
 
-    </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add_medication"
