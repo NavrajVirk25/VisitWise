@@ -3,8 +3,6 @@ package ca.kpu.visitwise.medications
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -13,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.core.ConfirmDialogFragment
 import ca.kpu.visitwise.core.MainTab
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
@@ -22,7 +21,6 @@ import ca.kpu.visitwise.data.local.Medication
 import ca.kpu.visitwise.data.repository.DoseChange
 import ca.kpu.visitwise.databinding.ActivityMedicationsBinding
 import ca.kpu.visitwise.healthinfo.HealthInfoActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 /**
@@ -37,9 +35,6 @@ class MedicationsActivity : AppCompatActivity() {
 
     private lateinit var adapter: MedicationAdapter
 
-    /** The confirmation dialog on screen, if any, so it can be closed with the Activity. */
-    private var confirmDialog: AlertDialog? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLightEdgeToEdge()
@@ -52,17 +47,11 @@ class MedicationsActivity : AppCompatActivity() {
         // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
         ViewCompat.setAccessibilityHeading(binding.textEmptyTitle, true)
         setUpList()
+        listenForConfirmations()
         binding.fabAddMedication.setOnClickListener {
             startActivity(Intent(this, AddMedicationActivity::class.java))
         }
         observeState()
-    }
-
-    override fun onDestroy() {
-        // Without this, a dialog left open during rotation would be "leaked": its window would
-        // outlive the Activity it belongs to.
-        confirmDialog?.dismiss()
-        super.onDestroy()
     }
 
     /**
@@ -106,35 +95,45 @@ class MedicationsActivity : AppCompatActivity() {
         viewModel.changeShown()
     }
 
+    /**
+     * Acts on the Stop and Delete confirmations. Registered in onCreate, so a screen re-created
+     * while a dialog is open still hears the answer. Each dialog hands back the medication's ID,
+     * not the medication, which the ViewModel reads again.
+     */
+    private fun listenForConfirmations() {
+        supportFragmentManager.setFragmentResultListener(STOP_REQUEST_KEY, this) { _, result ->
+            ConfirmDialogFragment.payloadFrom(result)?.let(viewModel::stopTaking)
+        }
+        supportFragmentManager.setFragmentResultListener(DELETE_REQUEST_KEY, this) { _, result ->
+            ConfirmDialogFragment.payloadFrom(result)?.let(viewModel::delete)
+        }
+    }
+
     private fun confirmStopTaking(medication: Medication) {
-        showConfirmDialog(
-            title = getString(R.string.medication_stop_dialog_title, medication.name),
+        ConfirmDialogFragment.newInstance(
+            requestKey = STOP_REQUEST_KEY,
+            titleRes = R.string.medication_stop_dialog_title,
             messageRes = R.string.medication_stop_dialog_message,
             confirmRes = R.string.medication_action_stop,
-        ) { viewModel.stopTaking(medication) }
+            titleArgument = medication.name,
+            payload = medication.id,
+        ).showOnce(supportFragmentManager)
     }
 
     private fun confirmDelete(medication: Medication) {
-        showConfirmDialog(
-            title = getString(R.string.medication_delete_dialog_title, medication.name),
+        ConfirmDialogFragment.newInstance(
+            requestKey = DELETE_REQUEST_KEY,
+            titleRes = R.string.medication_delete_dialog_title,
             messageRes = R.string.medication_delete_dialog_message,
             confirmRes = R.string.medication_action_delete,
-        ) { viewModel.delete(medication) }
+            titleArgument = medication.name,
+            payload = medication.id,
+        ).showOnce(supportFragmentManager)
     }
 
-    /** Asks the user to confirm an action; [onConfirm] runs only if they press [confirmRes]. */
-    private fun showConfirmDialog(
-        title: String,
-        @StringRes messageRes: Int,
-        @StringRes confirmRes: Int,
-        onConfirm: () -> Unit,
-    ) {
-        confirmDialog?.dismiss()
-        confirmDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(title)
-            .setMessage(messageRes)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(confirmRes) { _, _ -> onConfirm() }
-            .show()
+    private companion object {
+        /** Name the two confirmations: each one's tag and the key its answer comes back under. */
+        const val STOP_REQUEST_KEY = "stop_medication"
+        const val DELETE_REQUEST_KEY = "delete_medication"
     }
 }

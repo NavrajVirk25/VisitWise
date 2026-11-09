@@ -5,7 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Checks that names and numbers are taken out of a transcript before the AI sees it. */
+/**
+ * Checks that names, contact details and ID numbers are taken out of a transcript before the AI
+ * sees it, while doses and readings are kept.
+ */
 class PrivacyScrubTest {
 
     @Test

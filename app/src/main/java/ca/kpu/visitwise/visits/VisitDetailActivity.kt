@@ -9,7 +9,6 @@ import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
@@ -24,6 +23,7 @@ import ca.kpu.visitwise.R
 import ca.kpu.visitwise.ai.SummaryDraft
 import ca.kpu.visitwise.ai.SummaryField
 import ca.kpu.visitwise.ai.VisitSummary
+import ca.kpu.visitwise.core.ConfirmDialogFragment
 import ca.kpu.visitwise.core.LOCAL_NETWORK_PERMISSION
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
@@ -36,7 +36,6 @@ import ca.kpu.visitwise.data.local.Visit
 import ca.kpu.visitwise.data.repository.AiProblem
 import ca.kpu.visitwise.databinding.ActivityVisitDetailBinding
 import ca.kpu.visitwise.healthinfo.HealthInfoActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
@@ -71,9 +70,6 @@ class VisitDetailActivity : AppCompatActivity() {
             if (granted) viewModel.summarize() else onLocalNetworkRefused()
         }
 
-    /** The confirmation dialog on screen, if any, so it can be closed with the Activity. */
-    private var confirmDialog: AlertDialog? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLightEdgeToEdge()
@@ -88,6 +84,7 @@ class VisitDetailActivity : AppCompatActivity() {
         binding.listFollowUps.adapter = followUpAdapter
         listenToSummaryCard()
         binding.listQuestions.adapter = questionAdapter
+        listenForDeleteConfirmation()
         observeState()
         // Opened from the AI tab's Summarize button: start straight away, but only once, not
         // again when the screen is recreated after rotation.
@@ -123,13 +120,6 @@ class VisitDetailActivity : AppCompatActivity() {
             }
             else -> super.onOptionsItemSelected(item)
         }
-
-    override fun onDestroy() {
-        // Without this, a dialog left open during rotation would be "leaked": its window would
-        // outlive the Activity it belongs to.
-        confirmDialog?.dismiss()
-        super.onDestroy()
-    }
 
     /** Marks the section titles as headings so TalkBack users can jump between them. */
     private fun markHeadings() {
@@ -294,18 +284,27 @@ class VisitDetailActivity : AppCompatActivity() {
         binding.textTranscript.text = visit.transcript
     }
 
-    /** Asks before deleting; on Delete, closes and hands the visit's ID back to the list. */
+    /** Asks before deleting, in a dialog that stays open through rotation and the app being closed. */
     private fun confirmDelete(visit: Visit) {
-        confirmDialog?.dismiss()
-        confirmDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.visit_delete_dialog_title)
-            .setMessage(R.string.visit_delete_dialog_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_delete) { _, _ ->
-                setResult(RESULT_OK, Intent().putExtra(EXTRA_DELETED_VISIT_ID, visit.id))
-                finish()
-            }
-            .show()
+        ConfirmDialogFragment.newInstance(
+            requestKey = DELETE_REQUEST_KEY,
+            titleRes = R.string.visit_delete_dialog_title,
+            messageRes = R.string.visit_delete_dialog_message,
+            confirmRes = R.string.action_delete,
+            payload = visit.id,
+        ).showOnce(supportFragmentManager)
+    }
+
+    /**
+     * On Delete, closes and hands the visit's ID back to the list, which does the delete.
+     * Registered in onCreate, so a screen re-created while the dialog is open still hears it.
+     */
+    private fun listenForDeleteConfirmation() {
+        supportFragmentManager.setFragmentResultListener(DELETE_REQUEST_KEY, this) { _, result ->
+            val visitId = ConfirmDialogFragment.payloadFrom(result) ?: return@setFragmentResultListener
+            setResult(RESULT_OK, Intent().putExtra(EXTRA_DELETED_VISIT_ID, visitId))
+            finish()
+        }
     }
 
     /**
@@ -336,5 +335,8 @@ class VisitDetailActivity : AppCompatActivity() {
 
         /** Default for the extra above; never used, since the extra is checked first. */
         const val NO_VISIT_ID = 0L
+
+        /** Names the delete confirmation: its tag and the key its answer comes back under. */
+        const val DELETE_REQUEST_KEY = "delete_visit"
     }
 }

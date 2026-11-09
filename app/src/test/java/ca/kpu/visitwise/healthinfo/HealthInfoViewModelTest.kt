@@ -87,6 +87,38 @@ class HealthInfoViewModelTest {
         assertEquals(HealthInfoLookup.NothingFound, viewModel.uiState.value.lookup)
     }
 
+    @Test
+    fun lookedUpWord_isLookedUpAgainAfterTheAppIsClosed() = runTest {
+        val before = SavedStateHandle()
+        createViewModel(before).apply {
+            onWordChanged("hypertension")
+            lookUp()
+            // Changed afterwards without searching, so the answer on screen is still for the first word.
+            onWordChanged("hyper")
+        }
+
+        val after = createViewModel(copyOf(before)).uiState.value
+
+        assertEquals(listOf("hypertension", "hypertension"), topics.asked)
+        assertEquals("hyper", after.word)
+        assertEquals(HealthInfoLookup.NothingFound, after.lookup)
+    }
+
+    @Test
+    fun wordNeverLookedUp_isNotLookedUpAfterTheAppIsClosed() = runTest {
+        val before = SavedStateHandle()
+        createViewModel(before).onWordChanged("hypertension")
+
+        val after = createViewModel(copyOf(before)).uiState.value
+
+        assertTrue(topics.asked.isEmpty())
+        assertEquals(HealthInfoLookup.Idle, after.lookup)
+    }
+
+    /** What Android hands a new ViewModel after closing the app: the saved values, in a new handle. */
+    private fun copyOf(handle: SavedStateHandle) =
+        SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
+
     private fun medicineArgs(id: Long, name: String) = SavedStateHandle(
         mapOf(HealthInfoActivity.EXTRA_MEDICATION_ID to id, HealthInfoActivity.EXTRA_MEDICATION_NAME to name),
     )

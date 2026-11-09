@@ -22,6 +22,9 @@ class MedicationRepository(
     /** Medications the patient still takes, sorted by name. Emits again after every change. */
     fun observeActive(): Flow<List<Medication>> = medicationDao.observeActive()
 
+    /** The medication with [id], active or not, or null if it no longer exists. */
+    suspend fun getById(id: Long): Medication? = medicationDao.getById(id)
+
     /**
      * Saves a new [medication] with its [ingredients] (from Health Canada's data, or none when
      * it was typed by hand) in one transaction, and returns its row ID.

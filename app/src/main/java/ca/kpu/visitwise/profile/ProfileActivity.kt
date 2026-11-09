@@ -7,7 +7,6 @@ import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -17,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.BuildConfig
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.core.ConfirmDialogFragment
 import ca.kpu.visitwise.core.MainTab
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
@@ -27,7 +27,6 @@ import ca.kpu.visitwise.databinding.ActivityProfileBinding
 import ca.kpu.visitwise.databinding.ItemAllergyChipBinding
 import ca.kpu.visitwise.settings.SettingsActivity
 import ca.kpu.visitwise.visits.tooLongMessage
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -46,9 +45,6 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProfileBinding
 
     private val viewModel: ProfileViewModel by viewModels { ProfileViewModel.Factory }
-
-    /** The open confirmation dialog, kept so it can be closed with the screen. */
-    private var confirmDialog: AlertDialog? = null
 
     /** The allergies the chips show, so they are only rebuilt when the list changes. */
     private var shownAllergies: List<String>? = null
@@ -85,12 +81,6 @@ class ProfileActivity : AppCompatActivity() {
             else -> super.onOptionsItemSelected(item)
         }
 
-    override fun onDestroy() {
-        // Closed here because a dialog cannot outlive the Activity it was opened from.
-        confirmDialog?.dismiss()
-        super.onDestroy()
-    }
-
     /** Marks the section titles as headings so TalkBack users can jump between them. */
     private fun markHeadings() {
         val headings = listOf(
@@ -118,31 +108,22 @@ class ProfileActivity : AppCompatActivity() {
         binding.buttonAddAllergy.setOnClickListener { viewModel.addAllergy() }
     }
 
+    /**
+     * Remove data asks first, in a dialog that stays open through rotation and the app being
+     * closed in the background. The answer is heard in onCreate, so a re-created screen hears it.
+     */
     private fun setUpDataButtons() {
         binding.buttonDeleteAllData.setOnClickListener {
-            showConfirmDialog(
+            ConfirmDialogFragment.newInstance(
+                requestKey = REMOVE_DATA_REQUEST_KEY,
                 titleRes = R.string.profile_remove_data_dialog_title,
                 messageRes = R.string.profile_remove_data_dialog_message,
                 confirmRes = R.string.profile_remove_data_dialog_confirm,
-                onConfirm = viewModel::deleteAllData,
-            )
+            ).showOnce(supportFragmentManager)
         }
-    }
-
-    /** Asks the user to confirm an action; [onConfirm] runs only if they press [confirmRes]. */
-    private fun showConfirmDialog(
-        @StringRes titleRes: Int,
-        @StringRes messageRes: Int,
-        @StringRes confirmRes: Int,
-        onConfirm: () -> Unit,
-    ) {
-        confirmDialog?.dismiss()
-        confirmDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(titleRes)
-            .setMessage(messageRes)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(confirmRes) { _, _ -> onConfirm() }
-            .show()
+        supportFragmentManager.setFragmentResultListener(REMOVE_DATA_REQUEST_KEY, this) { _, _ ->
+            viewModel.deleteAllData()
+        }
     }
 
     /** Redraws the screen each time the state changes, but only while the screen is visible. */
@@ -239,5 +220,10 @@ class ProfileActivity : AppCompatActivity() {
         ProfileMessage.ALLERGY_SAVE_FAILED -> R.string.profile_allergy_save_failed
         ProfileMessage.DATA_DELETED -> R.string.profile_data_removed
         ProfileMessage.DELETE_FAILED -> R.string.profile_remove_data_failed
+    }
+
+    companion object {
+        /** Names the Remove data confirmation: its tag and the key its answer comes back under. */
+        const val REMOVE_DATA_REQUEST_KEY = "remove_data"
     }
 }

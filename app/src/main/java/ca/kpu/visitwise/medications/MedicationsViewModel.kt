@@ -82,14 +82,27 @@ class MedicationsViewModel(
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), MedicationsUiState())
 
-    /** Moves [medication] off the active list; it stays in the database for history. */
-    fun stopTaking(medication: Medication) {
-        viewModelScope.launch { medicationRepository.stop(medication) }
+    /**
+     * Moves the medication with [medicationId] off the active list; it stays in the database for
+     * history. Does nothing if it no longer exists.
+     *
+     * Takes an ID, not a Medication, because it is called from a confirmation dialog that can
+     * outlive this screen: the row is read again so the latest copy is changed.
+     */
+    fun stopTaking(medicationId: Long) {
+        viewModelScope.launch {
+            medicationRepository.getById(medicationId)?.let { medicationRepository.stop(it) }
+        }
     }
 
-    /** Permanently deletes [medication]. */
-    fun delete(medication: Medication) {
-        viewModelScope.launch { medicationRepository.delete(medication) }
+    /**
+     * Permanently deletes the medication with [medicationId]. Does nothing if it no longer exists.
+     * Takes an ID for the same reason as [stopTaking].
+     */
+    fun delete(medicationId: Long) {
+        viewModelScope.launch {
+            medicationRepository.getById(medicationId)?.let { medicationRepository.delete(it) }
+        }
     }
 
     /**

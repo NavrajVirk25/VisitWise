@@ -81,8 +81,8 @@ data class VisitDetailUiState(
  * Holds the state of [VisitDetailActivity]: one visit with its follow-ups and questions,
  * ticking an item done, and its plain-language AI summary.
  *
- * The summary is written by the local AI from the transcript, after names and numbers are
- * removed ([scrubForAi]). The patient checks and can correct it before it is saved, because a
+ * The summary is written by the local AI from the transcript, after names, contact details and
+ * ID numbers are removed ([scrubForAi]); doses and readings are kept. The patient checks and can correct it before it is saved, because a
  * model can mishear or misunderstand; nothing the AI writes is saved unseen.
  *
  * @param savedStateHandle Holds the visit's ID from the Intent that opened the screen, and the

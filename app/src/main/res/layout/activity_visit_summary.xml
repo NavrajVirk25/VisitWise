@@ -12,8 +12,8 @@
         android:id="@+id/app_bar"
         layout="@layout/include_toolbar" />
 
-    <!-- The ConstraintLayout centres the list and caps its width on tablets and in landscape,
-         so cards do not stretch across the whole screen. -->
+    <!-- The ConstraintLayout centres the list and the empty-state message and caps their width on
+         tablets and in landscape, so they do not stretch across the whole screen. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_list_area"
         android:layout_width="match_parent"
@@ -48,7 +48,8 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/list_max_width">
 
             <LinearLayout
                 android:layout_width="match_parent"

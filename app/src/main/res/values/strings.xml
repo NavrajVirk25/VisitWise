@@ -373,7 +373,7 @@
     <!-- %1$s = words heard so far, not yet added to the transcript. -->
     <string name="record_visit_hearing">Hearing: %1$s</string>
     <string name="record_visit_consent_title">Ask your doctor first</string>
-    <string name="record_visit_consent_message">Only transcribe a visit if your doctor agrees. VisitWise saves the text, never the audio. Speech is turned into text by Whisper on your computer, or by Android\'s speech service if Whisper isn\'t running.</string>
+    <string name="record_visit_consent_message">Only transcribe a visit if your doctor agrees. VisitWise saves the text, never the audio. Speech is turned into text by Whisper on your computer, or, if Whisper isn\'t running, by Android\'s speech service, which may process it online.</string>
     <string name="record_visit_consent_agree">My doctor agreed</string>
     <string name="transcription_problem_permission">VisitWise needs microphone access to transcribe. You can still type or paste a transcript.</string>
     <string name="transcription_problem_connection">Listening stopped: couldn\'t reach the speech service. Check your internet connection and try again.</string>
@@ -400,12 +400,12 @@
     <string name="visit_detail_notes">Notes</string>
     <string name="visit_detail_ai_summary">Plain-language summary</string>
     <string name="visit_detail_transcript">Transcript</string>
-    <string name="visit_detail_ai_intro">Turn the transcript into a short summary in plain language. The AI runs on your own computer, and names and numbers are taken out first.</string>
-    <string name="visit_detail_ai_intro_notes">There\'s no transcript, so the AI will summarize your notes instead. It runs on your own computer, and names and numbers are taken out first.</string>
+    <string name="visit_detail_ai_intro">Turn the transcript into a short summary in plain language. The AI runs on your own computer, and names, contact details and ID numbers are taken out first.</string>
+    <string name="visit_detail_ai_intro_notes">There\'s no transcript, so the AI will summarize your notes instead. It runs on your own computer, and names, contact details and ID numbers are taken out first.</string>
     <string name="visit_detail_ai_nothing">This visit has no transcript or notes, so there is nothing to summarize. Next time, use Start listening when you record a visit, or type notes.</string>
     <string name="visit_detail_ai_working">Summarizing on your computer. This can take up to a minute.</string>
     <string name="visit_detail_ai_check">Check each part against what your doctor said. Fix anything wrong, then save. One item per line.</string>
-    <string name="visit_detail_ai_saved_note">Written by AI from your transcript and checked by you. It explains; it does not replace your doctor\'s advice.</string>
+    <string name="visit_detail_ai_saved_note">Written by AI from your transcript or notes and checked by you. It explains; it does not replace your doctor\'s advice.</string>
     <string name="visit_detail_ai_summarize">Summarize with AI</string>
     <string name="visit_detail_ai_summarize_again">Summarize again</string>
     <string name="visit_detail_ai_try_again">Try again</string>
@@ -420,9 +420,9 @@
     <!-- %1$s = model name, e.g. "qwen2.5:7b". -->
     <string name="ai_server_ready">Ready: %1$s is running on your computer.</string>
     <!-- %1$s = the address the app tries, e.g. "http://10.0.2.2:11434/". -->
-    <string name="ai_server_not_reachable">Can\'t reach the AI at %1$s. On your computer, start Ollama (brew services start ollama), then check again.</string>
+    <string name="ai_server_not_reachable">Can\'t reach the AI at %1$s. Make sure Ollama is running on your computer, then check again.</string>
     <string name="ai_check_again">Check again</string>
-    <string name="ai_permission_needed">To reach the AI on your computer, Android needs your permission for VisitWise to connect to devices on your network. Only AI summaries use it.</string>
+    <string name="ai_permission_needed">To reach the AI on your computer, Android needs your permission for VisitWise to connect to devices on your network. Only AI summaries and transcription with Whisper use it.</string>
     <string name="ai_allow_access">Allow access</string>
     <string name="ai_permission_denied">VisitWise can\'t reach the AI on your computer without permission to connect to devices on your network.</string>
     <string name="ai_visits_title">Your recorded visits</string>
@@ -565,12 +565,12 @@
 
     <!-- Settings: privacy -->
     <string name="settings_privacy_title">Privacy</string>
-    <string name="settings_privacy_text">Your data stays on this phone and is excluded from cloud backup. Medicine searches can go to Health Canada and word look-ups go to MedlinePlus, but only the words you search for are sent. AI summaries are written by Ollama on your own computer, from the transcript with names and numbers taken out; nothing goes to an online AI service.</string>
+    <string name="settings_privacy_text">Your data is saved on this phone only and is excluded from cloud backup. Medicine searches go to Health Canada, and words and medicine ingredients you look up go to MedlinePlus. For transcription, speech goes to Whisper on your own computer, or, if Whisper isn\'t running, to Android\'s speech service, which may process it online. AI summaries are written by Ollama on your own computer, after names, contact details and ID numbers are taken out of the transcript; nothing goes to an online AI service.</string>
 
     <!-- Profile: remove data. VisitWise has no accounts, so this takes the place of logging out:
          it wipes everything entered on this phone. -->
     <string name="profile_data_title">Your data on this phone</string>
-    <string name="profile_data_text">Everything you enter stays on this phone. Remove data deletes it all, so you can start again or hand the phone on.</string>
+    <string name="profile_data_text">Everything you enter is saved on this phone only. Remove data deletes it all, so you can start again or hand the phone on.</string>
     <string name="profile_remove_data">Remove data</string>
     <string name="profile_remove_data_dialog_title">Remove all your data?</string>
     <string name="profile_remove_data_dialog_message">This permanently removes your visits, medications, dose history, health log, profile and allergies from this phone. This can\'t be undone.</string>
