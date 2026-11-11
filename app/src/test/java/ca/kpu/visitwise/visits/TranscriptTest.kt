@@ -3,99 +3,62 @@ package ca.kpu.visitwise.visits
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Checks how recognised speech is added to a transcript under each speaker's name. */
+/** Checks how recognised speech is added to a transcript: one line per piece, with no names. */
 class TranscriptTest {
 
     @Test
-    fun emptyTranscript_startsALabelledLineWithACapital() {
+    fun emptyTranscript_startsWithACapital() {
+        assertEquals("What brings you in today?", appendToTranscript("", "what brings you in today?"))
+    }
+
+    @Test
+    fun eachPiece_startsANewLine() {
         assertEquals(
-            "Doctor: What brings you in today?",
-            appendToTranscript("", Speaker.DOCTOR, "what brings you in today?"),
+            "It's 148 over 92.\nIs that serious?",
+            appendToTranscript("It's 148 over 92.", "is that serious?"),
         )
     }
 
     @Test
-    fun sameSpeaker_continuesTheirLine() {
-        val transcript = "Doctor: It's 148 over 92."
-
-        assertEquals(
-            "Doctor: It's 148 over 92. That's higher than we'd like.",
-            appendToTranscript(transcript, Speaker.DOCTOR, "That's higher than we'd like."),
-        )
-    }
-
-    @Test
-    fun otherSpeaker_startsANewLine() {
-        val transcript = "Doctor: It's 148 over 92."
-
-        assertEquals(
-            "Doctor: It's 148 over 92.\nPatient: Is that serious?",
-            appendToTranscript(transcript, Speaker.PATIENT, "is that serious?"),
-        )
-    }
-
-    @Test
-    fun theWholeTestScriptOpening_buildsOneLinePerTurn() {
+    fun aConversation_hasOneLinePerPiece_andNoSpeakerNames() {
         var transcript = ""
-        transcript = appendToTranscript(transcript, Speaker.DOCTOR, "Hi Jordan, I'm Dr. Morgan.")
-        transcript = appendToTranscript(transcript, Speaker.DOCTOR, "What brings you in today?")
-        transcript = appendToTranscript(transcript, Speaker.PATIENT, "My blood pressure was high.")
-        transcript = appendToTranscript(transcript, Speaker.DOCTOR, "Okay.")
+        transcript = appendToTranscript(transcript, "Hi Jordan, I'm Dr. Morgan. What brings you in today?")
+        transcript = appendToTranscript(transcript, "My blood pressure was high.")
+        transcript = appendToTranscript(transcript, "okay.")
 
         assertEquals(
-            "Doctor: Hi Jordan, I'm Dr. Morgan. What brings you in today?\n" +
-                "Patient: My blood pressure was high.\n" +
-                "Doctor: Okay.",
+            "Hi Jordan, I'm Dr. Morgan. What brings you in today?\nMy blood pressure was high.\nOkay.",
             transcript,
         )
     }
 
     @Test
-    fun blankSpeech_changesNothing() {
-        val transcript = "Doctor: Okay."
-
-        assertEquals(transcript, appendToTranscript(transcript, Speaker.PATIENT, "   "))
-        assertEquals("", appendToTranscript("", Speaker.DOCTOR, ""))
+    fun blankSpeech_leavesTheTranscriptUnchanged() {
+        assertEquals("Okay.", appendToTranscript("Okay.", "   "))
+        assertEquals("", appendToTranscript("", ""))
     }
 
     @Test
-    fun spacesAroundSpeech_areTrimmed() {
-        assertEquals("Patient: Thank you", appendToTranscript("", Speaker.PATIENT, "  thank you  "))
+    fun speech_isTrimmed() {
+        assertEquals("Thank you", appendToTranscript("", "  thank you  "))
     }
 
     @Test
-    fun typedTextIsKeptExactly_andSpeechGoesOnANewLine() {
-        // Pasted or typed text without a speaker label is never changed.
-        val typed = "notes from the receptionist  "
+    fun typedText_isKeptExactly() {
+        // Pasted or typed text is never changed; new speech only goes after it.
+        val typed = "notes from the waiting room: nurse said 20 min"
 
-        assertEquals(
-            "notes from the receptionist  \nDoctor: Come in.",
-            appendToTranscript(typed, Speaker.DOCTOR, "come in."),
-        )
+        assertEquals("$typed\nCome in.", appendToTranscript(typed, "come in."))
     }
 
     @Test
-    fun transcriptEndingInNewLine_doesNotGetABlankLine() {
-        assertEquals(
-            "Doctor: Okay.\nPatient: Thanks.",
-            appendToTranscript("Doctor: Okay.\n", Speaker.PATIENT, "thanks."),
-        )
+    fun afterATrailingNewLine_noEmptyLineIsAdded() {
+        assertEquals("Okay.\nThanks.", appendToTranscript("Okay.\n", "thanks."))
     }
 
     @Test
-    fun sameSpeakerAfterTrailingSpace_doesNotGetADoubleSpace() {
-        assertEquals(
-            "Doctor: Okay. Next.",
-            appendToTranscript("Doctor: Okay. ", Speaker.DOCTOR, "Next."),
-        )
-    }
-
-    @Test
-    fun aWordStartingWithTheLabel_isNotMistakenForTheSpeaker() {
-        // "Doctors" is not the "Doctor: " label, so the doctor's speech starts its own line.
-        assertEquals(
-            "Doctors were busy\nDoctor: Sorry for the wait.",
-            appendToTranscript("Doctors were busy", Speaker.DOCTOR, "sorry for the wait."),
-        )
+    fun olderLabelledTranscript_continuesWithoutLabels() {
+        // A draft saved before speakers were removed keeps its labels; new speech has none.
+        assertEquals("Doctor: Okay.\nThanks, doctor.", appendToTranscript("Doctor: Okay.", "thanks, doctor."))
     }
 }

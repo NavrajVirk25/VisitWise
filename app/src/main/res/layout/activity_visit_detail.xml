@@ -393,7 +393,7 @@
                             android:textAppearance="@style/TextAppearance.VisitWise.Body"
                             android:textColor="?attr/colorOnSurface"
                             android:textIsSelectable="true"
-                            tools:text="Doctor: What brings you in today?\nPatient: My blood pressure was high." />
+                            tools:text="What brings you in today?\nMy blood pressure was high." />
 
                     </LinearLayout>
 

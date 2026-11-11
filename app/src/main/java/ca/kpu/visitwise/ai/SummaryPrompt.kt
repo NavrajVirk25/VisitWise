@@ -11,17 +11,26 @@ import kotlinx.serialization.json.putJsonObject
  * The instructions the AI follows. The rules come from the project plan and from testing: the
  * AI explains and organises but never diagnoses, adds nothing that was not said, and keeps
  * prescribed and merely suggested medicines apart.
+ *
+ * Recording no longer asks who is speaking, so the AI works out from the content who is the
+ * doctor and who is the patient; older transcripts with "Doctor:" and "Patient:" labels still
+ * work. Allergies are asked for by name because, in testing, the model left them out otherwise.
  */
 const val SUMMARY_INSTRUCTIONS = """You help a patient understand their visit to the doctor.
-You are given what was said at the visit: either a transcript, whose lines start with "Doctor:"
-or "Patient:" and which speech recognition made, so some words may be wrong; or, when the visit
-was not recorded, the patient's own notes. Names were replaced with [Patient] and [Doctor].
+You are given what was said at the visit: either a transcript, which speech recognition made,
+so some words may be wrong; or, when the visit was not recorded, the patient's own notes. Names
+were replaced with [Patient] and [Doctor].
+A transcript usually has no speaker labels. Work out from what is said who is speaking: the
+doctor examines, explains, prescribes and gives instructions; the patient describes how they
+feel, answers and asks questions. Some older transcripts have lines that start with "Doctor:" or
+"Patient:"; when they do, trust those labels.
 
 Write a summary for the patient in plain language that a 12-year-old could follow. Speak to the
 patient as "you". Fill in these parts:
 - overview: one or two sentences about the visit.
-- discussed: each main topic, with what the doctor said about it. Include anything the patient
-  told the doctor that the doctor noted, such as an allergy.
+- discussed: each main topic, with what the doctor said about it. Always include every allergy
+  the patient mentions, as its own item, and anything else the patient told the doctor that the
+  doctor noted.
 - prescribed: medicines the doctor started or changed, each with the dose and how to take it,
   exactly as the doctor said.
 - suggested: medicines the doctor only mentioned or said the patient could take, with no

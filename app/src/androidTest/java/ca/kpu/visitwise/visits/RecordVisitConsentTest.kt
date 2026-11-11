@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.DialogInterface
 import android.view.View
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -71,7 +72,12 @@ class RecordVisitConsentTest {
                 activity.consentDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick()
             }
             instrumentation.waitForIdleSync()
-            scenario.onActivity { activity -> activity.viewModel().stopListening() }
+            scenario.onActivity { activity ->
+                // The recording dot and timer show exactly while listening.
+                val isListening = activity.viewModel().uiState.value.transcription.isListening
+                assertEquals(isListening, activity.findViewById<View>(R.id.layout_recording).isVisible)
+                activity.viewModel().stopListening()
+            }
 
             // An answer delivered a second time would switch listening on again here.
             scenario.recreate()

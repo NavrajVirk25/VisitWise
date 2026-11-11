@@ -26,11 +26,10 @@ class SpeechChunkerTest {
         assertTrue(duringSpeech.isEmpty())
         val piece = afterPause.single() as ChunkerOutput.Speech
         assertTrue(piece.samples.size >= 16_000 * 2)
-        assertEquals(0L, piece.startMs)
     }
 
     @Test
-    fun theNextPiece_startsWhereItBegan() {
+    fun theNextPiece_holdsOnlyItsOwnSpeech() {
         feed(600, level = 100)
         feed(2_000, level = 8_000)
         feed(900, level = 100)
@@ -38,9 +37,9 @@ class SpeechChunkerTest {
         feed(2_000, level = 8_000)
         val second = feed(900, level = 100).single() as ChunkerOutput.Speech
 
-        // It starts right after the first piece was cut (about 3.3 s in), so it includes the
-        // quiet just before the next words, and before those words start at 3.5 s.
-        assertTrue(second.startMs in 3_000L..3_500L)
+        // About 2.9 s: the end of the first pause, the 2 s of words and the pause that ended
+        // them, but none of the first piece's audio.
+        assertTrue(second.samples.size in 16_000 * 19 / 10 until 16_000 * 3)
     }
 
     @Test

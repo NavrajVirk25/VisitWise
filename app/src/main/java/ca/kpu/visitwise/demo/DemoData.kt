@@ -144,9 +144,11 @@ private const val COMPLETED_VISIT_NOTES =
         "readings."
 
 /**
- * The visit's transcript: the team's fictional test script (no real patient), in the format
- * live transcription writes, one line per turn. It contains everything the features are tested
- * with: names for the privacy scrub, medicines for the summary, and the pauses' sentence breaks.
+ * The visit's transcript: the team's fictional test script (no real patient). It is kept in the
+ * older format, one line per turn starting with "Doctor:" or "Patient:", which recording wrote
+ * before it stopped asking who is speaking, so the demo also checks that the AI summary still
+ * handles labelled transcripts. It contains everything the features are tested with: names for
+ * the privacy scrub, medicines for the summary, and the pauses' sentence breaks.
  */
 private val COMPLETED_VISIT_TRANSCRIPT = listOf(
     "Doctor: Hi Jordan, I'm Dr. Morgan. What brings you in today?",

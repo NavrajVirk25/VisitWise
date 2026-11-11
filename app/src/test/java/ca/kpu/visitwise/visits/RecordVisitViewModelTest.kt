@@ -221,19 +221,15 @@ class RecordVisitViewModelTest {
     }
 
     @Test
-    fun speech_isAddedUnderTheSelectedSpeaker() {
+    fun speech_isAddedOneLinePerPiece_withNoSpeakerNames() {
         startListening()
 
         viewModel.onSpeechPartial("what brings")
         viewModel.onSpeechFinal("what brings you in today?")
-        viewModel.onSpeakerChanged(Speaker.PATIENT)
         viewModel.onSpeechFinal("my knee is sore")
 
         val state = viewModel.uiState.value
-        assertEquals(
-            "Doctor: What brings you in today?\nPatient: My knee is sore",
-            state.draft.transcript,
-        )
+        assertEquals("What brings you in today?\nMy knee is sore", state.draft.transcript)
         assertEquals("", state.transcription.partialText)
         assertTrue(state.transcription.isListening)
     }
@@ -249,25 +245,13 @@ class RecordVisitViewModelTest {
     }
 
     @Test
-    fun speakerSwitchedMidSentence_wordsStayWithWhoeverStartedSpeaking() {
-        startListening()
-        viewModel.onSpeechPartial("take one tablet")
-
-        // The patient taps "Patient" before the doctor's sentence has been finalised.
-        viewModel.onSpeakerChanged(Speaker.PATIENT)
-        viewModel.onSpeechFinal("take one tablet every morning")
-
-        assertEquals("Doctor: Take one tablet every morning", viewModel.uiState.value.draft.transcript)
-    }
-
-    @Test
     fun emptyFinalResult_usesThePartialText() {
         startListening()
         viewModel.onSpeechPartial("bring your readings")
 
         viewModel.onSpeechFinal("")
 
-        assertEquals("Doctor: Bring your readings", viewModel.uiState.value.draft.transcript)
+        assertEquals("Bring your readings", viewModel.uiState.value.draft.transcript)
     }
 
     @Test
@@ -280,7 +264,7 @@ class RecordVisitViewModelTest {
         val state = viewModel.uiState.value
         assertFalse(state.transcription.isListening)
         assertNull(state.transcription.problem)
-        assertEquals("Doctor: In four weeks", state.draft.transcript)
+        assertEquals("In four weeks", state.draft.transcript)
     }
 
     @Test
@@ -305,7 +289,7 @@ class RecordVisitViewModelTest {
         val transcription = viewModel.uiState.value.transcription
         assertFalse(transcription.isListening)
         assertEquals(TranscriptionProblem.NO_CONNECTION, transcription.problem)
-        assertEquals("Doctor: Check the label", viewModel.uiState.value.draft.transcript)
+        assertEquals("Check the label", viewModel.uiState.value.draft.transcript)
     }
 
     @Test
@@ -329,7 +313,7 @@ class RecordVisitViewModelTest {
 
         val state = viewModel.uiState.value
         assertTrue(state.transcription.isListening)
-        assertEquals("Doctor: Some people get swollen ankles", state.draft.transcript)
+        assertEquals("Some people get swollen ankles", state.draft.transcript)
     }
 
     @Test
@@ -377,7 +361,7 @@ class RecordVisitViewModelTest {
 
         assertFalse(viewModel.uiState.value.transcription.isListening)
         assertEquals(
-            "Doctor: It's 148 over 92 that's higher than we'd like",
+            "It's 148 over 92\nThat's higher than we'd like",
             tables.allVisits.single().transcript,
         )
     }
@@ -409,21 +393,53 @@ class RecordVisitViewModelTest {
 
         assertEquals(setOf(VisitField.TRANSCRIPT), viewModel.uiState.value.invalidFields)
         assertTrue(tables.allVisits.isEmpty())
+        // The closed transcript opens, so the error is not hidden.
+        assertTrue(viewModel.uiState.value.showTranscript)
     }
 
     @Test
-    fun transcriptSpeakerAndAgreement_areRestoredFromSavedState_butListeningIsNot() {
+    fun transcriptAgreementAndOpenSection_areRestoredFromSavedState_butListeningIsNot() {
         startListening()
-        viewModel.onSpeakerChanged(Speaker.PATIENT)
         viewModel.onSpeechFinal("thank you, doctor")
+        viewModel.onTranscriptToggled()
 
         // After the system closes the app, the microphone must not come back on by itself.
         val restored = createViewModel().uiState.value
 
-        assertEquals("Patient: Thank you, doctor", restored.draft.transcript)
-        assertEquals(Speaker.PATIENT, restored.draft.speaker)
+        assertEquals("Thank you, doctor", restored.draft.transcript)
         assertTrue(restored.draft.doctorAgreedToRecording)
+        assertTrue(restored.isTranscriptShown)
         assertFalse(restored.transcription.isListening)
+        assertNull(restored.transcription.listeningSince)
+    }
+
+    @Test
+    fun transcriptSection_isClosedAtFirst_andOpensAndCloses() {
+        assertFalse(viewModel.uiState.value.showTranscript)
+
+        viewModel.onTranscriptToggled()
+        assertTrue(viewModel.uiState.value.showTranscript)
+
+        viewModel.onTranscriptToggled()
+        assertFalse(viewModel.uiState.value.showTranscript)
+    }
+
+    @Test
+    fun typeInstead_opensTheTranscript_andKeepsItOpen() {
+        viewModel.onTypeInstead()
+        viewModel.onTypeInstead()
+
+        assertTrue(viewModel.uiState.value.showTranscript)
+    }
+
+    @Test
+    fun listening_recordsWhenItStarted_forTheTimer_andClearsItOnStop() {
+        startListening()
+        assertEquals(TEST_VISIT_NOW, viewModel.uiState.value.transcription.listeningSince)
+
+        viewModel.stopListening()
+
+        assertNull(viewModel.uiState.value.transcription.listeningSince)
     }
 
     @Test
@@ -475,33 +491,16 @@ class RecordVisitViewModelTest {
     }
 
     @Test
-    fun whisperRunning_writesDownEachPieceUnderItsSpeaker() {
+    fun whisperRunning_writesDownEachPieceOnItsOwnLine() {
         whisper.isDown = false
         whisper.replies += listOf("It's 148 over 92.", "Is that serious?")
         startListening()
         assertEquals(TranscriptionEngine.WHISPER, viewModel.uiState.value.transcription.engine)
 
-        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 0))
-        microphone.positionMs = 4_000
-        viewModel.onSpeakerChanged(Speaker.PATIENT)
-        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 4_000))
+        microphone.emit(AudioEvent.Speech(ByteArray(10)))
+        microphone.emit(AudioEvent.Speech(ByteArray(10)))
 
-        assertEquals("Doctor: It's 148 over 92.\nPatient: Is that serious?", viewModel.uiState.value.draft.transcript)
-        assertEquals(1, microphone.cuts)
-    }
-
-    @Test
-    fun whisperPieceStartedBeforeTheSwitch_staysWithTheFirstSpeaker() {
-        whisper.isDown = false
-        whisper.replies += "Take one tablet every morning."
-        startListening()
-        microphone.positionMs = 3_000
-        viewModel.onSpeakerChanged(Speaker.PATIENT)
-
-        // This piece began at 1 s, before the switch at 3 s.
-        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 1_000))
-
-        assertEquals("Doctor: Take one tablet every morning.", viewModel.uiState.value.draft.transcript)
+        assertEquals("It's 148 over 92.\nIs that serious?", viewModel.uiState.value.draft.transcript)
     }
 
     @Test
@@ -522,7 +521,7 @@ class RecordVisitViewModelTest {
         startListening()
         whisper.isDown = true
 
-        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 0))
+        microphone.emit(AudioEvent.Speech(ByteArray(10)))
 
         val transcription = viewModel.uiState.value.transcription
         assertFalse(transcription.isListening)
@@ -557,11 +556,11 @@ class RecordVisitViewModelTest {
         whisper.replies += "Come back in four weeks."
         viewModel.onReasonChanged("Check-up")
         startListening()
-        microphone.emit(AudioEvent.Speech(ByteArray(10), startMs = 0))
+        microphone.emit(AudioEvent.Speech(ByteArray(10)))
 
         viewModel.save()
 
-        assertEquals("Doctor: Come back in four weeks.", tables.allVisits.single().transcript)
+        assertEquals("Come back in four weeks.", tables.allVisits.single().transcript)
     }
 
     private fun createViewModel() = RecordVisitViewModel(
