@@ -11,16 +11,11 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
 
 /** What a recording session hands on. */
 sealed interface AudioEvent {
-    /**
-     * A piece of speech as a WAV file, ready for Whisper.
-     *
-     * @property startMs When it starts, in milliseconds from the start of the recording.
-     */
-    class Speech(val wav: ByteArray, val startMs: Long) : AudioEvent
+    /** A piece of speech as a WAV file, ready for Whisper. */
+    class Speech(val wav: ByteArray) : AudioEvent
 
     /** A few seconds went by with no speech. */
     data object Silence : AudioEvent
@@ -36,17 +31,11 @@ sealed interface AudioEvent {
  */
 interface AudioChunkSource {
 
-    /** Milliseconds recorded so far, to note when the speaker changed. */
-    val positionMs: Long
-
     /**
      * Records until [finish] is called or the collector is cancelled, handing on each piece of
      * speech, notices of long silences, and microphone failures.
      */
     fun record(): Flow<AudioEvent>
-
-    /** Ends the current piece now, for example because the other person started speaking. */
-    fun cutNow()
 
     /** Stops recording after handing on whatever speech was still being collected. */
     fun finish()
@@ -62,13 +51,7 @@ interface AudioChunkSource {
  */
 class MicrophoneChunkSource : AudioChunkSource {
 
-    private val cutRequested = AtomicBoolean(false)
     private val finishRequested = AtomicBoolean(false)
-    private val position = AtomicLong(0)
-
-    override val positionMs: Long get() = position.get()
-
-    override fun cutNow() = cutRequested.set(true)
 
     override fun finish() = finishRequested.set(true)
 
@@ -107,11 +90,7 @@ class MicrophoneChunkSource : AudioChunkSource {
                     emit(AudioEvent.MicrophoneUnavailable)
                     break
                 }
-                if (read > 0) {
-                    chunker.accept(frame.copyOf(read)).forEach { emit(it.toEvent()) }
-                    position.set(chunker.positionMs)
-                }
-                if (cutRequested.getAndSet(false)) chunker.cut()?.let { emit(it.toEvent()) }
+                if (read > 0) chunker.accept(frame.copyOf(read)).forEach { emit(it.toEvent()) }
                 if (finishRequested.get()) {
                     chunker.cut()?.let { emit(it.toEvent()) }
                     break
@@ -124,7 +103,7 @@ class MicrophoneChunkSource : AudioChunkSource {
     }.flowOn(Dispatchers.IO)
 
     private fun ChunkerOutput.toEvent(): AudioEvent = when (this) {
-        is ChunkerOutput.Speech -> AudioEvent.Speech(wavFile(normalizeVolume(samples)), startMs)
+        is ChunkerOutput.Speech -> AudioEvent.Speech(wavFile(normalizeVolume(samples)))
         ChunkerOutput.Silence -> AudioEvent.Silence
     }
 

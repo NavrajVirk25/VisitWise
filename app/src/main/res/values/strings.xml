@@ -356,18 +356,20 @@
     <!-- Record visit: live transcription -->
     <string name="record_visit_transcript_title">Transcript</string>
     <string name="record_visit_transcript_intro">With your doctor\'s permission, VisitWise can write down what you both say. Only the text is saved, never the audio.</string>
-    <string name="record_visit_speaker_label">Who is speaking now?</string>
-    <string name="record_visit_speaker_doctor">Doctor</string>
-    <string name="record_visit_speaker_patient">Patient (me)</string>
     <string name="record_visit_start_listening">Start listening</string>
     <string name="record_visit_stop_listening">Stop listening</string>
     <string name="record_visit_hearing_nothing">Listening, but no speech has been heard yet. Speak close to the microphone. On the emulator, turn on the host microphone: Extended controls (…) → Microphone.</string>
     <string name="record_visit_starting">Starting…</string>
-    <string name="record_visit_listening_whisper">Listening with Whisper on your computer. Tap Doctor or Patient when the other person starts speaking. Words appear a few seconds after each pause.</string>
+    <string name="record_visit_listening_whisper">Listening with Whisper on your computer. Words appear a few seconds after each pause.</string>
     <string name="record_visit_whisper_writing">Writing down what was said…</string>
     <string name="record_visit_finishing">Writing down the last words…</string>
-    <string name="record_visit_listening">Listening. Tap Doctor or Patient when the other person starts speaking.</string>
-    <string name="record_visit_speech_unavailable">Speech-to-text isn\'t available on this phone. You can type or paste a transcript below.</string>
+    <string name="record_visit_listening">Listening with your phone\'s speech recognition.</string>
+    <string name="record_visit_speech_unavailable">Speech-to-text isn\'t available on this phone. Tap Type instead to type or paste a transcript.</string>
+    <!-- Shown next to the elapsed time while listening, so the red dot is not the only sign. -->
+    <string name="record_visit_recording">Recording</string>
+    <string name="record_visit_show_transcript">Show transcript</string>
+    <string name="record_visit_hide_transcript">Hide transcript</string>
+    <string name="record_visit_type_instead">Type instead</string>
     <string name="record_visit_transcript_field">Transcript (optional)</string>
     <string name="record_visit_transcript_helper">Fills in as you listen. You can also type, edit or paste a transcript.</string>
     <!-- %1$s = words heard so far, not yet added to the transcript. -->

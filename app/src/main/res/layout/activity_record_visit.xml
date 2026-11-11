@@ -167,9 +167,9 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Live transcription, above the notes so the transcript and the patient's own
-                     notes sit together. The speaker buttons and Start listening are hidden on
-                     phones without a speech service; the transcript field always stays, so a
-                     transcript can still be typed or pasted. -->
+                     notes sit together. The patient only taps Start and Stop: the transcript is
+                     tucked away behind Show transcript, and typing or pasting one behind Type
+                     instead. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_transcript"
                     style="@style/Widget.VisitWise.Card.Outlined"
@@ -210,58 +210,57 @@
                             android:textColor="?attr/colorOnSurface"
                             android:visibility="gone" />
 
-                        <TextView
-                            android:id="@+id/text_speaker_label"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_medium"
-                            android:labelFor="@id/group_speaker"
-                            android:text="@string/record_visit_speaker_label"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurface" />
-
-                        <!-- One of the two is always selected. New speech goes under this name. -->
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/group_speaker"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            app:selectionRequired="true"
-                            app:singleSelection="true">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/button_speaker_doctor"
-                                style="@style/Widget.VisitWise.Button.Choice"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:minHeight="@dimen/min_touch_target"
-                                android:text="@string/record_visit_speaker_doctor"
-                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/button_speaker_patient"
-                                style="@style/Widget.VisitWise.Button.Choice"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:minHeight="@dimen/min_touch_target"
-                                android:text="@string/record_visit_speaker_patient"
-                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
-
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                        <!-- Reads "Start listening" with a mic, or "Stop listening" with a stop
-                             icon while listening. -->
+                        <!-- The one control the patient needs: "Start listening" with a mic, or
+                             "Stop listening" with a stop icon while listening. -->
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/button_listen"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_small"
-                            android:minHeight="@dimen/min_touch_target"
+                            android:layout_marginTop="@dimen/spacing_medium"
+                            android:minHeight="@dimen/record_button_height"
                             android:text="@string/record_visit_start_listening"
                             android:textAppearance="@style/TextAppearance.VisitWise.Button"
-                            app:icon="@drawable/ic_mic" />
+                            app:icon="@drawable/ic_mic"
+                            app:iconSize="@dimen/record_button_icon_size" />
+
+                        <!-- Shown while listening: a red dot, the word "Recording" (so the colour
+                             is not the only sign) and the time since listening started. The
+                             Chronometer counts up by itself and reads the time out to TalkBack. -->
+                        <LinearLayout
+                            android:id="@+id/layout_recording"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <!-- Decorative: the word next to it says the same. -->
+                            <ImageView
+                                android:layout_width="@dimen/recording_dot_size"
+                                android:layout_height="@dimen/recording_dot_size"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_recording_dot"
+                                app:tint="?attr/colorError" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_small"
+                                android:text="@string/record_visit_recording"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurface" />
+
+                            <Chronometer
+                                android:id="@+id/chronometer_recording"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_small"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurface" />
+
+                        </LinearLayout>
 
                         <!-- "Listening", or why listening stopped. The live region makes TalkBack
                              read each change out. -->
@@ -277,42 +276,82 @@
                             tools:text="@string/record_visit_listening"
                             tools:visibility="visible" />
 
-                        <!-- Words heard but not yet final. Not a live region: it changes with
-                             every word, which TalkBack would read over the conversation. -->
-                        <TextView
-                            android:id="@+id/text_partial"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textStyle="italic"
-                            android:visibility="gone"
-                            tools:text="Hearing: take one tablet every morning"
-                            tools:visibility="visible" />
-
-                        <!-- Grows from 3 to 8 lines, then scrolls inside itself, like the notes. -->
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layout_transcript"
+                        <!-- Show transcript / Hide transcript, and Type instead, which opens the
+                             transcript so it can be typed or pasted. -->
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_small"
-                            android:hint="@string/record_visit_transcript_field"
-                            app:helperText="@string/record_visit_transcript_helper">
+                            android:orientation="horizontal">
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/input_transcript"
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_toggle_transcript"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/record_visit_show_transcript"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                                app:icon="@drawable/ic_expand_more" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/button_type_instead"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/record_visit_type_instead"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Button" />
+
+                        </LinearLayout>
+
+                        <!-- The transcript, closed at first so the screen stays simple. -->
+                        <LinearLayout
+                            android:id="@+id/layout_transcript_section"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <!-- Words heard but not yet final. Not a live region: it changes with
+                                 every word, which TalkBack would read over the conversation. -->
+                            <TextView
+                                android:id="@+id/text_partial"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:gravity="top|start"
-                                android:importantForAutofill="no"
-                                android:inputType="textCapSentences|textMultiLine"
-                                android:maxLines="8"
-                                android:minLines="3"
-                                android:saveEnabled="false"
-                                android:scrollbars="vertical" />
+                                android:layout_marginTop="@dimen/spacing_xsmall"
+                                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textStyle="italic"
+                                android:visibility="gone"
+                                tools:text="Hearing: take one tablet every morning"
+                                tools:visibility="visible" />
 
-                        </com.google.android.material.textfield.TextInputLayout>
+                            <!-- Grows from 3 to 8 lines, then scrolls inside itself, like the notes. -->
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/layout_transcript"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_small"
+                                android:hint="@string/record_visit_transcript_field"
+                                app:helperText="@string/record_visit_transcript_helper">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/input_transcript"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="top|start"
+                                    android:importantForAutofill="no"
+                                    android:inputType="textCapSentences|textMultiLine"
+                                    android:maxLines="8"
+                                    android:minLines="3"
+                                    android:saveEnabled="false"
+                                    android:scrollbars="vertical" />
+
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                        </LinearLayout>
 
                     </LinearLayout>
 

@@ -2,13 +2,8 @@ package ca.kpu.visitwise.visits
 
 /** What [SpeechChunker] hands on after taking in some audio. */
 sealed interface ChunkerOutput {
-    /**
-     * A piece of audio with speech in it, ready to transcribe.
-     *
-     * @property startMs When the piece starts, in milliseconds from the start of the recording,
-     * used to tell whose turn it was.
-     */
-    class Speech(val samples: ShortArray, val startMs: Long) : ChunkerOutput
+    /** A piece of audio with speech in it, ready to transcribe. */
+    class Speech(val samples: ShortArray) : ChunkerOutput
 
     /** A stretch with no speech went by. If these keep coming, the microphone may hear nothing. */
     data object Silence : ChunkerOutput
@@ -19,9 +14,8 @@ sealed interface ChunkerOutput {
  * fills in during the visit instead of only at the end.
  *
  * A piece ends at a natural pause (after some speech), when it reaches [maxChunkMs], or when
- * [cut] is called, for example because the patient tapped the other speaker. Audio with no
- * speech is never sent: it is dropped, and a [ChunkerOutput.Silence] is reported every
- * [silenceNoticeMs] instead.
+ * [cut] is called because recording is ending. Audio with no speech is never sent: it is
+ * dropped, and a [ChunkerOutput.Silence] is reported every [silenceNoticeMs] instead.
  *
  * Speech is told apart from background noise by loudness compared with the quietest recent
  * audio (the noise floor), so it adapts to a quiet room, a noisy one, or the emulator's very
@@ -36,8 +30,6 @@ class SpeechChunker(
 ) {
     private val frames = ArrayList<ShortArray>()
     private var chunkSamples = 0
-    private var chunkStartSample = 0L
-    private var recordedSamples = 0L
     private var speechMs = 0
     private var trailingQuietMs = 0
     private var quietRunMs = 0
@@ -47,10 +39,8 @@ class SpeechChunker(
     fun accept(frame: ShortArray): List<ChunkerOutput> {
         val frameMs = (frame.size * MILLIS_PER_SECOND / sampleRate).toInt()
         val isSpeech = isSpeech(rms(frame))
-        if (frames.isEmpty()) chunkStartSample = recordedSamples
         frames += frame
         chunkSamples += frame.size
-        recordedSamples += frame.size
 
         if (isSpeech) {
             speechMs += frameMs
@@ -80,16 +70,13 @@ class SpeechChunker(
      */
     fun cut(): ChunkerOutput.Speech? {
         val hadSpeech = speechMs > 0
-        val piece = if (hadSpeech) ChunkerOutput.Speech(joinFrames(), chunkStartSample * MILLIS_PER_SECOND / sampleRate) else null
+        val piece = if (hadSpeech) ChunkerOutput.Speech(joinFrames()) else null
         frames.clear()
         chunkSamples = 0
         speechMs = 0
         trailingQuietMs = 0
         return piece
     }
-
-    /** Milliseconds of audio taken in so far, so the caller can note when the speaker changed. */
-    val positionMs: Long get() = recordedSamples * MILLIS_PER_SECOND / sampleRate
 
     /**
      * Loud enough, compared with the quietest audio of the last couple of seconds, to be speech.
@@ -118,7 +105,6 @@ class SpeechChunker(
         frames.clear()
         frames.addAll(tail)
         chunkSamples = kept
-        chunkStartSample = recordedSamples - kept
         trailingQuietMs = 0
     }
 

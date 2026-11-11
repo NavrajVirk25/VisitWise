@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.speech.SpeechRecognizer
 import android.view.View
 import android.view.WindowManager
@@ -13,6 +14,8 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
@@ -38,6 +41,8 @@ import ca.kpu.visitwise.databinding.ActivityRecordVisitBinding
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
 
 /**
  * Form for recording a visit: date, reason, optional doctor's name, a transcript, notes and a
@@ -46,9 +51,12 @@ import kotlinx.coroutines.launch
  * Closes itself once the visit is saved.
  *
  * The transcript can be filled by live transcription, with the doctor's agreement, or typed or
- * pasted. This screen owns the [VisitSpeechRecognizer], because it needs a Context, and keeps
- * it in step with [RecordVisitViewModel]: the ViewModel decides whether to listen, and builds
- * the transcript from what is heard. Leaving the screen stops listening; rotating does not.
+ * pasted. Recording takes one tap to start and one to stop: who said what is worked out later by
+ * the AI summary, and the transcript stays tucked away unless the patient asks to see it.
+ *
+ * This screen owns the [VisitSpeechRecognizer], because it needs a Context, and keeps it in step
+ * with [RecordVisitViewModel]: the ViewModel decides whether to listen, and builds the
+ * transcript from what is heard. Leaving the screen stops listening; rotating does not.
  *
  * The typed input lives in [RecordVisitViewModel], so it survives rotation and the app being
  * closed in the background. The doctor's name is stored on this phone only and is never sent
@@ -64,6 +72,9 @@ class RecordVisitActivity : AppCompatActivity() {
 
     /** The speech recogniser, or null on phones without a speech service. */
     private var speechRecognizer: VisitSpeechRecognizer? = null
+
+    /** When the listening shown by the timer started, so the timer is only reset when it changes. */
+    private var shownListeningSince: Instant? = null
 
     /**
      * Asks Android for the microphone and, on Android 17, for permission to reach Whisper on the
@@ -143,10 +154,9 @@ class RecordVisitActivity : AppCompatActivity() {
         binding.inputTranscript.doAfterTextChanged { viewModel.onTranscriptChanged(it.toString()) }
         binding.inputNotes.doAfterTextChanged { viewModel.onNotesChanged(it.toString()) }
         binding.inputNewFollowUp.doAfterTextChanged { viewModel.onNewFollowUpTextChanged(it.toString()) }
-        binding.groupSpeaker.addOnButtonCheckedListener { _, buttonId, isChecked ->
-            if (isChecked) viewModel.onSpeakerChanged(speakerFor(buttonId))
-        }
         binding.buttonListen.setOnClickListener { onListenClicked() }
+        binding.buttonToggleTranscript.setOnClickListener { viewModel.onTranscriptToggled() }
+        binding.buttonTypeInstead.setOnClickListener { onTypeInsteadClicked() }
         binding.inputDate.setOnClickListener { showVisitDatePicker() }
         binding.inputNewFollowUpDue.setOnClickListener { showDueDatePicker() }
         binding.layoutNewFollowUpDue.setEndIconOnClickListener { viewModel.onNewFollowUpDueDateChanged(null) }
@@ -215,9 +225,6 @@ class RecordVisitActivity : AppCompatActivity() {
         // Whisper needs no speech service, so the controls show even when the phone has none.
         binding.textSpeechUnavailable.isVisible = speechRecognizer == null
 
-        val speakerButton = buttonFor(state.draft.speaker)
-        if (binding.groupSpeaker.checkedButtonId != speakerButton) binding.groupSpeaker.check(speakerButton)
-
         val listenLabel = when {
             transcription.isListening -> R.string.record_visit_stop_listening
             else -> R.string.record_visit_start_listening
@@ -251,6 +258,8 @@ class RecordVisitActivity : AppCompatActivity() {
         binding.textPartial.text = progress
 
         binding.inputTranscript.showGrowingText(state.draft.transcript)
+        renderTranscriptSection(state.showTranscript)
+        renderRecordingTime(transcription.listeningSince)
 
         syncMicrophone(transcription.isListening && engine == TranscriptionEngine.ANDROID)
         if (transcription.isListening || transcription.isFinishing) {
@@ -349,13 +358,53 @@ class RecordVisitActivity : AppCompatActivity() {
         TranscriptionProblem.WHISPER_UNREACHABLE -> R.string.transcription_problem_whisper
     }
 
-    private fun buttonFor(speaker: Speaker): Int = when (speaker) {
-        Speaker.DOCTOR -> R.id.button_speaker_doctor
-        Speaker.PATIENT -> R.id.button_speaker_patient
+    /**
+     * Opens or closes the transcript section. Type instead is only offered while it is closed,
+     * since the open section already has the field to type in.
+     */
+    private fun renderTranscriptSection(isShown: Boolean) {
+        binding.layoutTranscriptSection.isVisible = isShown
+        binding.buttonTypeInstead.isVisible = !isShown
+        binding.buttonToggleTranscript.setText(
+            if (isShown) R.string.record_visit_hide_transcript else R.string.record_visit_show_transcript,
+        )
+        binding.buttonToggleTranscript.setIconResource(
+            if (isShown) R.drawable.ic_expand_less else R.drawable.ic_expand_more,
+        )
     }
 
-    private fun speakerFor(buttonId: Int): Speaker =
-        if (buttonId == R.id.button_speaker_patient) Speaker.PATIENT else Speaker.DOCTOR
+    /**
+     * Shows "Recording" and the time since listening started while listening, and hides them
+     * otherwise. The Chronometer counts up by itself; it is only told when it started.
+     *
+     * Its start must be given on SystemClock.elapsedRealtime(), so the time already gone by is
+     * worked out with Instant.now(). That matches the ViewModel, whose clock is the phone's clock
+     * (AppContainer.clock). After rotation the new screen picks up the same start time, so the
+     * count carries on instead of going back to 00:00.
+     */
+    private fun renderRecordingTime(listeningSince: Instant?) {
+        binding.layoutRecording.isVisible = listeningSince != null
+        if (listeningSince == shownListeningSince) return
+        shownListeningSince = listeningSince
+        val chronometer = binding.chronometerRecording
+        if (listeningSince == null) {
+            chronometer.stop()
+            return
+        }
+        val alreadyGoneBy = Duration.between(listeningSince, Instant.now()).toMillis()
+        chronometer.base = SystemClock.elapsedRealtime() - alreadyGoneBy
+        chronometer.start()
+    }
+
+    /** Opens the transcript and puts the cursor in it with the keyboard up, ready to type or paste. */
+    private fun onTypeInsteadClicked() {
+        viewModel.onTypeInstead()
+        // Posted, so the field is visible (after the state change is drawn) before it takes focus.
+        binding.inputTranscript.post {
+            binding.inputTranscript.requestFocus()
+            WindowCompat.getInsetsController(window, binding.inputTranscript).show(WindowInsetsCompat.Type.ime())
+        }
+    }
 
     /**
      * Before an answer: "Is this your visit planned for Nov 22?" with No and Yes. After Yes: that
