@@ -33,3 +33,12 @@ fun summaryStatusOf(visit: Visit): SummaryStatus {
     val source = summarySourceOf(visit) ?: return SummaryStatus.NOTHING_TO_SUMMARIZE
     return if (source.isTranscript) SummaryStatus.READY_FROM_TRANSCRIPT else SummaryStatus.READY_FROM_NOTES
 }
+
+/**
+ * True when [visit] has a transcript or notes but no saved summary yet, so it can be summarised.
+ * The AI tab lists only these.
+ */
+fun needsSummary(visit: Visit): Boolean = when (summaryStatusOf(visit)) {
+    SummaryStatus.READY_FROM_TRANSCRIPT, SummaryStatus.READY_FROM_NOTES -> true
+    SummaryStatus.SUMMARIZED, SummaryStatus.NOTHING_TO_SUMMARIZE -> false
+}

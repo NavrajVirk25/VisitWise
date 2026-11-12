@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visits tab toolbar action. showAsAction="always" keeps Look up a word as a visible search
+     icon instead of hiding it in an overflow menu; the title is what TalkBack reads. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_look_up_word"
+        android:icon="@drawable/ic_search"
+        android:title="@string/visit_action_look_up_word"
+        app:contentDescription="@string/visit_action_look_up_word"
+        app:showAsAction="always" />
+
+</menu>

@@ -1,12 +1,16 @@
 package ca.kpu.visitwise.ai
 
-import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.AttrRes
+import androidx.annotation.StringRes
+import androidx.appcompat.R as AppCompatR
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -22,25 +26,23 @@ import ca.kpu.visitwise.core.openAppSettings
 import ca.kpu.visitwise.core.setUpBottomNavigation
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.data.local.VisitWithItems
-import ca.kpu.visitwise.data.repository.AiProblem
 import ca.kpu.visitwise.data.repository.AiServerStatus
 import ca.kpu.visitwise.databinding.ActivityAiBinding
 import ca.kpu.visitwise.databinding.ItemAiVisitBinding
-import ca.kpu.visitwise.healthinfo.HealthInfoActivity
-import ca.kpu.visitwise.visits.RecordVisitActivity
 import ca.kpu.visitwise.visits.VisitDetailActivity
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * The AI tab: whether the local AI (Ollama on the user's computer) is ready, and every recorded
- * visit with where it stands: summarised (with a preview of the summary), ready to summarise
- * (with a Summarize button), or with nothing to summarise and why. Tapping a visit opens its
- * details, where the summary is written and checked. Look up a word, which explains medical
- * words with MedlinePlus, is here too.
+ * The AI tab: whether the local AI (Ollama on the user's computer) is ready, shown as a dot and
+ * a word, and the recorded visits still waiting for a summary, each with a Summarize button.
+ * Tapping a visit opens its details; Summarize opens them and starts the summary there, so the
+ * summary is written and checked in one place.
  *
  * On Android 17 the phone may only reach the computer with the local network permission, so
- * the status card asks for it first and checks the AI once it is allowed.
+ * the status asks for it first and checks the AI once it is allowed.
  */
 class AiActivity : AppCompatActivity() {
 
@@ -81,15 +83,10 @@ class AiActivity : AppCompatActivity() {
         setUpToolbar(binding.appBar.toolbar, R.string.ai_title, showUpArrow = false)
         setUpBottomNavigation(binding.bottomNav.root, MainTab.AI, binding.scrollContent)
         // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
-        listOf(binding.textServerTitle, binding.textVisitsTitle)
-            .forEach { ViewCompat.setAccessibilityHeading(it, true) }
-        binding.buttonCheckAgain.setOnClickListener {
+        ViewCompat.setAccessibilityHeading(binding.textVisitsTitle, true)
+        binding.buttonServerAction.setOnClickListener {
             if (needsPermission()) localNetworkPermission.launch(LOCAL_NETWORK_PERMISSION) else viewModel.checkServer()
         }
-        binding.buttonRecordVisit.setOnClickListener {
-            startActivity(Intent(this, RecordVisitActivity::class.java))
-        }
-        binding.buttonLookUpWord.setOnClickListener { startActivity(HealthInfoActivity.wordIntent(this)) }
         observeState()
     }
 
@@ -127,51 +124,50 @@ class AiActivity : AppCompatActivity() {
     }
 
     private fun render(state: AiUiState) {
-        renderServer(state)
-        renderVisits(state.visits)
-        binding.textNoVisits.isVisible = !state.isLoading && state.visits.isEmpty()
-        binding.textCounts.isVisible = state.visits.isNotEmpty()
-        binding.textCounts.text = getString(
-            R.string.ai_visit_counts,
-            state.summarizedCount,
-            state.readyCount,
-            state.emptyCount,
-        )
+        renderServer(statusOf(state.server))
+        renderVisits(state.toSummarize)
+        binding.textVisitsTitle.isVisible = state.toSummarize.isNotEmpty()
+        binding.textEmpty.isVisible = !state.isLoading && state.toSummarize.isEmpty()
+        binding.textEmpty.setText(if (state.hasVisits) R.string.ai_all_summarized else R.string.ai_no_visits)
         state.deletedVisit?.let(::confirmDeleted)
     }
 
-    /**
-     * "Ready", what is missing, or "Checking…", with Check again when something is wrong. Before
-     * any of that, the permission to reach the computer, with Allow access.
-     */
-    private fun renderServer(state: AiUiState) {
-        if (needsPermission()) {
-            binding.progressServer.isVisible = false
-            binding.textServerStatus.setText(R.string.ai_permission_needed)
-            binding.buttonCheckAgain.isVisible = true
-            binding.buttonCheckAgain.setText(R.string.ai_allow_access)
-            return
-        }
-        binding.buttonCheckAgain.setText(R.string.ai_check_again)
-        val server = state.server
-        binding.progressServer.isVisible = server == null
-        binding.textServerStatus.text = when (server) {
-            null -> getString(R.string.ai_server_checking)
-            AiServerStatus.Ready -> getString(R.string.ai_server_ready, state.model)
-            AiServerStatus.ModelMissing -> getString(R.string.ai_problem_model_missing, state.model)
-            is AiServerStatus.NotReachable -> if (server.problem in UNREACHABLE) {
-                getString(R.string.ai_server_not_reachable, BuildConfig.OLLAMA_BASE_URL)
-            } else {
-                getString(R.string.ai_problem_other)
-            }
-        }
-        binding.buttonCheckAgain.isVisible = server != null && server != AiServerStatus.Ready
+    /** The dot's colour, the word, and the hint and button that go with the AI's status. */
+    private fun statusOf(server: AiServerCheck): ServerStatusLook = when {
+        needsPermission() -> ServerStatusLook(
+            word = R.string.ai_status_needs_permission,
+            dotColor = MaterialR.attr.colorOutline,
+            hint = R.string.ai_permission_needed,
+            action = R.string.ai_allow_access,
+        )
+        server == null -> ServerStatusLook(R.string.ai_status_checking, MaterialR.attr.colorOutline)
+        server == AiServerStatus.Ready -> ServerStatusLook(R.string.ai_status_ready, AppCompatR.attr.colorPrimary)
+        server == AiServerStatus.ModelMissing -> ServerStatusLook(
+            word = R.string.ai_status_not_ready,
+            dotColor = AppCompatR.attr.colorError,
+            hint = R.string.ai_hint_model_missing,
+            action = R.string.ai_try_again,
+        )
+        else -> ServerStatusLook(
+            word = R.string.ai_status_not_running,
+            dotColor = AppCompatR.attr.colorError,
+            hint = R.string.ai_hint_start_ollama,
+            action = R.string.ai_try_again,
+        )
     }
 
-    /**
-     * One card per recorded visit: where it stands with its summary, a preview of a saved
-     * summary or why there is nothing to summarise, and Summarize when it can be summarised.
-     */
+    /** Shows [look]: the dot in its colour with the word next to it, then any hint and button. */
+    private fun renderServer(look: ServerStatusLook) {
+        val dotColor = MaterialColors.getColor(binding.imageServerDot, look.dotColor)
+        ImageViewCompat.setImageTintList(binding.imageServerDot, ColorStateList.valueOf(dotColor))
+        binding.textServerStatus.setText(look.word)
+        binding.textServerHint.isVisible = look.hint != null
+        look.hint?.let(binding.textServerHint::setText)
+        binding.buttonServerAction.isVisible = look.action != null
+        look.action?.let(binding.buttonServerAction::setText)
+    }
+
+    /** One card per visit waiting for a summary: its date and reason, and Summarize. */
     private fun renderVisits(visits: List<AiVisitItem>) {
         if (visits == shownVisits) return
         shownVisits = visits
@@ -180,28 +176,11 @@ class AiActivity : AppCompatActivity() {
             val row = ItemAiVisitBinding.inflate(layoutInflater, binding.listVisits, false)
             row.textDate.text = mediumDateText(visit.date)
             row.textReason.text = visit.reason
-            row.textStatus.showSummaryStatus(visit.status)
-            val detail = when (visit.status) {
-                SummaryStatus.SUMMARIZED -> visit.overview
-                SummaryStatus.NOTHING_TO_SUMMARIZE -> getString(R.string.ai_visit_nothing_detail)
-                else -> null
-            }
-            row.textDetail.isVisible = detail != null
-            row.textDetail.text = detail
-            val canSummarize = visit.status == SummaryStatus.READY_FROM_TRANSCRIPT ||
-                visit.status == SummaryStatus.READY_FROM_NOTES
-            row.buttonSummarize.isVisible = canSummarize
-            row.buttonSummarize.contentDescription =
-                getString(R.string.ai_summarize_visit_description, visit.reason)
+            row.buttonSummarize.contentDescription = getString(R.string.ai_summarize_visit_description, visit.reason)
             row.buttonSummarize.setOnClickListener { openVisitAndSummarize.launch(visit.visitId) }
             row.root.setOnClickListener { openVisit.launch(visit.visitId) }
             binding.listVisits.addView(row.root)
         }
-    }
-
-    private companion object {
-        /** Problems that mean the computer did not answer at all, as opposed to answering wrongly. */
-        val UNREACHABLE = setOf(AiProblem.NOT_RUNNING, AiProblem.TIMEOUT)
     }
 
     /** Confirms a deletion with an Undo button that puts the visit back with its items. */
@@ -213,4 +192,19 @@ class AiActivity : AppCompatActivity() {
             .show()
         viewModel.deletionShown()
     }
+
+    /**
+     * How the AI's status looks. The [word] always carries the meaning; the dot's colour only
+     * repeats it.
+     *
+     * @property dotColor A theme colour attribute, such as colorPrimary for Ready.
+     * @property hint What to do about it, or null when nothing needs doing.
+     * @property action The button's label (Try again or Allow access), or null for no button.
+     */
+    private data class ServerStatusLook(
+        @param:StringRes val word: Int,
+        @param:AttrRes val dotColor: Int,
+        @param:StringRes val hint: Int? = null,
+        @param:StringRes val action: Int? = null,
+    )
 }

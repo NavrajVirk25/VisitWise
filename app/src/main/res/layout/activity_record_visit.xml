@@ -238,10 +238,10 @@
 
                             <!-- Decorative: the word next to it says the same. -->
                             <ImageView
-                                android:layout_width="@dimen/recording_dot_size"
-                                android:layout_height="@dimen/recording_dot_size"
+                                android:layout_width="@dimen/status_dot_size"
+                                android:layout_height="@dimen/status_dot_size"
                                 android:importantForAccessibility="no"
-                                android:src="@drawable/ic_recording_dot"
+                                android:src="@drawable/ic_status_dot"
                                 app:tint="?attr/colorError" />
 
                             <TextView

@@ -12,13 +12,14 @@ import ca.kpu.visitwise.visits.TEST_VISIT_TODAY
 import ca.kpu.visitwise.visits.completedVisit
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.net.ConnectException
 
-/** Checks the AI tab: the server status, and every recorded visit with where it stands. */
+/** Checks the AI tab: the server status, and the recorded visits still waiting for a summary. */
 class AiViewModelTest {
 
     @get:Rule
@@ -28,27 +29,38 @@ class AiViewModelTest {
     private val ollama = FakeOllamaApi()
 
     @Test
-    fun listsEveryRecordedVisit_withWhereItStands() = runTest {
-        // The two empty ones are what a recording looks like when the microphone heard nothing.
-        tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY, reason = "Empty 1"))
-        tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY, reason = "Empty 2"))
-        tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY, reason = "Notes").copy(notes = "Rest the knee."))
-        tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY, reason = "Recorded").copy(transcript = "Doctor: Hi."))
+    fun listsOnlyVisitsWaitingForASummary_newestFirst() = runTest {
+        // An empty visit is what a recording looks like when the microphone heard nothing.
+        tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY, reason = "Empty"))
+        tables.visitDao.insert(
+            completedVisit(TEST_VISIT_TODAY.minusDays(7), reason = "Notes").copy(notes = "Rest the knee."),
+        )
+        tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY, reason = "Recorded").copy(transcript = "Hi."))
         tables.visitDao.insert(
             completedVisit(TEST_VISIT_TODAY, reason = "Summarized")
-                .copy(transcript = "Doctor: Hi.", summaryJson = VisitSummary("You had a check-up.").toJson()),
+                .copy(transcript = "Hi.", summaryJson = VisitSummary("You had a check-up.").toJson()),
         )
         val viewModel = createViewModel()
         collectInBackground(viewModel.uiState)
 
         val state = viewModel.uiState.value
-        val statuses = state.visits.associate { it.reason to it.status }
-        assertEquals(SummaryStatus.NOTHING_TO_SUMMARIZE, statuses["Empty 1"])
-        assertEquals(SummaryStatus.READY_FROM_NOTES, statuses["Notes"])
-        assertEquals(SummaryStatus.READY_FROM_TRANSCRIPT, statuses["Recorded"])
-        assertEquals(SummaryStatus.SUMMARIZED, statuses["Summarized"])
-        assertEquals("You had a check-up.", state.visits.single { it.reason == "Summarized" }.overview)
-        assertEquals(listOf(1, 2, 2), listOf(state.summarizedCount, state.readyCount, state.emptyCount))
+        assertEquals(listOf("Recorded", "Notes"), state.toSummarize.map { it.reason })
+        assertTrue(state.hasVisits)
+    }
+
+    @Test
+    fun noVisitsAtAll_isNotTheSameAsAllSummarized() = runTest {
+        val viewModel = createViewModel()
+        collectInBackground(viewModel.uiState)
+        assertTrue(viewModel.uiState.value.toSummarize.isEmpty())
+        assertFalse(viewModel.uiState.value.hasVisits)
+
+        tables.visitDao.insert(
+            completedVisit(TEST_VISIT_TODAY).copy(transcript = "Hi.", summaryJson = VisitSummary("Done.").toJson()),
+        )
+
+        assertTrue(viewModel.uiState.value.toSummarize.isEmpty())
+        assertTrue(viewModel.uiState.value.hasVisits)
     }
 
     @Test
@@ -68,7 +80,6 @@ class AiViewModelTest {
         viewModel.checkServerIfNotChecked()
 
         assertEquals(AiServerStatus.Ready, viewModel.uiState.value.server)
-        assertEquals("qwen2.5:7b", viewModel.uiState.value.model)
     }
 
     @Test
@@ -91,7 +102,7 @@ class AiViewModelTest {
 
     @Test
     fun deleteFromDetails_canBeUndone() = runTest {
-        val visitId = tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY).copy(transcript = "Doctor: Hi."))
+        val visitId = tables.visitDao.insert(completedVisit(TEST_VISIT_TODAY).copy(transcript = "Hi."))
         val viewModel = createViewModel()
         collectInBackground(viewModel.uiState)
 
