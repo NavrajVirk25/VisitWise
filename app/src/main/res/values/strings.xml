@@ -416,27 +416,26 @@
     <string name="visit_detail_ai_discard">Discard</string>
 
     <!-- AI tab -->
-    <string name="ai_server_title">AI on your computer</string>
-    <string name="ai_server_explanation">Visit summaries are written by Ollama, a free AI that runs on your own computer, so your transcript never goes to an online AI service.</string>
-    <string name="ai_server_checking">Checking the AI on your computer…</string>
-    <!-- %1$s = model name, e.g. "qwen2.5:7b". -->
-    <string name="ai_server_ready">Ready: %1$s is running on your computer.</string>
-    <!-- %1$s = the address the app tries, e.g. "http://10.0.2.2:11434/". -->
-    <string name="ai_server_not_reachable">Can\'t reach the AI at %1$s. Make sure Ollama is running on your computer, then check again.</string>
-    <string name="ai_check_again">Check again</string>
+    <string name="ai_where_summaries_are_written">Summaries are written on your computer, never online.</string>
+    <!-- The AI's status: one short word next to a coloured dot, so colour is never the only sign. -->
+    <string name="ai_status_checking">Checking…</string>
+    <string name="ai_status_ready">Ready</string>
+    <string name="ai_status_not_running">Not running</string>
+    <string name="ai_status_not_ready">Not ready</string>
+    <string name="ai_status_needs_permission">Needs permission</string>
+    <string name="ai_hint_start_ollama">Start Ollama on your computer.</string>
+    <string name="ai_hint_model_missing">Download the AI model on your computer.</string>
+    <string name="ai_try_again">Try again</string>
     <string name="ai_permission_needed">To reach the AI on your computer, Android needs your permission for VisitWise to connect to devices on your network. Only AI summaries and transcription with Whisper use it.</string>
     <string name="ai_allow_access">Allow access</string>
     <string name="ai_permission_denied">VisitWise can\'t reach the AI on your computer without permission to connect to devices on your network.</string>
-    <string name="ai_visits_title">Your recorded visits</string>
-    <string name="ai_visits_hint">Every visit you recorded and where its summary stands. Tap a visit to see what was recorded.</string>
-    <string name="ai_no_visits">No visits recorded yet. Record one with Start listening, or type notes.</string>
-    <!-- How many visits are summarized (%1$d), ready to summarize (%2$d) and have nothing to summarize (%3$d). -->
-    <string name="ai_visit_counts">Summarized: %1$d · Ready: %2$d · Nothing to summarize: %3$d</string>
+    <string name="ai_visits_title">Ready to summarize</string>
+    <string name="ai_no_visits">Record a visit and its summary will appear here.</string>
+    <string name="ai_all_summarized">All your visits are summarized.</string>
     <string name="ai_visit_summarized">Summary saved</string>
     <string name="ai_visit_ready_transcript">Not summarized yet · transcript saved</string>
     <string name="ai_visit_ready_notes">Not summarized yet · will use your notes</string>
     <string name="ai_visit_nothing">Nothing to summarize</string>
-    <string name="ai_visit_nothing_detail">No transcript or notes were saved with this visit. If you used Start listening, the microphone may not have heard anything.</string>
     <!-- Screen-reader description of a visit's Summarize button. %1$s = the visit's reason. -->
     <string name="ai_summarize_visit_description">Summarize %1$s with AI</string>
 
@@ -459,8 +458,6 @@
     <string name="ai_problem_bad_answer">The AI\'s answer couldn\'t be read. Try again.</string>
     <string name="ai_problem_other">Something went wrong talking to the AI. Try again.</string>
     <string name="ai_placeholder_disclaimer">The AI explains and organises. It never diagnoses.</string>
-    <string name="ai_record_visit">Record a visit</string>
-    <string name="ai_look_up_word">Look up a medical word</string>
 
     <!-- Health information (MedlinePlus) -->
     <string name="health_info_medicine_title">About this medicine</string>

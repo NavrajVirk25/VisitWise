@@ -26,8 +26,8 @@
          is larger than the others and easy to hit. -->
     <dimen name="record_button_height">72dp</dimen>
     <dimen name="record_button_icon_size">32dp</dimen>
-    <!-- The red dot shown with "Recording" while listening. -->
-    <dimen name="recording_dot_size">12dp</dimen>
+    <!-- The coloured dot shown with a status word: "Recording", or the AI tab's "Ready". -->
+    <dimen name="status_dot_size">12dp</dimen>
 
     <!-- Usual height of the shared bottom bar (Material 3 navigation bar). Tab screens start
          with this much room at the bottom; setUpBottomNavigation then matches the bar's real

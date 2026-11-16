@@ -20,18 +20,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/**
- * One recorded visit, as the AI tab lists it.
- *
- * @property status Whether it is summarised, can be, or has nothing to summarise.
- * @property overview The saved summary's first sentences, to preview on the card, or null.
- */
+/** A recorded visit that can be summarised but is not yet, as the AI tab lists it. */
 data class AiVisitItem(
     val visitId: Long,
     val date: LocalDate,
     val reason: String,
-    val status: SummaryStatus,
-    val overview: String? = null,
 )
 
 /** Whether the local AI is ready, or that it is still being checked (null). */
@@ -41,35 +34,24 @@ typealias AiServerCheck = AiServerStatus?
  * Everything the AI tab shows.
  *
  * @property server Whether Ollama answers and has the model; null while checking.
- * @property model The model that writes summaries, for example "qwen2.5:7b".
- * @property visits Every recorded (completed) visit, newest first, with its summary status.
+ * @property toSummarize Recorded visits with a transcript or notes but no saved summary yet,
+ * newest first.
+ * @property hasVisits True when at least one visit is recorded, so an empty list means "all done"
+ * rather than "nothing recorded yet".
  * @property deletedVisit A visit deleted from its details screen, for the Undo Snackbar.
  */
 data class AiUiState(
     val isLoading: Boolean = true,
     val server: AiServerCheck = null,
-    val model: String = "",
-    val visits: List<AiVisitItem> = emptyList(),
+    val toSummarize: List<AiVisitItem> = emptyList(),
+    val hasVisits: Boolean = false,
     val deletedVisit: VisitWithItems? = null,
-) {
-    /** How many visits have a saved summary. */
-    val summarizedCount: Int get() = visits.count { it.status == SummaryStatus.SUMMARIZED }
-
-    /** How many visits can be summarised but are not yet. */
-    val readyCount: Int
-        get() = visits.count {
-            it.status == SummaryStatus.READY_FROM_TRANSCRIPT || it.status == SummaryStatus.READY_FROM_NOTES
-        }
-
-    /** How many visits have neither a transcript nor notes. */
-    val emptyCount: Int get() = visits.count { it.status == SummaryStatus.NOTHING_TO_SUMMARIZE }
-}
+)
 
 /**
- * Holds the AI tab: whether the local AI is ready, and every recorded visit with where it stands:
- * summarised (with a preview), ready to summarise, or with nothing to summarise. Opening a visit
- * goes to its details screen, where the summary is written and checked; a visit deleted there
- * is deleted here, with Undo, as on the Visits tab.
+ * Holds the AI tab: whether the local AI is ready, and the recorded visits still waiting for a
+ * summary. Opening a visit goes to its details screen, where the summary is written and checked;
+ * a visit deleted there is deleted here, with Undo, as on the Visits tab.
  */
 class AiViewModel(
     private val aiRepository: AiSummaryRepository,
@@ -88,26 +70,16 @@ class AiViewModel(
             AiUiState(
                 isLoading = false,
                 server = status,
-                model = aiRepository.model,
-                visits = visits.map { (visit) ->
-                    AiVisitItem(
-                        visitId = visit.id,
-                        date = visit.date,
-                        reason = visit.reason,
-                        status = summaryStatusOf(visit),
-                        overview = visit.summaryJson?.let(VisitSummary::fromJson)?.overview?.ifBlank { null },
-                    )
-                },
+                toSummarize = visits.map { it.visit }
+                    .filter(::needsSummary)
+                    .map { AiVisitItem(visitId = it.id, date = it.date, reason = it.reason) },
+                hasVisits = visits.isNotEmpty(),
                 deletedVisit = deleted,
             )
-        }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            AiUiState(model = aiRepository.model),
-        )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), AiUiState())
 
     /**
-     * Asks Ollama whether it is running and has the model. Also used by the Check again button.
+     * Asks Ollama whether it is running and has the model. Also used by the Try again button.
      * The screen calls it once the phone is allowed to reach the computer, so there is no
      * automatic check that would only time out.
      */

@@ -2,6 +2,8 @@ package ca.kpu.visitwise.visits
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -17,13 +19,15 @@ import ca.kpu.visitwise.core.setUpBottomNavigation
 import ca.kpu.visitwise.core.setUpToolbar
 import ca.kpu.visitwise.data.local.VisitWithItems
 import ca.kpu.visitwise.databinding.ActivityVisitSummaryBinding
+import ca.kpu.visitwise.healthinfo.HealthInfoActivity
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
  * Lists the completed visits, newest first, each with its date, reason and follow-up progress.
  * Tapping a visit opens [VisitDetailActivity]. A visit deleted there is removed here, so this
- * screen can offer Undo.
+ * screen can offer Undo. The search icon in the top bar opens Look up a word, for a medical word
+ * heard at a visit.
  */
 class VisitSummaryActivity : AppCompatActivity() {
 
@@ -59,6 +63,20 @@ class VisitSummaryActivity : AppCompatActivity() {
         }
         observeState()
     }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_visit_summary, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean =
+        when (item.itemId) {
+            R.id.action_look_up_word -> {
+                startActivity(HealthInfoActivity.wordIntent(this))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
 
     /** Redraws the screen each time the state changes, but only while the screen is visible. */
     private fun observeState() {

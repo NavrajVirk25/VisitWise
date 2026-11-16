@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One recorded visit on the AI tab: date, reason, where it stands with its summary (icon and
-     text, so it does not rely on colour), a preview of a saved summary, and a Summarize button
-     when it can be summarised. Tapping the card opens the visit. AiActivity fills it in. -->
+<!-- One visit waiting for a summary on the AI tab: date, reason and a Summarize button. Tapping
+     the card opens the visit. AiActivity fills it in. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -25,7 +24,7 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
             android:textColor="?attr/colorOnSurface"
-            tools:text="Oct 16, 2026" />
+            tools:text="Oct 21, 2026" />
 
         <TextView
             android:id="@+id/text_reason"
@@ -34,31 +33,6 @@
             android:textAppearance="@style/TextAppearance.VisitWise.Body"
             android:textColor="?attr/colorOnSurface"
             tools:text="High blood pressure and knee pain" />
-
-        <TextView
-            android:id="@+id/text_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_small"
-            android:drawablePadding="@dimen/spacing_small"
-            android:gravity="center_vertical"
-            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-            android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            tools:drawableStart="@drawable/ic_check_circle"
-            tools:text="Summary saved" />
-
-        <!-- A saved summary's overview, or why there is nothing to summarise. -->
-        <TextView
-            android:id="@+id/text_detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xsmall"
-            android:ellipsize="end"
-            android:maxLines="3"
-            android:textAppearance="@style/TextAppearance.VisitWise.Body"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="You visited the doctor because your blood pressure was high and your right knee has been sore for a month." />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_summarize"
@@ -69,9 +43,7 @@
             android:minHeight="@dimen/min_touch_target"
             android:text="@string/visit_detail_ai_summarize"
             android:textAppearance="@style/TextAppearance.VisitWise.Button"
-            android:visibility="gone"
-            app:icon="@drawable/ic_auto_awesome"
-            tools:visibility="visible" />
+            app:icon="@drawable/ic_auto_awesome" />
 
     </LinearLayout>
 
