@@ -388,10 +388,11 @@
                     app:iconGravity="textStart"
                     app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
 
-                <!-- 6. Shortcuts: one row of three equal-width tiles. The second and third
-                     tiles get a start margin, so the gaps stay even and the outer tiles
-                     line up with the cards above. Each tile is match_parent tall so the row
-                     makes all three the height of the tallest. -->
+                <!-- 6. Shortcuts: two rows of two equal-width tiles, since four in one row
+                     would squeeze the labels on a phone. The second tile in each row gets a
+                     start margin, so the gaps stay even and the outer tiles line up with the
+                     cards above. Each tile is match_parent tall so a row makes both the
+                     height of the taller. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -414,8 +415,24 @@
                         android:layout_marginStart="@dimen/spacing_small"
                         android:layout_weight="1" />
 
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:orientation="horizontal">
+
                     <include
                         android:id="@+id/tile_health_log"
+                        layout="@layout/item_home_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/tile_nearby"
                         layout="@layout/item_home_tile"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"

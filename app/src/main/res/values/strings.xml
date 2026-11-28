@@ -11,6 +11,7 @@
     <string name="settings_title">Settings</string>
     <string name="profile_title">Profile</string>
     <string name="ai_title">AI summaries</string>
+    <string name="nearby_title">Find care nearby</string>
 
     <!-- Bottom bar tab labels. Kept short so all five fit on a phone. -->
     <string name="nav_home">Home</string>
@@ -86,6 +87,7 @@
     <string name="home_no_questions_yet">No questions yet</string>
     <string name="home_record_visit">Record a visit</string>
     <string name="home_tile_visit_summaries">Visits</string>
+    <string name="home_tile_nearby">Care nearby</string>
 
     <!-- Medication list -->
     <string name="medications_add">Add medication</string>
@@ -527,6 +529,49 @@
     <string name="prepare_since_follow_up_line_due">• %1$s (due %2$s)</string>
     <string name="prepare_since_no_visit">After you record your first visit, this page will also show how things have gone since then: medication doses taken, readings outside the usual range and open follow-ups.</string>
 
+    <!-- Find care nearby: hospitals, clinics and doctors' offices from OpenStreetMap. -->
+    <string name="nearby_emergency">In an emergency, call 911.</string>
+    <string name="nearby_map_description">Map of medical centres near you. The same places are listed below the map.</string>
+    <!-- Shown on the map. OpenStreetMap's licence requires it to be visible. -->
+    <string name="nearby_map_attribution">© OpenStreetMap contributors</string>
+    <string name="nearby_locating">Finding where you are…</string>
+    <string name="nearby_searching">Looking for medical centres near you…</string>
+    <string name="nearby_needs_permission">VisitWise needs your location to find hospitals, clinics and doctors\' offices near you. An approximate location is enough.</string>
+    <string name="nearby_allow_location">Allow location</string>
+    <string name="nearby_permission_settings">Location access is turned off for VisitWise.</string>
+    <string name="nearby_location_off">Location is turned off on this phone. Turn it on to find care near you.</string>
+    <string name="nearby_turn_on_location">Turn on location</string>
+    <string name="nearby_location_unavailable">Couldn\'t find where you are. Try again, or move closer to a window.</string>
+    <!-- %1$d = search radius in kilometres. -->
+    <string name="nearby_nothing_found">No hospitals, clinics or doctors\' offices were found within %1$d km.</string>
+    <!-- %1$s = what went wrong, e.g. "No internet connection." -->
+    <string name="nearby_failed">Couldn\'t look for places nearby. %1$s</string>
+    <string name="nearby_try_again">Try again</string>
+    <!-- %2$d = search radius in kilometres. -->
+    <plurals name="nearby_found">
+        <item quantity="one">%1$d place within %2$d km. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>
+        <item quantity="other">%1$d places within %2$d km, nearest first. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>
+    </plurals>
+    <string name="nearby_kind_hospital">Hospital</string>
+    <string name="nearby_kind_clinic">Clinic</string>
+    <string name="nearby_kind_doctor">Doctor\'s office</string>
+    <!-- %1$s = kind of place, %2$s = distance, e.g. "Hospital · 1.2 km". -->
+    <string name="nearby_kind_and_distance">%1$s · %2$s</string>
+    <!-- Straight-line distance. %1$d = metres, rounded to tens, e.g. "450 m". -->
+    <string name="nearby_distance_metres">%1$d m</string>
+    <!-- %1$s = kilometres with one decimal, already formatted for the language, e.g. "1.2". -->
+    <string name="nearby_distance_kilometres">%1$s km</string>
+    <string name="nearby_emergency_department">Emergency department</string>
+    <!-- %1$s = opening hours as written on OpenStreetMap, e.g. "Mo-Fr 08:00-17:00". -->
+    <string name="nearby_hours">Hours: %1$s</string>
+    <string name="nearby_directions">Directions</string>
+    <string name="nearby_call">Call</string>
+    <!-- Screen-reader descriptions of a place's buttons. %1$s = the place's name. -->
+    <string name="nearby_directions_description">Directions to %1$s</string>
+    <string name="nearby_call_description">Call %1$s</string>
+    <string name="nearby_no_maps_app">No app on this phone can show directions.</string>
+    <string name="nearby_no_phone_app">No app on this phone can make calls.</string>
+
     <!-- Profile: details -->
     <string name="profile_details_title">Your details</string>
     <string name="profile_first_name">First name (optional)</string>
@@ -564,7 +609,7 @@
 
     <!-- Settings: privacy -->
     <string name="settings_privacy_title">Privacy</string>
-    <string name="settings_privacy_text">Your data is saved on this phone only and is excluded from cloud backup. Medicine searches go to Health Canada, and words and medicine ingredients you look up go to MedlinePlus. For transcription, speech goes to Whisper on your own computer, or, if Whisper isn\'t running, to Android\'s speech service, which may process it online. AI summaries are written by Ollama on your own computer, after names, contact details and ID numbers are taken out of the transcript; nothing goes to an online AI service.</string>
+    <string name="settings_privacy_text">Your data is saved on this phone only and is excluded from cloud backup. Medicine searches go to Health Canada, and words and medicine ingredients you look up go to MedlinePlus. For transcription, speech goes to Whisper on your own computer, or, if Whisper isn\'t running, to Android\'s speech service, which may process it online. AI summaries are written by Ollama on your own computer, after names, contact details and ID numbers are taken out of the transcript; nothing goes to an online AI service. To find care nearby, your location, rounded to about 100 m, goes to OpenStreetMap\'s Overpass service, and the map is loaded from OpenFreeMap.</string>
 
     <!-- Profile: remove data. VisitWise has no accounts, so this takes the place of logging out:
          it wipes everything entered on this phone. -->

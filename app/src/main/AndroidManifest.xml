@@ -21,6 +21,18 @@
         android:name="android.hardware.microphone"
         android:required="false" />
 
+    <!-- Find care nearby: where the phone is, to list hospitals and clinics around it. Asked for
+         while the app runs, only when that screen opens. The patient may allow only an
+         approximate location, which is enough to find places within a few kilometres. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- The fine location permission would otherwise hide the app from devices without GPS.
+         Without one, the network location is used. -->
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
     <!-- Since Android 11 an app only sees the services it declares here. Without this,
          SpeechRecognizer.isRecognitionAvailable() reports false even when Google's speech
          service is installed. -->
@@ -113,6 +125,13 @@
             android:exported="false"
             android:parentActivityName=".home.HomeActivity"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Hospitals, clinics and doctors' offices near the phone, on a map and in a list.
+             Opened from the Care nearby tile on Home. -->
+        <activity
+            android:name=".nearby.NearbyCareActivity"
+            android:exported="false"
+            android:parentActivityName=".home.HomeActivity" />
 
         <!-- Health information from MedlinePlus. Opened from medication cards, a visit and the
              AI tab, so it has no fixed parent: its up arrow returns to whichever opened it.

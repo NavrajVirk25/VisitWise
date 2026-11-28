@@ -80,6 +80,9 @@ dependencies {
     // by hand into JSON elements or XML, so no serialization compiler plugin is needed.
     implementation(libs.retrofit)
     implementation(libs.kotlinx.serialization.json)
+    // The map on the Find care nearby screen: open source, and needs no API key. The map style
+    // comes from OpenFreeMap and the places from OpenStreetMap's Overpass API.
+    implementation(libs.maplibre.android)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.espresso.core)
