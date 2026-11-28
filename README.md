@@ -1,7 +1,5 @@
 # VisitWise
 
-*Working name. Final name to be decided by Nov 13, 2026.*
-
 VisitWise is an Android app that helps patients understand and act on their doctor's visits.
 
 - **Before the visit:** prepare a list of questions.
