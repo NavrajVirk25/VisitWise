@@ -7,8 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ca.kpu.visitwise.VisitWiseApp
-import ca.kpu.visitwise.data.remote.GeoPoint
-import ca.kpu.visitwise.data.remote.NetworkError
+import ca.kpu.visitwise.data.places.GeoPoint
 import ca.kpu.visitwise.data.repository.NearbyCareRepository
 import ca.kpu.visitwise.data.repository.NearbyCareResult
 import ca.kpu.visitwise.data.repository.NearbyPlace
@@ -36,17 +35,14 @@ sealed interface NearbyStatus {
     /** The phone could not tell where it is, for example indoors without a network location. */
     data object LocationUnavailable : NearbyStatus
 
-    /** Asking OpenStreetMap for places near the phone. */
+    /** Sorting the bundled places by distance from the phone. */
     data object Searching : NearbyStatus
 
     /** Places to show, nearest first. */
     data class Found(val places: List<NearbyPlace>) : NearbyStatus
 
-    /** No hospital, clinic or doctor's office nearby. */
+    /** The bundled list has no places. */
     data object NothingFound : NearbyStatus
-
-    /** OpenStreetMap could not be reached. */
-    data class Failed(val error: NetworkError) : NearbyStatus
 }
 
 /**
@@ -63,7 +59,7 @@ data class NearbyCareUiState(
     /** The places found, or none while there are none to show. */
     val places: List<NearbyPlace> get() = (status as? NearbyStatus.Found)?.places.orEmpty()
 
-    /** True while waiting for the location or for OpenStreetMap. */
+    /** True while waiting for the location or sorting the places. */
     val isBusy: Boolean get() = status == NearbyStatus.Locating || status == NearbyStatus.Searching
 }
 
@@ -108,7 +104,6 @@ class NearbyCareViewModel(
             val status = when (val result = repository.findNear(here)) {
                 is NearbyCareResult.Found -> NearbyStatus.Found(result.places)
                 NearbyCareResult.NothingFound -> NearbyStatus.NothingFound
-                is NearbyCareResult.Failed -> NearbyStatus.Failed(result.error)
             }
             _uiState.update { it.copy(status = status) }
         }

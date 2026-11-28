@@ -1,0 +1,1059 @@
+{
+ "source": "(c) OpenStreetMap contributors, ODbL. Built by tools/build_surrey_care.py.",
+ "osm_base": "2026-11-28T03:17:23Z",
+ "elements": [
+  {
+   "type": "node",
+   "id": 1101526475,
+   "lat": 49.1853485,
+   "lon": -122.8440333,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "10063",
+    "addr:street": "Whalley Boulevard",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Better Health Clinic",
+    "phone": "+1-604-588-9955"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1297907351,
+   "lat": 49.1983539,
+   "lon": -122.779795,
+   "tags": {
+    "addr:housenumber": "15966",
+    "addr:street": "108 Avenue",
+    "amenity": "clinic",
+    "emergency": "no",
+    "healthcare": "clinic",
+    "name": "Fraser Heights Medical Clinic",
+    "opening_hours": "Mo,We 07:30-19:00; Tu,Th 07:30-21:00; Fr 07:30-15:00; Sa 09:00-15:00; Su 09:00-16:00",
+    "phone": "+1-604-582-8820"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1735994782,
+   "lat": 49.1885648,
+   "lon": -122.846171,
+   "tags": {
+    "addr:housenumber": "10237",
+    "addr:street": "King George Boulevard",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Precision Hearing Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2465068821,
+   "lat": 49.2006965,
+   "lon": -122.9172881,
+   "tags": {
+    "addr:city": "West Vancouver",
+    "addr:housenumber": "140-1005",
+    "addr:street": "Columbia Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Columbia Square Medical & Laser Center",
+    "phone": "+1-604-553-4667"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3243673812,
+   "lat": 49.1906898,
+   "lon": -122.800431,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "10340",
+    "addr:street": "152 Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "LASIK MD",
+    "phone": "+1-604-634-5050"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4139584491,
+   "lat": 49.1851152,
+   "lon": -122.7988858,
+   "tags": {
+    "addr:housenumber": "109",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. J. T. Wang Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4139584690,
+   "lat": 49.1850342,
+   "lon": -122.799002,
+   "tags": {
+    "addr:housenumber": "105",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Surrey Hearing Care Inc"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4444725739,
+   "lat": 49.1854445,
+   "lon": -122.8473073,
+   "tags": {
+    "addr:housenumber": "10153",
+    "addr:street": "King George Boulevard",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Central City Medical Clinic",
+    "opening_hours": "Mo-Th 08:00-21:00; Fr 09:00-21:00; Sa 08:30-18:00; Su 08:30-14:30",
+    "phone": "+1-604-951-0885"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4484576410,
+   "lat": 49.1912306,
+   "lon": -122.816506,
+   "tags": {
+    "addr:housenumber": "14650",
+    "addr:street": "104 Avenue",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Guildford Medical Clinic",
+    "opening_hours": "Mo-Fr 08:00-16:00; Sa 08:00-23:00; Su off",
+    "phone": "+1-604-582-8985"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4697747464,
+   "lat": 49.0472277,
+   "lon": -122.7982412,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "15355",
+    "addr:street": "24 Avenue",
+    "healthcare": "doctor",
+    "name": "Highroads Medical Clinics",
+    "opening_hours": "Mo,We,Fr 09:00-17:00; Tu,Th 09:00-17:30; Sa off; Su 08:30-13:30; PH off"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4746263359,
+   "lat": 49.190197,
+   "lon": -122.8026713,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5118816210,
+   "lat": 49.1180964,
+   "lon": -122.8912098,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "laboratory",
+    "name": "LifeLabs"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5254539824,
+   "lat": 49.1847109,
+   "lon": -122.7989787,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "alternative",
+    "name": "Edward Acupuncture Center"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5477315257,
+   "lat": 49.1913065,
+   "lon": -122.8098755,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "14888",
+    "addr:street": "104 Avenue",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "First Canadian Medical Clinic",
+    "opening_hours": "Mo-Sa 08:30-17:00; Su off",
+    "phone": "+1-778-394-7480"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5492347923,
+   "lat": 49.1026534,
+   "lon": -122.730138,
+   "tags": {
+    "addr:city": "Surrey",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Clover Care Walk-In Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6298460844,
+   "lat": 49.18504,
+   "lon": -122.7985445,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "alternative",
+    "name": "CHI Health Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6423560875,
+   "lat": 49.1858505,
+   "lon": -122.8004996,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "alternative",
+    "name": "Acupuncture"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6832202199,
+   "lat": 49.1654689,
+   "lon": -122.8909336,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "North Delta Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6872612752,
+   "lat": 49.1156916,
+   "lon": -122.6823669,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Surlang Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6872676894,
+   "lat": 49.1190279,
+   "lon": -122.6906004,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Beyond Health & Medical Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6874896184,
+   "lat": 49.1856126,
+   "lon": -122.843515,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Alliance Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6926190015,
+   "lat": 49.1182272,
+   "lon": -122.8912042,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Delta Eye Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6929335488,
+   "lat": 49.1179332,
+   "lon": -122.8891184,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Boundary Park Medical Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7089692302,
+   "lat": 49.2122252,
+   "lon": -122.923798,
+   "tags": {
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Gemini"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7314342821,
+   "lat": 49.1399608,
+   "lon": -122.8883253,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Aventus"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7424858685,
+   "lat": 49.2011803,
+   "lon": -122.915924,
+   "tags": {
+    "addr:housenumber": "75",
+    "addr:street": "Tenth Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "10th Street MediClinic",
+    "opening_hours": "Sa-Su off"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7599281866,
+   "lat": 49.1529762,
+   "lon": -122.8901216,
+   "tags": {
+    "addr:housenumber": "8232",
+    "addr:street": "Scott Road-120 Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Travel Medicine & Vaccination Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 8045280863,
+   "lat": 49.0615782,
+   "lon": -122.8116321,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "3268",
+    "addr:street": "King George Boulevard",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Wendy G Aesthetics"
+   }
+  },
+  {
+   "type": "node",
+   "id": 8341069268,
+   "lat": 49.204171,
+   "lon": -122.9056982,
+   "tags": {
+    "addr:city": "New Westminster",
+    "addr:housenumber": "420",
+    "addr:street": "Columbia Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "ForeMed Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9115152224,
+   "lat": 49.1759521,
+   "lon": -122.8441601,
+   "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Emergency"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9335926206,
+   "lat": 49.1305168,
+   "lon": -122.8461553,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Prime Care"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9335995925,
+   "lat": 49.1266432,
+   "lon": -122.8451553,
+   "tags": {
+    "addr:housenumber": "6830",
+    "addr:street": "King George Boulevard",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Urgent And Primary Care Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9339484021,
+   "lat": 49.1965116,
+   "lon": -122.8455927,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Valley Oak Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9538946731,
+   "lat": 49.1034674,
+   "lon": -122.798748,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "healthcare": "doctor",
+    "name": "BC Lasik Laser & Cosmetic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9538946739,
+   "lat": 49.1035276,
+   "lon": -122.7992242,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr S. Gharbi Internal Medicine & Cardiac Lab"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9538946740,
+   "lat": 49.1034685,
+   "lon": -122.7986968,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "healthcare": "doctor",
+    "name": "Fraser Valley Cataract & Laser Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9538946743,
+   "lat": 49.1035244,
+   "lon": -122.798714,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "WELL Health - Colebrook Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9587015849,
+   "lat": 49.1034029,
+   "lon": -122.7993734,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. Joseph King"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9587015850,
+   "lat": 49.1034029,
+   "lon": -122.7991933,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. Timothy Ekhlassi"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9587015851,
+   "lat": 49.103403,
+   "lon": -122.7992492,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. Darren Payne"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9587015852,
+   "lat": 49.1034025,
+   "lon": -122.7990569,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "optometrist",
+    "name": "Dr. Aaron Chiam"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9587015853,
+   "lat": 49.1034029,
+   "lon": -122.7993102,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. Karen Moosbrugger"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9587015854,
+   "lat": 49.1034026,
+   "lon": -122.799124,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "optometrist",
+    "name": "Dr. Kulvir Dhaliwal"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9587015855,
+   "lat": 49.1034031,
+   "lon": -122.7994298,
+   "tags": {
+    "addr:housenumber": "15230",
+    "addr:street": "Highway 10",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. Gabriel Chu"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9879892717,
+   "lat": 49.1672554,
+   "lon": -122.799823,
+   "tags": {
+    "addr:street": "152 Street",
+    "amenity": "clinic",
+    "healthcare": "laboratory",
+    "name": "LifeLabs",
+    "phone": "+1 800-431-7206"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9901275413,
+   "lat": 49.1912159,
+   "lon": -122.843963,
+   "tags": {
+    "addr:housenumber": "10362",
+    "addr:street": "King George Boulevard",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Surrey Options for Sexual Health Clinic",
+    "opening_hours": "Tu 18:00-20:00",
+    "phone": "+1-604-731-4252"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9983036512,
+   "lat": 49.2021101,
+   "lon": -122.9102621,
+   "tags": {
+    "addr:housenumber": "711",
+    "addr:street": "Columbia Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Polo Health + Longevity Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9998752592,
+   "lat": 49.2121777,
+   "lon": -122.920193,
+   "tags": {
+    "addr:housenumber": "609",
+    "addr:street": "Belmont Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Belmont Medical Clinic",
+    "opening_hours": "Mo-Fr 09:00-17:30; Sa 10:00-13:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9998891479,
+   "lat": 49.2123908,
+   "lon": -122.9188202,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Care Point"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10074647431,
+   "lat": 49.2124812,
+   "lon": -122.9189259,
+   "tags": {
+    "healthcare": "clinic",
+    "name": "Health Land Wellness"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10088057158,
+   "lat": 49.2130543,
+   "lon": -122.9220596,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Fraser Health Kidney Dialysis"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10088078052,
+   "lat": 49.2123104,
+   "lon": -122.923329,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "West Coast Medical Imaging"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10125469834,
+   "lat": 49.2123972,
+   "lon": -122.9232344,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Vision Loss Rehabilitation Canada"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10125469838,
+   "lat": 49.2125243,
+   "lon": -122.9220349,
+   "tags": {
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "New Westminster Family Practice",
+    "opening_hours": "Mo-Fr 09:00-16:30"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10125469840,
+   "lat": 49.2127332,
+   "lon": -122.921637,
+   "tags": {
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. Eric Pugash"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10125469844,
+   "lat": 49.2128747,
+   "lon": -122.9213599,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Royal City Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10208592233,
+   "lat": 49.1153176,
+   "lon": -122.6792217,
+   "tags": {
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Willowbrook Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10210437998,
+   "lat": 49.2128863,
+   "lon": -122.919558,
+   "tags": {
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Retina Surgical Associates"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10675391897,
+   "lat": 49.1779115,
+   "lon": -122.8436819,
+   "tags": {
+    "addr:housenumber": "9645",
+    "addr:street": "137 Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Pentland's Prosthetics & Orthotics"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10754920945,
+   "lat": 49.2012366,
+   "lon": -122.9172888,
+   "tags": {
+    "addr:housenumber": "88",
+    "addr:street": "Tenth Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Nurse Next Door"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10816950888,
+   "lat": 49.177493,
+   "lon": -122.867374,
+   "tags": {
+    "addr:housenumber": "12811",
+    "addr:street": "96 Avenue",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Dr. Harinder Jassal",
+    "phone": "+1-604-588-7976"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10856709915,
+   "lat": 49.0452014,
+   "lon": -122.789853,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "2388",
+    "addr:street": "156 Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Shifa Medical Clinic",
+    "opening_hours": "Mo-Fr 09:00-18:00; Sa 09:00-15:00",
+    "phone": "+1-778-369-1420"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11090801350,
+   "lat": 49.1918167,
+   "lon": -122.8220873,
+   "tags": {
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Valley Surgery Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11150015532,
+   "lat": 49.1185923,
+   "lon": -122.7113112,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "18438",
+    "addr:street": "64 Avenue",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Cloverhill Medical Clinic",
+    "opening_hours": "Mo-Fr 09:00-17:00",
+    "phone": "+1-604-372-3386"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11530209415,
+   "lat": 49.1357634,
+   "lon": -122.8425498,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Medical Clinic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11562593424,
+   "lat": 49.1356698,
+   "lon": -122.843059,
+   "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Surrey Weight Loss Clinic",
+    "phone": "+1-604-560-8612"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11582739857,
+   "lat": 49.184622,
+   "lon": -122.844337,
+   "tags": {
+    "addr:housenumber": "13637",
+    "addr:street": "100 Avenue",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Gold Medal Health Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11583472478,
+   "lat": 49.1855555,
+   "lon": -122.843783,
+   "tags": {
+    "addr:housenumber": "10075",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Surrey Women's Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11699277096,
+   "lat": 49.2025445,
+   "lon": -122.9094218,
+   "tags": {
+    "addr:housenumber": "661",
+    "addr:street": "Columbia Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "New Westminster Health, Beauty & Technology Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11722103414,
+   "lat": 49.2031288,
+   "lon": -122.907319,
+   "tags": {
+    "addr:housenumber": "552",
+    "addr:street": "Columbia Street",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Dr. Tanya Elez"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11722110594,
+   "lat": 49.2031962,
+   "lon": -122.9074338,
+   "tags": {
+    "addr:housenumber": "552",
+    "addr:street": "Columbia Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Basic Health & Wellness"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11722126987,
+   "lat": 49.2031398,
+   "lon": -122.9074457,
+   "tags": {
+    "addr:housenumber": "552",
+    "addr:street": "Columbia Street",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Michelle Srdanovic"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11751725946,
+   "lat": 49.0441865,
+   "lon": -122.7763502,
+   "tags": {
+    "amenity": "clinic",
+    "contact:phone": "+1-778-358-5323",
+    "healthcare": "clinic",
+    "name": "Mercy Medical Clinic",
+    "opening_hours": "Mo-Fr 09:00-18:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12001758761,
+   "lat": 49.2014445,
+   "lon": -122.9107169,
+   "tags": {
+    "addr:housenumber": "756",
+    "addr:street": "Columbia Street",
+    "amenity": "doctors",
+    "healthcare": "doctor",
+    "name": "Columbia Integrated Health Centre",
+    "phone": "+1 778 397 3979"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12001840657,
+   "lat": 49.2015489,
+   "lon": -122.9102745,
+   "tags": {
+    "addr:housenumber": "18",
+    "addr:street": "Begbie Street",
+    "amenity": "clinic",
+    "name": "Grace Laser Skin Care"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12455310384,
+   "lat": 49.1778183,
+   "lon": -122.8425589,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "9639",
+    "addr:street": "137A Street",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Surrey-Whalley Urgent Primary Care Centre"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13131720802,
+   "lat": 49.1365611,
+   "lon": -122.8435754,
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "7380",
+    "addr:street": "King George Boulevard",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Passport Health Surrey Travel Clinic"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 1280789,
+   "center": {
+    "lat": 49.1762543,
+    "lon": -122.842832
+   },
+   "tags": {
+    "addr:city": "Surrey",
+    "addr:housenumber": "13750",
+    "addr:street": "96 Avenue",
+    "amenity": "hospital",
+    "emergency": "yes",
+    "healthcare": "hospital",
+    "name": "Surrey Memorial Hospital",
+    "opening_hours": "24/7",
+    "phone": "+1-604-581-2211"
+   }
+  },
+  {
+   "type": "way",
+   "id": 138669627,
+   "center": {
+    "lat": 49.1793816,
+    "lon": -122.8331654
+   },
+   "tags": {
+    "addr:housenumber": "9750",
+    "addr:street": "140 Street",
+    "healthcare": "clinic",
+    "name": "Jim Pattison Outpatient Care and Surgery Centre",
+    "opening_hours": "Mo-Fr 07:00-20:00; Sa-Su,PH 09:00-17:00",
+    "phone": "+1-604-582-4550"
+   }
+  },
+  {
+   "type": "way",
+   "id": 293245234,
+   "center": {
+    "lat": 49.0304427,
+    "lon": -122.7940191
+   },
+   "tags": {
+    "addr:housenumber": "15455",
+    "addr:street": "Vine Avenue",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Fraser Health - Diabetes Health Centre"
+   }
+  },
+  {
+   "type": "way",
+   "id": 476150022,
+   "center": {
+    "lat": 49.0301701,
+    "lon": -122.7923172
+   },
+   "tags": {
+    "addr:housenumber": "15521",
+    "addr:street": "Russell Avenue",
+    "amenity": "hospital",
+    "emergency": "yes",
+    "healthcare": "hospital",
+    "name": "Peace Arch Hospital",
+    "opening_hours": "24/7",
+    "phone": "+1-604-531-5512"
+   }
+  },
+  {
+   "type": "way",
+   "id": 550226023,
+   "center": {
+    "lat": 49.1235774,
+    "lon": -122.8184515
+   },
+   "tags": {
+    "addr:housenumber": "14577",
+    "addr:street": "66 Avenue",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Surrey 66 COVID-19 Testing and Immunization Centre"
+   }
+  }
+ ]
+}

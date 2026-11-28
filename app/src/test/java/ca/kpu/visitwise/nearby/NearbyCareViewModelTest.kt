@@ -1,10 +1,8 @@
 package ca.kpu.visitwise.nearby
 
 import ca.kpu.visitwise.core.MainDispatcherRule
-import ca.kpu.visitwise.data.remote.FakeOverpassApi
-import ca.kpu.visitwise.data.remote.GeoPoint
-import ca.kpu.visitwise.data.remote.NetworkError
-import ca.kpu.visitwise.data.remote.overpassNodes
+import ca.kpu.visitwise.data.places.GeoPoint
+import ca.kpu.visitwise.data.places.placesJson
 import ca.kpu.visitwise.data.repository.NearbyCareRepository
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -12,7 +10,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.net.SocketTimeoutException
 
 /** Checks the Find care nearby screen from opening to picking a place. */
 class NearbyCareViewModelTest {
@@ -21,22 +18,29 @@ class NearbyCareViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val location = FakeLocationSource()
-    private val overpass = FakeOverpassApi()
-    private val viewModel =
-        NearbyCareViewModel(location, NearbyCareRepository(listOf(overpass), retryDelayMillis = 0))
+    /** The bundled list the repository reads, and how many times it read it. */
+    private var places = placesJson()
+    private var reads = 0
+    private val viewModel = NearbyCareViewModel(
+        location,
+        NearbyCareRepository {
+            reads++
+            places
+        },
+    )
 
     private val here = GeoPoint(49.132, -122.871)
 
     @Test
     fun startsWithoutAsking() {
         assertEquals(NearbyStatus.NotStarted, viewModel.uiState.value.status)
-        assertTrue(overpass.asked.isEmpty())
+        assertEquals(0, reads)
     }
 
     @Test
     fun found_listsPlacesNearestFirst_andRemembersWhereThePhoneIs() {
         location.answer.complete(here)
-        overpass.json = overpassNodes(Triple("Far", 49.150, -122.871), Triple("Near", 49.133, -122.871))
+        places = placesJson(Triple("Far", 49.150, -122.871), Triple("Near", 49.133, -122.871))
 
         viewModel.findNearby()
 
@@ -54,7 +58,7 @@ class NearbyCareViewModelTest {
         location.answer.complete(here)
 
         assertEquals(NearbyStatus.NothingFound, viewModel.uiState.value.status)
-        assertEquals(1, overpass.asked.size)
+        assertEquals(1, reads)
     }
 
     @Test
@@ -64,7 +68,7 @@ class NearbyCareViewModelTest {
         viewModel.findNearby()
 
         assertEquals(NearbyStatus.LocationOff, viewModel.uiState.value.status)
-        assertTrue(overpass.asked.isEmpty())
+        assertEquals(0, reads)
     }
 
     @Test
@@ -74,18 +78,17 @@ class NearbyCareViewModelTest {
         viewModel.findNearby()
 
         assertEquals(NearbyStatus.LocationUnavailable, viewModel.uiState.value.status)
-        assertTrue(overpass.asked.isEmpty())
+        assertEquals(0, reads)
     }
 
     @Test
-    fun offline_showsWhy_andTryAgainSearchesAgain() {
-        location.answer.complete(here)
-        overpass.failure = SocketTimeoutException()
+    fun tryAgain_findsThePhoneAgain() {
+        location.answer.complete(null)
         viewModel.findNearby()
-        assertEquals(NearbyStatus.Failed(NetworkError.TIMEOUT), viewModel.uiState.value.status)
+        assertEquals(NearbyStatus.LocationUnavailable, viewModel.uiState.value.status)
 
-        overpass.failure = null
-        overpass.json = overpassNodes(Triple("Clinic", 49.133, -122.871))
+        location.answer = CompletableDeferred(here)
+        places = placesJson(Triple("Clinic", 49.133, -122.871))
         viewModel.findNearby()
 
         assertEquals(listOf("Clinic"), viewModel.uiState.value.places.map { it.place.name })
@@ -99,13 +102,13 @@ class NearbyCareViewModelTest {
         location.answer.complete(here)
 
         assertEquals(NearbyStatus.NeedsPermission, viewModel.uiState.value.status)
-        assertTrue(overpass.asked.isEmpty())
+        assertEquals(0, reads)
     }
 
     @Test
     fun select_picksAListedPlace_andIgnoresUnknownOnes() {
         location.answer.complete(here)
-        overpass.json = overpassNodes(Triple("Clinic", 49.133, -122.871))
+        places = placesJson(Triple("Clinic", 49.133, -122.871))
         viewModel.findNearby()
 
         viewModel.select("node/1")
@@ -121,7 +124,7 @@ class NearbyCareViewModelTest {
     @Test
     fun newSearch_clearsTheSelection() {
         location.answer.complete(here)
-        overpass.json = overpassNodes(Triple("Clinic", 49.133, -122.871))
+        places = placesJson(Triple("Clinic", 49.133, -122.871))
         viewModel.findNearby()
         viewModel.select("node/1")
 
@@ -137,7 +140,7 @@ class NearbyCareViewModelTest {
  */
 class FakeLocationSource : LocationSource {
     var isOn = true
-    val answer = CompletableDeferred<GeoPoint?>()
+    var answer = CompletableDeferred<GeoPoint?>()
 
     override fun isLocationOn(): Boolean = isOn
 
