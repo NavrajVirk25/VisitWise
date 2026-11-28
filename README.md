@@ -103,7 +103,7 @@ app/src/main/java/ca/kpu/visitwise/
 | B: Medications | TBD | Medications, Home |
 | C: Data and tracking | TBD | Health Log, Prepare Next Visit, Settings |
 
-Team: Navraj Singh, Naman, Aman.
+Team: Navraj Singh, Naman Bhandari, Amandeep Sura.
 
 ## Data sources
 
