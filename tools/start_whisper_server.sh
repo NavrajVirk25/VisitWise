@@ -3,7 +3,7 @@
 # Leave it running while you use the app; stop it with Ctrl+C.
 #
 # One-time setup (Mac with Homebrew):
-#   brew install whisper-cpp
+#   brew install whisper.cpp
 #   mkdir -p "$HOME/Library/Application Support/whisper.cpp"
 #   curl -L -o "$HOME/Library/Application Support/whisper.cpp/ggml-large-v3-turbo-q5_0.bin" \
 #     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin

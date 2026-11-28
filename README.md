@@ -16,8 +16,8 @@ The AI explains and organizes; it never diagnoses.
 
 | Tier | Features | Status |
 | --- | --- | --- |
-| Must | 7 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Done |
-| Should | **Done:** live transcription with a Doctor / Patient toggle and paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations. **Still to do:** trend charts; dose reminders; app lock (fingerprint, face or phone PIN). Unit tests grow with each feature | In progress |
+| Must | 13 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Done |
+| Should | **Done:** one-tap live transcription (the AI works out who is speaking) with a paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations. **Still to do:** trend charts; dose reminders; app lock (fingerprint, face or phone PIN) | In progress |
 | Could | AI-suggested questions; one-page PDF summary for the doctor; dark theme | Planned if time allows |
 
 ## Screens
@@ -75,13 +75,18 @@ app/src/main/java/ca/kpu/visitwise/
    - `local.properties` is ignored by Git, so these settings stay on your computer.
 6. **Set up Whisper** (live transcription; optional but much more accurate than the phone's own recognizer, especially on the emulator). Install it once:
    ```
-   brew install whisper-cpp
+   brew install whisper.cpp
    mkdir -p "$HOME/Library/Application Support/whisper.cpp"
    curl -L -o "$HOME/Library/Application Support/whisper.cpp/ggml-large-v3-turbo-q5_0.bin" \
      https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
    ```
    Then, whenever you test recording, run `tools/start_whisper_server.sh` and leave it running. Record Visit uses Whisper when it is running and falls back to the phone's recognizer when it is not. For a real phone, run `adb reverse tcp:8178 tcp:8178` and add `whisper.url=http://127.0.0.1:8178/` to `local.properties`.
 7. **Sync Gradle** and **Run** the `app` configuration. In debug builds, **Profile → gear → Load demo data** gives a fictional patient with a visit transcript to summarize.
+
+## Tests
+
+- **524 unit tests** (`./gradlew testDebugUnitTest`): pure logic and ViewModels with fake repositories.
+- **58 instrumented tests** (in `app/src/androidTest`, run on an emulator): Room DAOs, repositories and migrations on in-memory databases, the bundled drug database, and screen checks.
 
 ## Team workflow
 
@@ -109,4 +114,4 @@ Team: Navraj Singh, Naman, Aman.
 
 ## Disclaimer
 
-VisitWise is a student project. It is not a medical device and does not give medical advice. All testing uses fictional conversations; no real patient data is used. AI summaries come from a model on the user's own computer, with names and numbers removed from the transcript first; a real release would need the model on the phone itself or a secure server, since patients will not run Ollama.
+VisitWise is a student project. It is not a medical device and does not give medical advice. All testing uses fictional conversations; no real patient data is used. AI summaries come from a model on the user's own computer, with names, contact details and ID numbers removed from the transcript first; a real release would need the model on the phone itself or a secure server, since patients will not run Ollama.
