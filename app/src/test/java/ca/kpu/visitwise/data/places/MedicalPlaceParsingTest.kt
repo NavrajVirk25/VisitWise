@@ -1,13 +1,12 @@
-package ca.kpu.visitwise.data.remote
+package ca.kpu.visitwise.data.places
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Locale
 
-/** Checks how Overpass answers become places, and how the query is written. */
+/** Checks how the bundled OpenStreetMap list becomes places. */
 class OverpassParsingTest {
 
     @Test
@@ -94,25 +93,5 @@ class OverpassParsingTest {
     fun unexpectedAnswer_givesNoPlaces() {
         assertTrue(parseMedicalPlaces("""{"version":0.6}""").isEmpty())
         assertTrue(parseMedicalPlaces("[]").isEmpty())
-    }
-
-    @Test(expected = OverpassBusyException::class)
-    fun searchThatDidNotRun_isBusy_notEmpty() {
-        parseMedicalPlaces("""{"elements":[],"remark":"runtime error: open64: 0 Success /osm3s_v0.7.62_osm_base Dispatcher_Client::request_read_and_idx::rate_limited"}""")
-    }
-
-    @Test
-    fun query_writesNumbersWithAPoint_inAnyLanguage() {
-        val before = Locale.getDefault()
-        try {
-            // French writes 49,1 for 49.1, which Overpass would not understand.
-            Locale.setDefault(Locale.FRANCE)
-
-            val query = nearbyCareQuery(GeoPoint(49.1, -122.8), 5_000)
-
-            assertTrue(query, query.contains("around:5000,49.10000,-122.80000"))
-        } finally {
-            Locale.setDefault(before)
-        }
     }
 }

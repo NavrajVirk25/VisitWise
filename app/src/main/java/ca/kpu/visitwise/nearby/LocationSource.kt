@@ -11,7 +11,7 @@ import android.os.CancellationSignal
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
-import ca.kpu.visitwise.data.remote.GeoPoint
+import ca.kpu.visitwise.data.places.GeoPoint
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope

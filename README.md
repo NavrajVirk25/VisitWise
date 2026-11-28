@@ -15,7 +15,7 @@ The AI explains and organizes; it never diagnoses.
 | Tier | Features | Status |
 | --- | --- | --- |
 | Must | 13 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Done |
-| Should | **Done:** one-tap live transcription (the AI works out who is speaking) with a paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations; **Find care nearby** (hospitals, clinics and doctors' offices on a map, with directions and call buttons). **Still to do:** trend charts; dose reminders; app lock (fingerprint, face or phone PIN) | In progress |
+| Should | **Done:** one-tap live transcription (the AI works out who is speaking) with a paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations; **Find care nearby** (Surrey's hospitals, clinics and doctors' offices on a map, nearest first, with directions and call buttons). **Still to do:** trend charts; dose reminders; app lock (fingerprint, face or phone PIN) | In progress |
 | Could | AI-suggested questions; one-page PDF summary for the doctor; dark theme | Planned if time allows |
 
 ## Screens
@@ -50,7 +50,8 @@ app/src/main/java/ca/kpu/visitwise/
 ├── healthinfo/    About this medicine / Look up a word (MedlinePlus)
 ├── nearby/        Find care nearby: map and list of medical centres, phone location
 ├── data/          Room tables and DAOs (local/), bundled drug list (drugs/),
-│                  Health Canada, MedlinePlus and Overpass clients (remote/), repositories (repository/)
+│                  medical centres for the map (places/), Health Canada and MedlinePlus clients
+│                  (remote/), repositories (repository/)
 ├── demo/          Fictional demo patient, loaded from Settings in debug builds
 ├── core/          Shared helpers (toolbar, bottom bar navigation, edge-to-edge insets)
 ├── AppContainer.kt
@@ -109,7 +110,7 @@ Team: Navraj Singh, Naman Bhandari, Amandeep Sura.
 
 - [Health Canada Drug Product Database](https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database.html): API and data extract, used under Health Canada's terms and conditions. The marketed human drugs from the extract are bundled as `app/src/main/assets/databases/drugs.db`; the online API is only asked about medicines missing from it. To refresh the bundled list, run `python3 tools/build_drug_database.py` and raise the `DrugDatabase` version.
 - [MedlinePlus](https://medlineplus.gov/) (U.S. National Library of Medicine): plain-language drug information (MedlinePlus Connect) and health topic explanations.
-- [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL): hospitals, clinics and doctors' offices for Find care nearby, searched through the [Overpass API](https://overpass-api.de/). Only the phone's location rounded to about 100 m is sent.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL): hospitals, clinics and doctors' offices in and around Surrey for Find care nearby, downloaded through the [Overpass API](https://overpass-api.de/) and bundled as `app/src/main/assets/nearby/surrey_care.json`. The phone sorts them by distance itself, so the patient's location is never sent. To refresh the list, run `python3 tools/build_surrey_care.py`.
 - [OpenFreeMap](https://openfreemap.org/) (OpenMapTiles schema, OpenStreetMap data): the map drawn on Find care nearby, by [MapLibre Android](https://maplibre.org/) (BSD licence). No API key or account.
 - [whisper.cpp](https://github.com/ggml-org/whisper.cpp) with OpenAI's Whisper large-v3-turbo model (MIT licence): live transcription, run locally on the developer's computer.
 - [Ollama](https://ollama.com) with [Qwen2.5 7B](https://ollama.com/library/qwen2.5) (Alibaba Cloud, Apache 2.0 licence): visit summaries, run locally on the developer's computer.

@@ -535,22 +535,19 @@
     <!-- Shown on the map. OpenStreetMap's licence requires it to be visible. -->
     <string name="nearby_map_attribution">© OpenStreetMap contributors</string>
     <string name="nearby_locating">Finding where you are…</string>
-    <string name="nearby_searching">Looking for medical centres near you…</string>
+    <string name="nearby_searching">Sorting medical centres by distance…</string>
     <string name="nearby_needs_permission">VisitWise needs your location to find hospitals, clinics and doctors\' offices near you. An approximate location is enough.</string>
     <string name="nearby_allow_location">Allow location</string>
     <string name="nearby_permission_settings">Location access is turned off for VisitWise.</string>
     <string name="nearby_location_off">Location is turned off on this phone. Turn it on to find care near you.</string>
     <string name="nearby_turn_on_location">Turn on location</string>
     <string name="nearby_location_unavailable">Couldn\'t find where you are. Try again, or move closer to a window.</string>
-    <!-- %1$d = search radius in kilometres. -->
-    <string name="nearby_nothing_found">No hospitals, clinics or doctors\' offices were found within %1$d km.</string>
-    <!-- %1$s = what went wrong, e.g. "No internet connection." -->
-    <string name="nearby_failed">Couldn\'t look for places nearby. %1$s</string>
+    <string name="nearby_nothing_found">No medical centres are listed yet.</string>
     <string name="nearby_try_again">Try again</string>
-    <!-- %2$d = search radius in kilometres. -->
+    <!-- The list covers Surrey, BC only for now (see tools/build_surrey_care.py). -->
     <plurals name="nearby_found">
-        <item quantity="one">%1$d place within %2$d km. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>
-        <item quantity="other">%1$d places within %2$d km, nearest first. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>
+        <item quantity="one">%1$d medical centre in Surrey, BC. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>
+        <item quantity="other">%1$d medical centres in Surrey, BC, nearest first. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>
     </plurals>
     <string name="nearby_kind_hospital">Hospital</string>
     <string name="nearby_kind_clinic">Clinic</string>
@@ -609,7 +606,7 @@
 
     <!-- Settings: privacy -->
     <string name="settings_privacy_title">Privacy</string>
-    <string name="settings_privacy_text">Your data is saved on this phone only and is excluded from cloud backup. Medicine searches go to Health Canada, and words and medicine ingredients you look up go to MedlinePlus. For transcription, speech goes to Whisper on your own computer, or, if Whisper isn\'t running, to Android\'s speech service, which may process it online. AI summaries are written by Ollama on your own computer, after names, contact details and ID numbers are taken out of the transcript; nothing goes to an online AI service. To find care nearby, your location, rounded to about 100 m, goes to OpenStreetMap\'s Overpass service, and the map is loaded from OpenFreeMap.</string>
+    <string name="settings_privacy_text">Your data is saved on this phone only and is excluded from cloud backup. Medicine searches go to Health Canada, and words and medicine ingredients you look up go to MedlinePlus. For transcription, speech goes to Whisper on your own computer, or, if Whisper isn\'t running, to Android\'s speech service, which may process it online. AI summaries are written by Ollama on your own computer, after names, contact details and ID numbers are taken out of the transcript; nothing goes to an online AI service. To find care nearby, your location stays on the phone: the medical centres are listed in the app, and only the map itself is loaded from OpenFreeMap.</string>
 
     <!-- Profile: remove data. VisitWise has no accounts, so this takes the place of logging out:
          it wipes everything entered on this phone. -->

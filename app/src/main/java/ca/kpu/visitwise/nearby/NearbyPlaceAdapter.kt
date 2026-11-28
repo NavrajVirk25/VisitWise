@@ -9,8 +9,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import ca.kpu.visitwise.R
-import ca.kpu.visitwise.data.remote.CareKind
-import ca.kpu.visitwise.data.remote.MedicalPlace
+import ca.kpu.visitwise.data.places.CareKind
+import ca.kpu.visitwise.data.places.MedicalPlace
 import ca.kpu.visitwise.data.repository.NearbyPlace
 import ca.kpu.visitwise.databinding.ItemNearbyPlaceBinding
 import com.google.android.material.color.MaterialColors

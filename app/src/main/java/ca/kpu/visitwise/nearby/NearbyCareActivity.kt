@@ -22,12 +22,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import ca.kpu.visitwise.R
 import ca.kpu.visitwise.core.applySystemBarInsetsExceptTop
 import ca.kpu.visitwise.core.enableLightEdgeToEdge
-import ca.kpu.visitwise.core.networkErrorText
 import ca.kpu.visitwise.core.openAppSettings
 import ca.kpu.visitwise.core.setUpToolbar
-import ca.kpu.visitwise.data.remote.GeoPoint
-import ca.kpu.visitwise.data.remote.MedicalPlace
-import ca.kpu.visitwise.data.repository.NearbyCareRepository
+import ca.kpu.visitwise.data.places.GeoPoint
+import ca.kpu.visitwise.data.places.MedicalPlace
 import ca.kpu.visitwise.data.repository.NearbyPlace
 import ca.kpu.visitwise.databinding.ActivityNearbyCareBinding
 import com.google.android.material.color.MaterialColors
@@ -52,9 +50,9 @@ import org.maplibre.geojson.Point
 import java.util.Locale
 
 /**
- * Find care nearby: hospitals, clinics and doctors' offices around the phone, from
- * OpenStreetMap, on a map and in a list nearest first. Each place has buttons to get directions
- * (in the phone's maps app) and, when the map has a number, to call it.
+ * Find care nearby: hospitals, clinics and doctors' offices in Surrey, BC (from OpenStreetMap,
+ * bundled with the app), on a map and in a list nearest to the phone first. Each place has
+ * buttons to get directions (in the phone's maps app) and, when the map has a number, to call it.
  *
  * The map is drawn by MapLibre with OpenFreeMap's free map style, so no API key is needed.
  */
@@ -223,21 +221,16 @@ class NearbyCareActivity : AppCompatActivity() {
         NearbyStatus.LocationOff -> getString(R.string.nearby_location_off)
         NearbyStatus.LocationUnavailable -> getString(R.string.nearby_location_unavailable)
         NearbyStatus.Searching -> getString(R.string.nearby_searching)
-        is NearbyStatus.Found -> resources.getQuantityString(
-            R.plurals.nearby_found,
-            status.places.size,
-            status.places.size,
-            SEARCH_RADIUS_KM,
-        )
-        NearbyStatus.NothingFound -> getString(R.string.nearby_nothing_found, SEARCH_RADIUS_KM)
-        is NearbyStatus.Failed -> getString(R.string.nearby_failed, getString(networkErrorText(status.error)))
+        is NearbyStatus.Found ->
+            resources.getQuantityString(R.plurals.nearby_found, status.places.size, status.places.size)
+        NearbyStatus.NothingFound -> getString(R.string.nearby_nothing_found)
     }
 
     /** The button's label, or null when there is nothing for the patient to do. */
     private fun actionText(status: NearbyStatus): Int? = when (status) {
         NearbyStatus.NeedsPermission -> R.string.nearby_allow_location
         NearbyStatus.LocationOff -> R.string.nearby_turn_on_location
-        NearbyStatus.LocationUnavailable, is NearbyStatus.Failed -> R.string.nearby_try_again
+        NearbyStatus.LocationUnavailable -> R.string.nearby_try_again
         else -> null
     }
 
@@ -392,9 +385,6 @@ class NearbyCareActivity : AppCompatActivity() {
 
         /** OpenFreeMap's free map style, made for MapLibre and needing no API key. */
         const val MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
-
-        /** The search radius in whole kilometres, for the status text. */
-        const val SEARCH_RADIUS_KM = NearbyCareRepository.SEARCH_RADIUS_METRES / 1_000
 
         /** Before the phone's location is known, the map shows Canada. */
         val CANADA = LatLng(56.0, -96.0)
