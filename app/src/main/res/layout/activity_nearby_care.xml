@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Find care nearby: a map of hospitals, clinics and doctors' offices around the phone, with
+     the same places listed below it. The list is the accessible way through: everything the map
+     shows is also in the list, so TalkBack users never need the map. -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".nearby.NearbyCareActivity">
+
+    <include
+        android:id="@+id/app_bar"
+        layout="@layout/include_toolbar" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <!-- The map. NearbyCareActivity hides MapLibre's logo; the "i" button in the corner
+             lists every source the map draws on, and the line in the other corner gives
+             OpenStreetMap the visible credit its licence asks for. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <org.maplibre.android.maps.MapView
+                android:id="@+id/map_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/nearby_map_description" />
+
+            <TextView
+                android:id="@+id/text_map_attribution"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:background="@color/surface"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="@dimen/spacing_xsmall"
+                android:text="@string/nearby_map_attribution"
+                android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+                android:textColor="@color/text_secondary" />
+
+        </FrameLayout>
+
+        <!-- Always shown: a map of clinics must never stand in for calling 911. The icon and
+             text carry the meaning, not just the colour. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/warning_container"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/min_touch_target"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/spacing_medium"
+            tools:ignore="UseCompoundDrawables">
+
+            <ImageView
+                android:layout_width="@dimen/icon_size_small"
+                android:layout_height="@dimen/icon_size_small"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_warning"
+                app:tint="@color/on_warning" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_small"
+                android:layout_weight="1"
+                android:text="@string/nearby_emergency"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="@color/on_warning" />
+
+        </LinearLayout>
+
+        <!-- The status and the list. The ConstraintLayout centres them and caps their width
+             on tablets and in landscape, like every other list. -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1.2">
+
+            <!-- What the screen is doing, or why nothing is listed. The live region makes
+                 TalkBack read it out as the search moves on. -->
+            <LinearLayout
+                android:id="@+id/group_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/spacing_medium"
+                android:paddingTop="@dimen/spacing_small"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/list_max_width">
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress"
+                    style="@style/Widget.VisitWise.LinearProgressIndicator"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_small"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/text_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="@string/nearby_locating" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_action"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                    android:visibility="gone"
+                    tools:text="@string/nearby_allow_location"
+                    tools:visibility="visible" />
+
+            </LinearLayout>
+
+            <!-- Named scroll_content so the shared app bar lifts when the list scrolls. -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scroll_content"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:clipToPadding="false"
+                android:paddingHorizontal="@dimen/spacing_medium"
+                android:paddingBottom="@dimen/spacing_medium"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/group_status"
+                app:layout_constraintWidth_max="@dimen/list_max_width"
+                tools:listitem="@layout/item_nearby_place" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </LinearLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

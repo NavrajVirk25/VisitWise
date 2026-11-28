@@ -35,6 +35,7 @@ import ca.kpu.visitwise.medications.MedicationsActivity
 import ca.kpu.visitwise.medications.TodayDose
 import ca.kpu.visitwise.medications.readableIngredientName
 import ca.kpu.visitwise.medications.showDoseChangeSnackbar
+import ca.kpu.visitwise.nearby.NearbyCareActivity
 import ca.kpu.visitwise.tracking.HealthLogActivity
 import ca.kpu.visitwise.tracking.PrepareVisitActivity
 import ca.kpu.visitwise.visits.RecordVisitActivity
@@ -294,6 +295,12 @@ class HomeActivity : AppCompatActivity() {
             R.string.health_log_title,
             R.drawable.ic_show_chart,
             HealthLogActivity::class.java,
+        )
+        bindTile(
+            binding.tileNearby,
+            R.string.home_tile_nearby,
+            R.drawable.ic_local_hospital,
+            NearbyCareActivity::class.java,
         )
     }
 

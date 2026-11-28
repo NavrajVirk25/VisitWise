@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One hospital, clinic or doctor's office on the Find care nearby screen. Tapping the card
+     shows the place on the map; NearbyPlaceAdapter fills it in and outlines the selected one. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VisitWise.Card.Outlined"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/spacing_small"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_medium">
+
+        <TextView
+            android:id="@+id/text_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Surrey Memorial Hospital" />
+
+        <TextView
+            android:id="@+id/text_kind_distance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xsmall"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Hospital · 1.2 km" />
+
+        <!-- Hospitals with an emergency department only. -->
+        <TextView
+            android:id="@+id/text_emergency"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xsmall"
+            android:text="@string/nearby_emergency_department"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorPrimary"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/text_address"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xsmall"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="13750 96 Avenue, Surrey" />
+
+        <TextView
+            android:id="@+id/text_hours"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xsmall"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Hours: 24/7" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <!-- Only when the map has a phone number. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_call"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/min_touch_target"
+                android:text="@string/nearby_call"
+                android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                app:icon="@drawable/ic_call" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_directions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_small"
+                android:minHeight="@dimen/min_touch_target"
+                android:text="@string/nearby_directions"
+                android:textAppearance="@style/TextAppearance.VisitWise.Button"
+                app:icon="@drawable/ic_directions" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

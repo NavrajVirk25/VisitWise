@@ -43,13 +43,23 @@ fun networkErrorFor(error: Throwable): NetworkError = when (error) {
     is SSLException -> NetworkError.SECURE_CONNECTION
     is SocketTimeoutException -> NetworkError.TIMEOUT
     is UnknownHostException, is ConnectException -> NetworkError.NO_CONNECTION
-    is HttpException -> if (error.code() >= SERVER_ERROR) NetworkError.SERVICE_DOWN else NetworkError.UNEXPECTED
+    // 429 means the server is too busy for this app right now (Overpass sends it when many
+    // people use it at once), which the patient can treat like a server that is down.
+    is HttpException ->
+        if (error.code() >= SERVER_ERROR || error.code() == TOO_MANY_REQUESTS) {
+            NetworkError.SERVICE_DOWN
+        } else {
+            NetworkError.UNEXPECTED
+        }
     is IOException -> NetworkError.NO_CONNECTION
     else -> NetworkError.UNEXPECTED
 }
 
 /** HTTP status codes from 500 up mean the server itself failed. */
 private const val SERVER_ERROR = 500
+
+/** HTTP status code for "too many requests". */
+private const val TOO_MANY_REQUESTS = 429
 
 /**
  * The single HTTP client every online lookup shares, so they share one connection pool.

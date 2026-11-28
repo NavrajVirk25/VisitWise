@@ -13,6 +13,8 @@ import ca.kpu.visitwise.data.remote.HealthCanadaApi
 import ca.kpu.visitwise.data.remote.MedlinePlusConnectApi
 import ca.kpu.visitwise.data.remote.MedlinePlusTopicsApi
 import ca.kpu.visitwise.data.remote.OllamaApi
+import ca.kpu.visitwise.data.remote.OverpassApi
+import ca.kpu.visitwise.data.remote.QUERY_TIMEOUT_SECONDS
 import ca.kpu.visitwise.data.remote.WhisperApi
 import ca.kpu.visitwise.data.remote.createHttpClient
 import ca.kpu.visitwise.data.remote.createRetrofit
@@ -24,9 +26,12 @@ import ca.kpu.visitwise.data.repository.HealthInfoRepository
 import ca.kpu.visitwise.data.repository.HealthRepository
 import ca.kpu.visitwise.data.repository.LocalAppDataRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
+import ca.kpu.visitwise.data.repository.NearbyCareRepository
 import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.TranscriptionRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
+import ca.kpu.visitwise.nearby.DeviceLocationSource
+import ca.kpu.visitwise.nearby.LocationSource
 import okhttp3.OkHttpClient
 import retrofit2.create
 import java.time.Clock
@@ -119,6 +124,25 @@ class AppContainer(private val appContext: Context) {
     }
 
     /**
+     * Hospitals, clinics and doctors' offices near the patient, from OpenStreetMap: the main
+     * Overpass server first, then a mirror when it is busy. Overpass may spend up to
+     * [QUERY_TIMEOUT_SECONDS] on a search after waiting in its queue, so it gets longer than that.
+     */
+    val nearbyCareRepository: NearbyCareRepository by lazy {
+        val client = httpClient.newBuilder()
+            .readTimeout(QUERY_TIMEOUT_SECONDS + OVERPASS_EXTRA_SECONDS, TimeUnit.SECONDS)
+            .build()
+        NearbyCareRepository(
+            listOf(OverpassApi.BASE_URL, OverpassApi.MIRROR_BASE_URL).map { url ->
+                createRetrofit(client, url).create<OverpassApi>()
+            },
+        )
+    }
+
+    /** Where the phone is, for the Find care nearby screen. */
+    val locationSource: LocationSource by lazy { DeviceLocationSource(appContext) }
+
+    /**
      * AI visit summaries from Ollama on the user's own computer, at the address and with the
      * model set in local.properties (see app/build.gradle.kts). A local model can take minutes
      * on a slower computer, so it gets a much longer read timeout than the other lookups.
@@ -144,6 +168,9 @@ class AppContainer(private val appContext: Context) {
     private companion object {
         /** How long to wait for Whisper to transcribe one piece of audio. */
         const val WHISPER_TIMEOUT_SECONDS = 60L
+
+        /** Extra time for Overpass's answer: a busy server queues the search before running it. */
+        const val OVERPASS_EXTRA_SECONDS = 20L
 
         /** How long to wait for a local AI summary before giving up. */
         const val AI_TIMEOUT_MINUTES = 5L

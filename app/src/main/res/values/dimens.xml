@@ -18,6 +18,12 @@
     <dimen name="brand_mark_height">28dp</dimen>
     <dimen name="home_tile_icon_size">32dp</dimen>
     <dimen name="home_empty_state_icon_size">40dp</dimen>
+    <!-- Find care nearby: places on the map, the selected place and where the patient is. -->
+    <dimen name="nearby_marker_radius">7dp</dimen>
+    <dimen name="nearby_marker_selected_radius">11dp</dimen>
+    <dimen name="nearby_marker_stroke">2dp</dimen>
+    <!-- Border of the place card that is selected on the map. -->
+    <dimen name="nearby_selected_stroke">2dp</dimen>
     <dimen name="empty_state_icon_size">64dp</dimen>
 
     <!-- Buttons -->

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One shortcut tile in the home-screen grid: an icon centred above a label.
-     Included five times by activity_home.xml; HomeActivity fills in the icon and label. -->
+     Included four times by activity_home.xml; HomeActivity fills in the icon and label. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"

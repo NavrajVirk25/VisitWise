@@ -42,6 +42,14 @@ class NetworkErrorsTest {
     }
 
     @Test
+    fun tooManyRequests_isServiceDown() {
+        // Overpass answers 429 when it is busy; to the patient that is the same as a busy server.
+        val error = HttpException(Response.error<Any>(429, "".toResponseBody()))
+
+        assertEquals(NetworkError.SERVICE_DOWN, networkErrorFor(error))
+    }
+
+    @Test
     fun badRequestOrBadAnswer_isUnexpected() {
         val badRequest = HttpException(Response.error<Any>(400, "".toResponseBody()))
 
