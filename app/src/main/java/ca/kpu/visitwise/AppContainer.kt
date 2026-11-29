@@ -28,10 +28,13 @@ import ca.kpu.visitwise.data.repository.LocalAppDataRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.data.repository.NearbyCareRepository
 import ca.kpu.visitwise.data.repository.ProfileRepository
+import ca.kpu.visitwise.data.repository.SettingsRepository
 import ca.kpu.visitwise.data.repository.TranscriptionRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
 import ca.kpu.visitwise.nearby.DeviceLocationSource
 import ca.kpu.visitwise.nearby.LocationSource
+import ca.kpu.visitwise.reminders.DoseReminderScheduler
+import ca.kpu.visitwise.reminders.WorkDoseReminderScheduler
 import okhttp3.OkHttpClient
 import retrofit2.create
 import java.time.Clock
@@ -59,9 +62,15 @@ class AppContainer(private val appContext: Context) {
      */
     val clock: Clock = Clock.systemDefaultZone()
 
+    /**
+     * Plans dose reminders with WorkManager. Shared by the medication repository, which
+     * replans after every change to a medicine, and by Settings, which turns reminders on and off.
+     */
+    val doseReminderScheduler: DoseReminderScheduler by lazy { WorkDoseReminderScheduler(appContext) }
+
     /** The single [MedicationRepository], shared by every medication screen and Home. */
     val medicationRepository: MedicationRepository by lazy {
-        MedicationRepository(database.medicationDao(), database.medicationIngredientDao())
+        MedicationRepository(database.medicationDao(), database.medicationIngredientDao(), doseReminderScheduler)
     }
 
     /** The single [DoseRepository], shared by Home and the medication list. */
@@ -93,9 +102,20 @@ class AppContainer(private val appContext: Context) {
     /** The single [ProfileRepository], shared by Home, the health log and Profile. */
     val profileRepository: ProfileRepository by lazy { ProfileRepository(profileDataStore) }
 
+    /** The file that holds the settings, in the same excluded folder as the profile. */
+    private val settingsDataStore: DataStore<Preferences> by lazy {
+        PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { appContext.preferencesDataStoreFile(SETTINGS_FILE_NAME) },
+        )
+    }
+
+    /** The single [SettingsRepository], shared by Settings and the dose reminder job. */
+    val settingsRepository: SettingsRepository by lazy { SettingsRepository(settingsDataStore) }
+
     /** The single [AppDataRepository], used by Profile (Remove data) and Settings (demo data). */
     val appDataRepository: AppDataRepository by lazy {
-        LocalAppDataRepository(database, profileRepository, clock)
+        LocalAppDataRepository(database, profileRepository, settingsRepository, doseReminderScheduler, clock)
     }
 
     /**
@@ -177,5 +197,8 @@ class AppContainer(private val appContext: Context) {
 
         /** Name of the profile's file in the app's private DataStore folder. */
         const val PROFILE_FILE_NAME = "profile"
+
+        /** Name of the settings' file in the app's private DataStore folder. */
+        const val SETTINGS_FILE_NAME = "settings"
     }
 }

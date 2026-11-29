@@ -11,6 +11,7 @@ import ca.kpu.visitwise.data.remote.NetworkError
 import ca.kpu.visitwise.data.repository.DrugRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.data.repository.ProfileRepository
+import ca.kpu.visitwise.reminders.FakeDoseReminderScheduler
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,6 +38,7 @@ class AddMedicationViewModelTest {
     private val today = LocalDate.of(2026, 11, 4)
     private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
     private val dao = FakeMedicationDao()
+    private val reminderScheduler = FakeDoseReminderScheduler()
     private val healthCanada = FakeHealthCanadaApi()
     private val profileRepository = ProfileRepository(FakePreferencesDataStore())
     private val savedStateHandle = SavedStateHandle()
@@ -86,6 +88,7 @@ class AddMedicationViewModelTest {
         )
         assertFalse(state.isSaved)
         assertTrue(dao.all.isEmpty())
+        assertEquals(0, reminderScheduler.refreshCount)
     }
 
     @Test
@@ -129,6 +132,16 @@ class AddMedicationViewModelTest {
         viewModel.save()
 
         assertEquals(1, dao.all.size)
+    }
+
+    @Test
+    fun save_replansReminders() {
+        fillValidForm()
+
+        viewModel.save()
+
+        // The new medicine's first dose gets a reminder.
+        assertEquals(1, reminderScheduler.refreshCount)
     }
 
     @Test
@@ -253,7 +266,7 @@ class AddMedicationViewModelTest {
     }
 
     private fun createViewModel() = AddMedicationViewModel(
-        MedicationRepository(dao, dao),
+        MedicationRepository(dao, dao, reminderScheduler),
         DrugRepository(FakeDrugDao(), healthCanada),
         profileRepository,
         savedStateHandle,

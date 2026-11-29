@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import ca.kpu.visitwise.data.local.VisitWiseDatabase
 import ca.kpu.visitwise.data.local.createInMemoryDatabase
 import ca.kpu.visitwise.data.local.testMedication
+import ca.kpu.visitwise.reminders.FakeDoseReminderScheduler
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -23,7 +24,11 @@ class MedicationRepositoryTest {
     @Before
     fun createDatabase() {
         database = createInMemoryDatabase()
-        repository = MedicationRepository(database.medicationDao(), database.medicationIngredientDao())
+        repository = MedicationRepository(
+            database.medicationDao(),
+            database.medicationIngredientDao(),
+            FakeDoseReminderScheduler(),
+        )
     }
 
     @After

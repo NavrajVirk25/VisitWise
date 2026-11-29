@@ -20,6 +20,7 @@ import ca.kpu.visitwise.medications.FakeMedicationDao
 import ca.kpu.visitwise.medications.testLog
 import ca.kpu.visitwise.medications.testMedication
 import ca.kpu.visitwise.medications.toMedicationIngredients
+import ca.kpu.visitwise.reminders.FakeDoseReminderScheduler
 import ca.kpu.visitwise.visits.FakeVisitTables
 import ca.kpu.visitwise.visits.plannedVisit
 import ca.kpu.visitwise.visits.question
@@ -61,7 +62,7 @@ class HomeViewModelTest {
             DoseRepository(medicationDao, doseLogDao, clock),
             VisitRepository(visitTables.visitDao, visitTables.visitItemDao),
             profileRepository,
-            MedicationRepository(medicationDao, medicationDao),
+            MedicationRepository(medicationDao, medicationDao, FakeDoseReminderScheduler()),
             clock,
         )
     }

@@ -83,6 +83,9 @@ dependencies {
     // The map on the Find care nearby screen: open source, and needs no API key. The map style
     // comes from OpenFreeMap and the places from OpenStreetMap's Overpass API.
     implementation(libs.maplibre.android)
+    // Dose reminders: runs the reminder at each dose time, even after the app is closed or the
+    // phone restarts.
+    implementation(libs.androidx.work.runtime.ktx)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.espresso.core)

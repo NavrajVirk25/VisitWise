@@ -628,9 +628,17 @@
     <string name="profile_version">Version %1$s</string>
     <string name="profile_disclaimer">VisitWise explains and organises. It does not give medical advice or a diagnosis.</string>
 
+    <!-- Settings: dose reminders. The text is the explanation shown before Android asks to
+         allow notifications. -->
+    <string name="settings_reminders_title">Reminders</string>
+    <string name="settings_reminders_switch">Dose reminders</string>
+    <string name="settings_reminders_text">Get a notification at each dose time, showing only the medicine\'s name and dose. Doses you\'ve already logged aren\'t reminded. VisitWise needs your permission to show notifications.</string>
+    <string name="settings_reminders_permission_denied">Dose reminders stay off without permission to show notifications.</string>
+    <string name="settings_reminders_save_failed">Couldn\'t change dose reminders. Try again.</string>
+
     <!-- Settings: features still to come. -->
     <string name="settings_coming_title">Coming soon</string>
-    <string name="settings_coming_text">App lock with fingerprint, face or your phone\'s PIN, and reminders when a dose is due.</string>
+    <string name="settings_coming_text">App lock with fingerprint, face or your phone\'s PIN.</string>
 
     <!-- Settings: developer. Only shown in debug builds. -->
     <string name="settings_developer_title">Developer</string>
@@ -640,6 +648,15 @@
     <string name="settings_demo_dialog_confirm">Replace all data</string>
     <string name="settings_demo_loaded">Demo data loaded</string>
     <string name="settings_demo_load_failed">Couldn\'t load the demo data. Try again.</string>
+
+    <!-- Dose reminder notifications. Only the medicine and dose, never other health details. -->
+    <string name="reminder_channel_name">Dose reminders</string>
+    <string name="reminder_channel_description">A notification when a medicine dose is due</string>
+    <!-- %1$s = medicine with its strength, e.g. "NORVASC 5 MG"; %2$s = amount, e.g. "1 tablet". -->
+    <string name="reminder_notification_title">Time for %1$s, %2$s</string>
+    <string name="reminder_notification_text">Tap to log it on Home</string>
+    <!-- Shown instead on a lock screen set to hide private content, so no medicine is named. -->
+    <string name="reminder_notification_hidden_title">Time for a medicine dose</string>
 
     <!-- Empty-state messages -->
     <string name="medications_empty">Add your medications to see your dose schedule, track each dose and work out your refill date.</string>

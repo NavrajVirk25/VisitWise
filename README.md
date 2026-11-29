@@ -15,7 +15,7 @@ The AI explains and organizes; it never diagnoses.
 | Tier | Features | Status |
 | --- | --- | --- |
 | Must | 13 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Done |
-| Should | **Done:** one-tap live transcription (the AI works out who is speaking) with a paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations; **Find care nearby** (hospitals, clinics and doctors' offices on a map, with directions and call buttons). **Still to do:** trend charts; dose reminders; app lock (fingerprint, face or phone PIN) | In progress |
+| Should | **Done:** one-tap live transcription (the AI works out who is speaking) with a paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations; **Find care nearby** (hospitals, clinics and doctors' offices on a map, with directions and call buttons); **dose reminders** (a notification at each dose time, switched on in Settings). **Still to do:** trend charts; app lock (fingerprint, face or phone PIN) | In progress |
 | Could | AI-suggested questions; one-page PDF summary for the doctor; dark theme | Planned if time allows |
 
 ## Screens
@@ -32,7 +32,8 @@ VisitWise has no accounts; all data stays on the phone. Instead of logging out, 
 - Architecture: Activity → ViewModel → Repository → Room / online services
 - MapLibre Android for the map (no API key), with OpenFreeMap's map style
 - Room (the patient's data, plus a separate read-only drug database bundled in `assets/`), DataStore Preferences, Retrofit + kotlinx-serialization-json, Kotlin coroutines and Flow
-- Planned: WorkManager (dose reminders), MPAndroidChart (trend charts)
+- WorkManager for dose reminders
+- Planned: MPAndroidChart (trend charts)
 - Manual dependency injection through `AppContainer` in `VisitWiseApp`
 - Minimum SDK 26 (Android 8.0)
 
@@ -49,6 +50,7 @@ app/src/main/java/ca/kpu/visitwise/
 ├── profile/       Profile tab: details, allergies, Remove data
 ├── healthinfo/    About this medicine / Look up a word (MedlinePlus)
 ├── nearby/        Find care nearby: map and list of medical centres, phone location
+├── reminders/     Dose reminders: next-reminder logic, WorkManager job, notifications
 ├── data/          Room tables and DAOs (local/), bundled drug list (drugs/),
 │                  Health Canada, MedlinePlus and Overpass clients (remote/), repositories (repository/)
 ├── demo/          Fictional demo patient, loaded from Settings in debug builds
@@ -85,8 +87,8 @@ app/src/main/java/ca/kpu/visitwise/
 
 ## Tests
 
-- **524 unit tests** (`./gradlew testDebugUnitTest`): pure logic and ViewModels with fake repositories.
-- **58 instrumented tests** (in `app/src/androidTest`, run on an emulator): Room DAOs, repositories and migrations on in-memory databases, the bundled drug database, and screen checks.
+- **590 unit tests** (`./gradlew testDebugUnitTest`): pure logic and ViewModels with fake repositories.
+- **59 instrumented tests** (in `app/src/androidTest`, run on an emulator): Room DAOs, repositories and migrations on in-memory databases, the bundled drug database, and screen checks.
 
 ## Team workflow
 

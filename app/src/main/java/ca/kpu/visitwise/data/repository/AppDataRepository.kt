@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import ca.kpu.visitwise.data.local.VisitWiseDatabase
 import ca.kpu.visitwise.demo.DemoData
 import ca.kpu.visitwise.demo.buildDemoData
+import ca.kpu.visitwise.reminders.DoseReminderScheduler
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -17,7 +18,7 @@ import java.time.Clock
  */
 interface AppDataRepository {
 
-    /** Permanently deletes every table and the profile. */
+    /** Permanently deletes every table, the profile and the settings, and cancels reminders. */
     suspend fun deleteAllData()
 
     /** Replaces everything stored with the fictional patient from [buildDemoData]. */
@@ -25,12 +26,14 @@ interface AppDataRepository {
 }
 
 /**
- * Stores and wipes the app's data on this phone, in the Room database and the profile file.
+ * Stores and wipes the app's data on this phone, in the Room database and the profile and
+ * settings files.
  *
  * Both actions run under NonCancellable. Once started they must finish, even if the patient
  * leaves the screen and its ViewModel is cancelled: stopping halfway through a delete would leave
  * the profile behind after the tables were emptied.
  *
+ * @param reminderScheduler Cancelled with the data, so no reminder names a medicine that is gone.
  * @param clock Source of "now" for the demo data; tests pass a fixed clock.
  * @param ioDispatcher Where the work runs. Room's clearAllTables is a blocking call that throws
  * on the main thread.
@@ -38,6 +41,8 @@ interface AppDataRepository {
 class LocalAppDataRepository(
     private val database: VisitWiseDatabase,
     private val profileRepository: ProfileRepository,
+    private val settingsRepository: SettingsRepository,
+    private val reminderScheduler: DoseReminderScheduler,
     private val clock: Clock,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AppDataRepository {
@@ -57,10 +62,16 @@ class LocalAppDataRepository(
         }
     }
 
+    /**
+     * Also turns reminders off, like every other setting, and cancels them first, so none can
+     * go off between the tables emptying and the setting changing.
+     */
     private suspend fun clearEverything() {
+        reminderScheduler.cancelAll()
         database.clearAllTables()
         emptyWriteAheadLog()
         profileRepository.clear()
+        settingsRepository.clear()
     }
 
     /**
