@@ -306,7 +306,7 @@
     <!-- Key under the chart. It says in words what the lines and shading mean, so colour is never
          the only sign. -->
     <string name="health_chart_key_range">Shaded band: usual range.</string>
-    <string name="health_chart_key_blood_pressure">Solid line: top number (systolic). Dashed line: bottom number (diastolic). Shaded bands: usual ranges.</string>
+    <string name="health_chart_key_blood_pressure">Filled dots: top number (systolic). Hollow dots: bottom number (diastolic). Shaded bands: usual ranges.</string>
     <!-- Screen-reader description of the chart. %1$s = type, e.g. "Blood pressure";
          %2$s = first reading, %3$s = last reading, both with units, e.g. "148/92 mmHg";
          %4$s = health_chart_over_days or health_chart_same_day. -->
@@ -402,6 +402,10 @@
     <string name="record_visit_consent_title">Ask your doctor first</string>
     <string name="record_visit_consent_message">Only transcribe a visit if your doctor agrees. VisitWise saves the text, never the audio. Speech is turned into text by Whisper on your computer, or, if Whisper isn\'t running, by Android\'s speech service, which may process it online.</string>
     <string name="record_visit_consent_agree">My doctor agreed</string>
+    <string name="record_visit_leave_title">Leave without saving?</string>
+    <string name="record_visit_leave_message">The transcript and notes so far will be lost.</string>
+    <string name="record_visit_leave_confirm">Leave</string>
+    <string name="record_visit_leave_stay">Stay</string>
     <string name="transcription_problem_permission">VisitWise needs microphone access to transcribe. You can still type or paste a transcript.</string>
     <string name="transcription_problem_connection">Listening stopped: couldn\'t reach the speech service. Check your internet connection and try again.</string>
     <string name="transcription_problem_microphone">Listening stopped: the microphone couldn\'t be used. Close other apps that use it and try again.</string>
@@ -482,7 +486,7 @@
     <string name="ai_problem_timeout">The AI took too long to answer. Try again, or use a smaller model.</string>
     <string name="ai_problem_bad_answer">The AI\'s answer couldn\'t be read. Try again.</string>
     <string name="ai_problem_other">Something went wrong talking to the AI. Try again.</string>
-    <string name="ai_placeholder_disclaimer">The AI explains and organises. It never diagnoses.</string>
+    <string name="ai_placeholder_disclaimer">The AI explains and organizes. It never diagnoses.</string>
 
     <!-- Health information (MedlinePlus) -->
     <string name="health_info_medicine_title">About this medicine</string>
@@ -613,7 +617,7 @@
 
     <!-- Profile: allergies -->
     <string name="profile_allergies_title">Allergies</string>
-    <string name="profile_allergies_helper">Saved on this phone. VisitWise warns you when a medicine found in Health Canada\'s list contains one of these. It matches names only, so an allergy to a group of drugs (such as penicillins) is not recognised.</string>
+    <string name="profile_allergies_helper">Saved on this phone. VisitWise warns you when a medicine found in Health Canada\'s list contains one of these. It matches names only, so an allergy to a group of drugs (such as penicillins) is not recognized.</string>
     <string name="profile_new_allergy">New allergy</string>
     <string name="profile_add_allergy">Add allergy</string>
     <!-- Screen-reader description of a chip's remove icon. %1$s = the allergy. -->
@@ -646,7 +650,7 @@
     <string name="profile_about_title">About</string>
     <!-- %1$s = version name, e.g. "1.0". -->
     <string name="profile_version">Version %1$s</string>
-    <string name="profile_disclaimer">VisitWise explains and organises. It does not give medical advice or a diagnosis.</string>
+    <string name="profile_disclaimer">VisitWise explains and organizes. It does not give medical advice or a diagnosis.</string>
 
     <!-- Settings: dose reminders. The text is the explanation shown before Android asks to
          allow notifications. -->

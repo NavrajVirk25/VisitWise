@@ -221,6 +221,53 @@ class RecordVisitViewModelTest {
     }
 
     @Test
+    fun newForm_hasNothingToLose() {
+        assertFalse(viewModel.uiState.value.hasUnsavedWork)
+    }
+
+    @Test
+    fun reasonAlone_isNotWorthAskingAbout() {
+        viewModel.onReasonChanged("Check-up")
+
+        assertFalse(viewModel.uiState.value.hasUnsavedWork)
+    }
+
+    @Test
+    fun whileListening_hasUnsavedWork() {
+        startListening()
+
+        assertTrue(viewModel.uiState.value.hasUnsavedWork)
+    }
+
+    @Test
+    fun typedNotesOrTranscript_areUnsavedWork() {
+        viewModel.onNotesChanged("Keep the same dose.")
+        assertTrue(viewModel.uiState.value.hasUnsavedWork)
+
+        viewModel.onNotesChanged("")
+        viewModel.onTranscriptChanged("What brings you in today?")
+        assertTrue(viewModel.uiState.value.hasUnsavedWork)
+    }
+
+    @Test
+    fun blankNotesAndTranscript_areNotUnsavedWork() {
+        viewModel.onNotesChanged("   ")
+        viewModel.onTranscriptChanged("\n")
+
+        assertFalse(viewModel.uiState.value.hasUnsavedWork)
+    }
+
+    @Test
+    fun afterSaving_nothingIsLost() {
+        viewModel.onReasonChanged("Check-up")
+        viewModel.onNotesChanged("Keep the same dose.")
+
+        viewModel.save()
+
+        assertFalse(viewModel.uiState.value.hasUnsavedWork)
+    }
+
+    @Test
     fun speech_isAddedOneLinePerPiece_withNoSpeakerNames() {
         startListening()
 

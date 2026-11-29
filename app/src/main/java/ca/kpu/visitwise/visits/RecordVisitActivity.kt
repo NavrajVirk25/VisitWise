@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.speech.SpeechRecognizer
 import android.view.View
 import android.view.WindowManager
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
@@ -56,7 +57,9 @@ import java.time.Instant
  *
  * This screen owns the [VisitSpeechRecognizer], because it needs a Context, and keeps it in step
  * with [RecordVisitViewModel]: the ViewModel decides whether to listen, and builds the
- * transcript from what is heard. Leaving the screen stops listening; rotating does not.
+ * transcript from what is heard. Leaving the screen stops listening; rotating does not. Back or
+ * the up arrow first asks "Leave without saving?" when a recording, transcript or notes would
+ * be lost.
  *
  * The typed input lives in [RecordVisitViewModel], so it survives rotation and the app being
  * closed in the background. The doctor's name is stored on this phone only and is never sent
@@ -75,6 +78,15 @@ class RecordVisitActivity : AppCompatActivity() {
 
     /** When the listening shown by the timer started, so the timer is only reset when it changes. */
     private var shownListeningSince: Instant? = null
+
+    /**
+     * Asks before Back closes the screen and loses a recording, transcript or notes. It is only
+     * enabled while there is something to lose, so otherwise Back leaves at once as usual,
+     * with Android's predictive back animation.
+     */
+    private val leaveCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = askBeforeLeaving()
+    }
 
     /**
      * Asks Android for the microphone and, on Android 17, for permission to reach Whisper on the
@@ -106,7 +118,19 @@ class RecordVisitActivity : AppCompatActivity() {
         reattachDatePicker(VISIT_DATE_PICKER_TAG, viewModel::onDateChanged)
         reattachDatePicker(DUE_DATE_PICKER_TAG, viewModel::onNewFollowUpDueDateChanged)
         listenForDoctorsAgreement()
+        onBackPressedDispatcher.addCallback(this, leaveCallback)
+        listenForLeaveConfirmation()
         observeState()
+    }
+
+    /**
+     * The toolbar's up arrow skips the Back callback (AppCompat opens the parent screen
+     * directly), so it asks the same question here when there is something to lose.
+     */
+    override fun onSupportNavigateUp(): Boolean {
+        if (!leaveCallback.isEnabled) return super.onSupportNavigateUp()
+        askBeforeLeaving()
+        return true
     }
 
     /**
@@ -199,6 +223,7 @@ class RecordVisitActivity : AppCompatActivity() {
             finish()
             return
         }
+        leaveCallback.isEnabled = state.hasUnsavedWork
         val draft = state.draft
         renderPlannedCard(state)
         binding.inputDate.setText(mediumDateText(draft.date))
@@ -318,6 +343,29 @@ class RecordVisitActivity : AppCompatActivity() {
         supportFragmentManager.setFragmentResultListener(CONSENT_REQUEST_KEY, this) { _, _ ->
             viewModel.onDoctorAgreedToRecording()
             startListeningWithPermission()
+        }
+    }
+
+    /** Asks "Leave without saving?"; nothing happens unless the patient picks Leave. */
+    private fun askBeforeLeaving() {
+        ConfirmDialogFragment.newInstance(
+            requestKey = LEAVE_REQUEST_KEY,
+            titleRes = R.string.record_visit_leave_title,
+            messageRes = R.string.record_visit_leave_message,
+            confirmRes = R.string.record_visit_leave_confirm,
+            cancelRes = R.string.record_visit_leave_stay,
+        ).showOnce(supportFragmentManager)
+    }
+
+    /**
+     * On Leave, stops listening and closes the screen without saving. Registered in onCreate,
+     * like the doctor's agreement, so the answer still arrives if the screen was rotated while
+     * the dialog was open.
+     */
+    private fun listenForLeaveConfirmation() {
+        supportFragmentManager.setFragmentResultListener(LEAVE_REQUEST_KEY, this) { _, _ ->
+            viewModel.stopListening()
+            finish()
         }
     }
 
@@ -481,6 +529,9 @@ class RecordVisitActivity : AppCompatActivity() {
     companion object {
         /** Names the "Ask your doctor first" dialog: its tag and the key its answer comes back under. */
         const val CONSENT_REQUEST_KEY = "doctor_consent"
+
+        /** Names the "Leave without saving?" dialog: its tag and the key its answer comes back under. */
+        const val LEAVE_REQUEST_KEY = "leave_without_saving"
 
         private const val VISIT_DATE_PICKER_TAG = "visit_date_picker"
         private const val DUE_DATE_PICKER_TAG = "follow_up_due_date_picker"

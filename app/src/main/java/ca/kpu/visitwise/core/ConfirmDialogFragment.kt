@@ -28,7 +28,7 @@ class ConfirmDialogFragment : DialogFragment() {
         return MaterialAlertDialogBuilder(requireContext())
             .setTitle(titleText(arguments))
             .setMessage(arguments.getInt(ARG_MESSAGE))
-            .setNegativeButton(R.string.action_cancel, null)
+            .setNegativeButton(arguments.getInt(ARG_CANCEL), null)
             .setPositiveButton(arguments.getInt(ARG_CONFIRM)) { _, _ -> sendResult(arguments) }
             .create()
     }
@@ -70,6 +70,7 @@ class ConfirmDialogFragment : DialogFragment() {
         private const val ARG_TITLE_ARGUMENT = "title_argument"
         private const val ARG_MESSAGE = "message"
         private const val ARG_CONFIRM = "confirm"
+        private const val ARG_CANCEL = "cancel"
         private const val ARG_PAYLOAD = "payload"
 
         /** Result key holding the payload that was passed to [newInstance]. */
@@ -83,6 +84,8 @@ class ConfirmDialogFragment : DialogFragment() {
          * when the title has no placeholder.
          * @param payload What the confirmation is about, such as a medication's ID. It is handed
          * back unchanged, so the listener still knows after the Activity has been re-created.
+         * @param cancelRes The button that closes the dialog without doing anything; "Cancel"
+         * unless a clearer word fits, such as "Stay".
          */
         fun newInstance(
             requestKey: String,
@@ -91,6 +94,7 @@ class ConfirmDialogFragment : DialogFragment() {
             @StringRes confirmRes: Int,
             titleArgument: String? = null,
             payload: Long? = null,
+            @StringRes cancelRes: Int = R.string.action_cancel,
         ): ConfirmDialogFragment = ConfirmDialogFragment().apply {
             arguments = Bundle().apply {
                 putString(ARG_REQUEST_KEY, requestKey)
@@ -98,6 +102,7 @@ class ConfirmDialogFragment : DialogFragment() {
                 putString(ARG_TITLE_ARGUMENT, titleArgument)
                 putInt(ARG_MESSAGE, messageRes)
                 putInt(ARG_CONFIRM, confirmRes)
+                putInt(ARG_CANCEL, cancelRes)
                 payload?.let { putLong(ARG_PAYLOAD, it) }
             }
         }

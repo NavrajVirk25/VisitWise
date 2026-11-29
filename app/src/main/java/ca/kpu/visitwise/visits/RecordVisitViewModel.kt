@@ -169,6 +169,20 @@ data class RecordVisitUiState(
     /** The planned visit the user confirmed they are recording, or null. */
     val linkedPlannedVisit: Visit?
         get() = plannedVisit?.takeIf { it.id == draft.plannedVisitId }
+
+    /**
+     * True when leaving now would lose something hard to get back: a recording in progress (or
+     * Whisper still writing down its last words), or a transcript or notes not saved yet. The
+     * screen then asks before closing. Typed fields such as the reason are quick to type again,
+     * so they alone do not count.
+     */
+    val hasUnsavedWork: Boolean
+        get() = !isSaved && (
+            transcription.isListening ||
+                transcription.isFinishing ||
+                draft.transcript.isNotBlank() ||
+                draft.notes.isNotBlank()
+            )
 }
 
 /**
