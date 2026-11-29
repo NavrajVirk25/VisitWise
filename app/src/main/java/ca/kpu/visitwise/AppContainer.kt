@@ -28,8 +28,12 @@ import ca.kpu.visitwise.data.repository.LocalAppDataRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.data.repository.NearbyCareRepository
 import ca.kpu.visitwise.data.repository.ProfileRepository
+import ca.kpu.visitwise.data.repository.SettingsRepository
 import ca.kpu.visitwise.data.repository.TranscriptionRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
+import ca.kpu.visitwise.lock.AppLock
+import ca.kpu.visitwise.lock.DeviceScreenLock
+import ca.kpu.visitwise.lock.ScreenLock
 import ca.kpu.visitwise.nearby.DeviceLocationSource
 import ca.kpu.visitwise.nearby.LocationSource
 import okhttp3.OkHttpClient
@@ -92,6 +96,27 @@ class AppContainer(private val appContext: Context) {
 
     /** The single [ProfileRepository], shared by Home, the health log and Profile. */
     val profileRepository: ProfileRepository by lazy { ProfileRepository(profileDataStore) }
+
+    /**
+     * The file that holds the app's own settings, such as the app lock, kept apart from the
+     * profile so Remove data leaves them alone. Like the profile, it lives in files/datastore/
+     * and starts again empty (lock off) if it is ever corrupted.
+     */
+    private val settingsDataStore: DataStore<Preferences> by lazy {
+        PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { appContext.preferencesDataStoreFile(SETTINGS_FILE_NAME) },
+        )
+    }
+
+    /** The single [SettingsRepository], shared by Settings and the app lock. */
+    val settingsRepository: SettingsRepository by lazy { SettingsRepository(settingsDataStore) }
+
+    /** Whether the phone has a screen lock, which the app lock needs. */
+    val screenLock: ScreenLock by lazy { DeviceScreenLock(appContext) }
+
+    /** The optional app lock, started by [VisitWiseApp] and unlocked by its lock screen. */
+    val appLock: AppLock by lazy { AppLock(settingsRepository, screenLock, clock) }
 
     /** The single [AppDataRepository], used by Profile (Remove data) and Settings (demo data). */
     val appDataRepository: AppDataRepository by lazy {
@@ -177,5 +202,8 @@ class AppContainer(private val appContext: Context) {
 
         /** Name of the profile's file in the app's private DataStore folder. */
         const val PROFILE_FILE_NAME = "profile"
+
+        /** Name of the settings' file in the app's private DataStore folder. */
+        const val SETTINGS_FILE_NAME = "settings"
     }
 }

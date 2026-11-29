@@ -83,6 +83,9 @@ dependencies {
     // The map on the Find care nearby screen: open source, and needs no API key. The map style
     // comes from OpenFreeMap and the places from OpenStreetMap's Overpass API.
     implementation(libs.maplibre.android)
+    // The optional app lock: one system prompt for the phone's fingerprint, face or screen lock
+    // (PIN, pattern or password), on every Android version the app supports.
+    implementation(libs.androidx.biometric)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.espresso.core)

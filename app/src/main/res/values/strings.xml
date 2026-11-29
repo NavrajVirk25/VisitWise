@@ -611,6 +611,20 @@
     <string name="settings_privacy_title">Privacy</string>
     <string name="settings_privacy_text">Your data is saved on this phone only and is excluded from cloud backup. Medicine searches go to Health Canada, and words and medicine ingredients you look up go to MedlinePlus. For transcription, speech goes to Whisper on your own computer, or, if Whisper isn\'t running, to Android\'s speech service, which may process it online. AI summaries are written by Ollama on your own computer, after names, contact details and ID numbers are taken out of the transcript; nothing goes to an online AI service. To find care nearby, your location, rounded to about 100 m, goes to OpenStreetMap\'s Overpass service, and the map is loaded from OpenFreeMap.</string>
 
+    <!-- Settings: app lock. -->
+    <string name="settings_app_lock_title">App lock</string>
+    <string name="settings_app_lock_switch">Ask to unlock VisitWise</string>
+    <string name="settings_app_lock_text">When it\'s on, VisitWise asks for your fingerprint, face or your phone\'s PIN when it opens and when you come back after 5 minutes away. It\'s also hidden in your recent apps.</string>
+    <string name="settings_app_lock_unavailable">To use app lock, first set a screen lock (PIN, pattern or password) in your phone\'s Settings.</string>
+    <string name="settings_app_lock_save_failed">Couldn\'t change app lock. Try again.</string>
+
+    <!-- App lock: the lock screen and the system prompt it opens. -->
+    <string name="lock_title">VisitWise is locked</string>
+    <string name="lock_message">Unlock with your fingerprint, face or your phone\'s PIN to see your health information.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock VisitWise</string>
+    <string name="lock_prompt_subtitle">Use your fingerprint, face or your phone\'s PIN</string>
+
     <!-- Profile: remove data. VisitWise has no accounts, so this takes the place of logging out:
          it wipes everything entered on this phone. -->
     <string name="profile_data_title">Your data on this phone</string>
@@ -630,7 +644,7 @@
 
     <!-- Settings: features still to come. -->
     <string name="settings_coming_title">Coming soon</string>
-    <string name="settings_coming_text">App lock with fingerprint, face or your phone\'s PIN, and reminders when a dose is due.</string>
+    <string name="settings_coming_text">Reminders when a dose is due.</string>
 
     <!-- Settings: developer. Only shown in debug builds. -->
     <string name="settings_developer_title">Developer</string>

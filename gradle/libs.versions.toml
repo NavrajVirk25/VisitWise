@@ -20,6 +20,9 @@ retrofit = "3.0.0"
 # MapLibre draws the map on the Find care nearby screen. 13.7.1 rather than the newest 13.8.0,
 # which was only days old when this was added.
 maplibre = "13.7.1"
+# The app lock's fingerprint, face or PIN prompt. 1.1.0 is the newest stable release; the 1.4.0
+# line is still only a release candidate.
+biometric = "1.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -44,6 +47,7 @@ androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecyc
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 maplibre-android = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibre" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

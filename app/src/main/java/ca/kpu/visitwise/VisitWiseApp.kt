@@ -20,6 +20,8 @@ class VisitWiseApp : Application() {
             enableStrictMode()
         }
         container = AppContainer(this)
+        // Here, before any screen opens, so the app lock sees every screen start and stop.
+        container.appLock.start(this)
     }
 
     /**
