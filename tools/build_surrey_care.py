@@ -54,6 +54,12 @@ KEPT_TAGS = {
     "addr:housenumber", "addr:street", "addr:city", "phone", "contact:phone",
 }
 
+# Places left out on purpose, as (type, id). OpenStreetMap maps node 9115152224, named only
+# "Emergency", as a hospital, but it is Surrey Memorial Hospital's emergency entrance, about
+# 100 m from the hospital itself, which is already listed with emergency=yes. Kept, it showed
+# up as a second, nameless hospital.
+SKIPPED = {("node", 9115152224)}
+
 
 def download() -> dict:
     """Runs the query on each server in turn until one answers with a complete result."""
@@ -80,7 +86,9 @@ def main() -> None:
     answer = download()
     elements = []
     for element in answer.get("elements", []):
-        tags = {k: v for k, v in element.get("tags", {}).items() if k in KEPT_TAGS}
+        if (element["type"], element["id"]) in SKIPPED:
+            continue
+        tags ={k: v for k, v in element.get("tags", {}).items() if k in KEPT_TAGS}
         if "name" not in tags:
             continue  # The app leaves out unnamed places anyway.
         kept = {"type": element["type"], "id": element["id"]}

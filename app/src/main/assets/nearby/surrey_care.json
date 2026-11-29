@@ -372,17 +372,6 @@
   },
   {
    "type": "node",
-   "id": 9115152224,
-   "lat": 49.1759521,
-   "lon": -122.8441601,
-   "tags": {
-    "amenity": "hospital",
-    "healthcare": "hospital",
-    "name": "Emergency"
-   }
-  },
-  {
-   "type": "node",
    "id": 9335926206,
    "lat": 49.1305168,
    "lon": -122.8461553,
