@@ -21,11 +21,15 @@
             android:textColor="?attr/colorOnSurface"
             tools:text="Amlodipine" />
 
+        <!-- breakStrategy="simple" fills each line before wrapping. The default ("high_quality")
+             evens out line lengths by moving words down early, which made this long paragraph
+             look as if it had line breaks in the middle of sentences. -->
         <TextView
             android:id="@+id/text_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"
+            android:breakStrategy="simple"
             android:textAppearance="@style/TextAppearance.VisitWise.Body"
             android:textColor="?attr/colorOnSurface"
             android:textIsSelectable="true"
