@@ -86,6 +86,9 @@ dependencies {
     // Dose reminders: runs the reminder at each dose time, even after the app is closed or the
     // phone restarts.
     implementation(libs.androidx.work.runtime.ktx)
+    // The optional app lock: one system prompt for the phone's fingerprint, face or screen lock
+    // (PIN, pattern or password), on every Android version the app supports.
+    implementation(libs.androidx.biometric)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.espresso.core)

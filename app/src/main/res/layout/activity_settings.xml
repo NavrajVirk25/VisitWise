@@ -110,7 +110,8 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 3. Coming soon. Placeholder for the app lock switch. -->
+                <!-- 3. App lock. The switch is greyed out, with a line saying why, while the phone
+                     has no screen lock. -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.VisitWise.Card.Outlined"
                     android:layout_width="match_parent"
@@ -124,20 +125,41 @@
                         android:padding="@dimen/spacing_medium">
 
                         <TextView
-                            android:id="@+id/text_coming_title"
+                            android:id="@+id/text_app_lock_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/settings_coming_title"
+                            android:text="@string/settings_app_lock_title"
                             android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_app_lock"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:minHeight="@dimen/min_touch_target"
+                            android:text="@string/settings_app_lock_switch"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xsmall"
-                            android:text="@string/settings_coming_text"
+                            android:text="@string/settings_app_lock_text"
                             android:textAppearance="@style/TextAppearance.VisitWise.Body"
                             android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/text_app_lock_unavailable"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:text="@string/settings_app_lock_unavailable"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
 
                     </LinearLayout>
 

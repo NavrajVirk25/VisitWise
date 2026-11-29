@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.flow
 import java.io.IOException
 
 /**
- * Keeps preferences in memory instead of a file, so ProfileRepository can be tested without a
- * device.
+ * Keeps preferences in memory instead of a file, so ProfileRepository and SettingsRepository can
+ * be tested without a device.
  *
  * @property writeError Thrown by the next writes while set, to test a full or broken disk.
  * @property readError Thrown when the data is read while set, to test an unreadable file.

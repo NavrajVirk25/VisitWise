@@ -15,7 +15,7 @@ The AI explains and organizes; it never diagnoses.
 | Tier | Features | Status |
 | --- | --- | --- |
 | Must | 13 screens with a shared theme; visits with typed notes and follow-ups; medications with dose schedule and refill date; dose logging and adherence; health log with averages and out-of-range flags; next-visit question list; profile and settings; Room database | Done |
-| Should | **Done:** one-tap live transcription (the AI works out who is speaking) with a paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations; **Find care nearby** (Surrey's hospitals, clinics and doctors' offices on a map, nearest first, with directions and call buttons); **trend charts** (the last 30 days of each reading on the Health Log, with the usual range shaded); **dose reminders** (a notification at each dose time, switched on in Settings). **Still to do:** app lock (fingerprint, face or phone PIN) | In progress |
+| Should | **Done:** one-tap live transcription (the AI works out who is speaking) with a paste-transcript fallback; AI visit summary (structured JSON, checked and editable before saving) from a local model through Ollama; privacy scrub; Health Canada drug lookup (bundled list + online API) with duplicate-ingredient and allergy warnings; MedlinePlus explanations; **Find care nearby** (Surrey's hospitals, clinics and doctors' offices on a map, nearest first, with directions and call buttons); **trend charts** (the last 30 days of each reading on the Health Log, with the usual range shaded); **dose reminders** (a notification at each dose time, switched on in Settings); **app lock** (fingerprint, face or phone PIN, switched on in Settings) | Done |
 | Could | AI-suggested questions; one-page PDF summary for the doctor; dark theme | Planned if time allows |
 
 ## Screens
@@ -34,6 +34,7 @@ VisitWise has no accounts; all data stays on the phone. Instead of logging out, 
 - Room (the patient's data, plus a separate read-only drug database bundled in `assets/`), DataStore Preferences, Retrofit + kotlinx-serialization-json, Kotlin coroutines and Flow
 - Trend charts drawn by our own Canvas view (`tracking/TrendChartView.kt`), no chart library
 - WorkManager for dose reminders
+- androidx.biometric for the app lock
 - Manual dependency injection through `AppContainer` in `VisitWiseApp`
 - Minimum SDK 26 (Android 8.0)
 
@@ -51,6 +52,7 @@ app/src/main/java/ca/kpu/visitwise/
 ├── healthinfo/    About this medicine / Look up a word (MedlinePlus)
 ├── nearby/        Find care nearby: map and list of medical centres, phone location
 ├── reminders/     Dose reminders: next-reminder logic, WorkManager job, notifications
+├── lock/          App lock: when to lock, lock screen, fingerprint/face/PIN prompt
 ├── data/          Room tables and DAOs (local/), bundled drug list (drugs/),
 │                  medical centres for the map (places/), Health Canada and MedlinePlus clients
 │                  (remote/), repositories (repository/)

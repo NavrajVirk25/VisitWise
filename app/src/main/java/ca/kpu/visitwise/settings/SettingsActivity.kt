@@ -28,8 +28,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Settings, opened from the gear icon on the Profile tab: how the app treats the patient's data,
- * the dose reminders switch, the features still to come (app lock), and, in debug builds only,
- * a Developer section that loads the demo data.
+ * the dose reminders and app lock switches, and, in debug builds only, a Developer section that
+ * loads the demo data.
  *
  * The patient's own details and Remove data are on the Profile tab itself. Its up arrow returns
  * to Profile.
@@ -57,6 +57,7 @@ class SettingsActivity : AppCompatActivity() {
         // A click, not a checked-change listener, so render() setting the switch from the saved
         // value is not mistaken for the patient flipping it.
         binding.switchReminders.setOnClickListener { onRemindersSwitchClicked() }
+        binding.switchAppLock.setOnCheckedChangeListener { _, isChecked -> viewModel.setAppLockEnabled(isChecked) }
         // A release build never shows the demo button, so a patient cannot replace their data by accident.
         binding.cardDeveloper.isVisible = BuildConfig.DEBUG
         binding.buttonLoadDemoData.setOnClickListener { confirmLoadDemoData() }
@@ -67,10 +68,16 @@ class SettingsActivity : AppCompatActivity() {
         observeState()
     }
 
+    override fun onStart() {
+        super.onStart()
+        // The patient may be back from the phone's Settings, having set or removed a screen lock.
+        viewModel.refreshScreenLock()
+    }
+
     /** Marks the section titles as headings so TalkBack users can jump between them. */
     private fun markHeadings() {
         // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
-        listOf(binding.textPrivacyTitle, binding.textRemindersTitle, binding.textComingTitle, binding.textDeveloperTitle)
+        listOf(binding.textPrivacyTitle, binding.textRemindersTitle, binding.textAppLockTitle, binding.textDeveloperTitle)
             .forEach { ViewCompat.setAccessibilityHeading(it, true) }
     }
 
@@ -127,6 +134,10 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun render(state: SettingsUiState) {
         binding.switchReminders.isChecked = state.remindersEnabled
+        // Setting the switch also calls its listener; the ViewModel ignores a value it already has.
+        binding.switchAppLock.isChecked = state.isAppLockSwitchOn
+        binding.switchAppLock.isEnabled = state.canUseAppLock
+        binding.textAppLockUnavailable.isVisible = !state.canUseAppLock
         binding.buttonLoadDemoData.isEnabled = !state.isBusy
         state.message?.let(::showMessage)
     }
@@ -143,6 +154,7 @@ class SettingsActivity : AppCompatActivity() {
         SettingsMessage.DEMO_LOADED -> R.string.settings_demo_loaded
         SettingsMessage.DEMO_LOAD_FAILED -> R.string.settings_demo_load_failed
         SettingsMessage.REMINDERS_SAVE_FAILED -> R.string.settings_reminders_save_failed
+        SettingsMessage.APP_LOCK_SAVE_FAILED -> R.string.settings_app_lock_save_failed
     }
 
     private companion object {

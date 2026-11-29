@@ -156,6 +156,13 @@
             android:exported="false"
             android:parentActivityName=".profile.ProfileActivity" />
 
+        <!-- The app lock screen, opened by lock/AppLock.kt over whichever screen is showing.
+             singleTop so it can never be stacked twice. -->
+        <activity
+            android:name=".lock.LockActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
         <!-- The five main tabs (Home, Medications, AI, Visits and Profile) share the bottom bar
              and have no up arrow; see core/BottomNavigation.kt. Their parentActivityName only
              tells Android where they sit, under Home. -->

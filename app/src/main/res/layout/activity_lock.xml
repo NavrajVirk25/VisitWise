@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock screen, shown over the app until the patient unlocks. It has no toolbar, so the
+     root keeps itself clear of the status and navigation bars with fitsSystemWindows. It scrolls
+     so the button stays reachable with large font sizes in landscape. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true"
+    tools:context=".lock.LockActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_large">
+
+        <!-- Decorative: the title below says the app is locked. -->
+        <ImageView
+            android:layout_width="@dimen/empty_state_icon_size"
+            android:layout_height="@dimen/empty_state_icon_size"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_lock"
+            app:tint="?attr/colorPrimary" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_medium"
+            android:gravity="center"
+            android:text="@string/lock_title"
+            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:gravity="center"
+            android:text="@string/lock_message"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- Why the last try failed, in Android's own words. TalkBack reads it out when it
+             appears. -->
+        <TextView
+            android:id="@+id/text_lock_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+            android:textColor="?attr/colorError"
+            android:visibility="gone"
+            tools:text="Too many attempts. Try again later."
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_unlock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_large"
+            android:minHeight="@dimen/min_touch_target"
+            android:text="@string/lock_unlock"
+            android:textAppearance="@style/TextAppearance.VisitWise.Button"
+            app:icon="@drawable/ic_lock" />
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

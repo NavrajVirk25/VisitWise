@@ -31,6 +31,9 @@ import ca.kpu.visitwise.data.repository.ProfileRepository
 import ca.kpu.visitwise.data.repository.SettingsRepository
 import ca.kpu.visitwise.data.repository.TranscriptionRepository
 import ca.kpu.visitwise.data.repository.VisitRepository
+import ca.kpu.visitwise.lock.AppLock
+import ca.kpu.visitwise.lock.DeviceScreenLock
+import ca.kpu.visitwise.lock.ScreenLock
 import ca.kpu.visitwise.nearby.DeviceLocationSource
 import ca.kpu.visitwise.nearby.LocationSource
 import ca.kpu.visitwise.reminders.DoseReminderScheduler
@@ -112,8 +115,14 @@ class AppContainer(private val appContext: Context) {
         )
     }
 
-    /** The single [SettingsRepository], shared by Settings and the dose reminder job. */
+    /** The single [SettingsRepository], shared by Settings, the dose reminder job and the app lock. */
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(settingsDataStore) }
+
+    /** Whether the phone has a screen lock, which the app lock needs. */
+    val screenLock: ScreenLock by lazy { DeviceScreenLock(appContext) }
+
+    /** The optional app lock, started by [VisitWiseApp] and unlocked by its lock screen. */
+    val appLock: AppLock by lazy { AppLock(settingsRepository, screenLock, clock) }
 
     /** The single [AppDataRepository], used by Profile (Remove data) and Settings (demo data). */
     val appDataRepository: AppDataRepository by lazy {

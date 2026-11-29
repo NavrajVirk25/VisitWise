@@ -63,8 +63,8 @@ class LocalAppDataRepository(
     }
 
     /**
-     * Also turns reminders off, like every other setting, and cancels them first, so none can
-     * go off between the tables emptying and the setting changing.
+     * Also turns reminders off (the app lock stays as it is), and cancels them first, so none
+     * can go off between the tables emptying and the setting changing.
      */
     private suspend fun clearEverything() {
         reminderScheduler.cancelAll()

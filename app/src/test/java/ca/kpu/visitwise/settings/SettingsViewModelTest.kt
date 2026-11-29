@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
 
-/** Checks the Settings tab's reminders switch and demo data action. */
+/** Checks the Settings tab's reminders and app lock switches and demo data action. */
 class SettingsViewModelTest {
 
     @get:Rule
@@ -28,13 +28,16 @@ class SettingsViewModelTest {
     private val settingsDataStore = FakePreferencesDataStore()
     private val settingsRepository = SettingsRepository(settingsDataStore)
     private val reminderScheduler = FakeDoseReminderScheduler()
+
+    /** Whether the fake phone has a PIN, pattern or password. */
+    private var hasScreenLock = true
     private lateinit var viewModel: SettingsViewModel
 
     // Created here, not as a field initializer, so the rule has already swapped the main
     // dispatcher that viewModelScope uses.
     @Before
     fun setUp() {
-        viewModel = SettingsViewModel(appDataRepository, settingsRepository, reminderScheduler)
+        viewModel = SettingsViewModel(appDataRepository, settingsRepository, reminderScheduler) { hasScreenLock }
     }
 
     @Test
@@ -85,6 +88,81 @@ class SettingsViewModelTest {
         settingsRepository.clear()
 
         assertFalse(viewModel.uiState.value.remindersEnabled)
+    }
+
+    @Test
+    fun appLock_isOffAtFirst() {
+        val state = viewModel.uiState.value
+
+        assertFalse(state.isAppLockSwitchOn)
+        assertTrue(state.canUseAppLock)
+    }
+
+    @Test
+    fun setAppLockEnabled_savesItAndShowsIt() = runTest {
+        viewModel.setAppLockEnabled(true)
+
+        assertTrue(settingsRepository.observeAppLockEnabled().first())
+        assertTrue(viewModel.uiState.value.isAppLockSwitchOn)
+
+        viewModel.setAppLockEnabled(false)
+
+        assertFalse(settingsRepository.observeAppLockEnabled().first())
+        assertFalse(viewModel.uiState.value.isAppLockSwitchOn)
+    }
+
+    @Test
+    fun setAppLockEnabled_sameAsShown_writesNothing() {
+        viewModel.setAppLockEnabled(false)
+
+        assertEquals(0, settingsDataStore.writeCount)
+    }
+
+    @Test
+    fun noScreenLock_switchIsOffAndCannotBeTurnedOn() {
+        hasScreenLock = false
+        viewModel.refreshScreenLock()
+
+        viewModel.setAppLockEnabled(true)
+
+        val state = viewModel.uiState.value
+        assertFalse(state.canUseAppLock)
+        assertFalse(state.isAppLockSwitchOn)
+        assertEquals(0, settingsDataStore.writeCount)
+    }
+
+    @Test
+    fun screenLockRemoved_switchShowsOffButSettingIsKept() = runTest {
+        viewModel.setAppLockEnabled(true)
+
+        hasScreenLock = false
+        viewModel.refreshScreenLock()
+
+        assertFalse(viewModel.uiState.value.isAppLockSwitchOn)
+        assertTrue(settingsRepository.observeAppLockEnabled().first())
+    }
+
+    @Test
+    fun screenLockSetLater_switchCanBeTurnedOn() {
+        hasScreenLock = false
+        viewModel.refreshScreenLock()
+
+        hasScreenLock = true
+        viewModel.refreshScreenLock()
+        viewModel.setAppLockEnabled(true)
+
+        assertTrue(viewModel.uiState.value.isAppLockSwitchOn)
+    }
+
+    @Test
+    fun setAppLockEnabled_failure_reportsItAndKeepsTheSwitchOff() {
+        settingsDataStore.writeError = IOException("disk full")
+
+        viewModel.setAppLockEnabled(true)
+
+        val state = viewModel.uiState.value
+        assertEquals(SettingsMessage.APP_LOCK_SAVE_FAILED, state.message)
+        assertFalse(state.isAppLockSwitchOn)
     }
 
     @Test
