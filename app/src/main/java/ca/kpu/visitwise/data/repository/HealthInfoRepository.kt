@@ -4,6 +4,7 @@ import ca.kpu.visitwise.data.remote.HealthArticle
 import ca.kpu.visitwise.data.remote.MedlinePlusConnectApi
 import ca.kpu.visitwise.data.remote.MedlinePlusTopicsApi
 import ca.kpu.visitwise.data.remote.NetworkError
+import ca.kpu.visitwise.data.remote.NetworkMonitor
 import ca.kpu.visitwise.data.remote.networkErrorFor
 import ca.kpu.visitwise.data.remote.parseConnectArticles
 import ca.kpu.visitwise.data.remote.parseHealthTopics
@@ -28,10 +29,14 @@ sealed interface HealthInfoResult {
  * The one place ViewModels go for plain-language health explanations from MedlinePlus
  * (U.S. National Library of Medicine). It needs the internet; only the medicine names or the
  * word being looked up are sent, never anything about the patient.
+ *
+ * @param networkMonitor Whether the phone is online, so an offline phone is told so at once
+ * instead of waiting for MedlinePlus to time out.
  */
 class HealthInfoRepository(
     private val connectApi: MedlinePlusConnectApi,
     private val topicsApi: MedlinePlusTopicsApi,
+    private val networkMonitor: NetworkMonitor,
 ) {
 
     /**
@@ -43,6 +48,7 @@ class HealthInfoRepository(
         val names = ingredientNames.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
             .take(MAX_INGREDIENTS)
         if (names.isEmpty()) return HealthInfoResult.NothingFound
+        if (!networkMonitor.isOnline()) return HealthInfoResult.Failed(NetworkError.NO_CONNECTION)
         val outcomes = coroutineScope {
             names.map { name -> async { attempt { bestArticleFor(name) } } }.awaitAll()
         }
@@ -59,6 +65,7 @@ class HealthInfoRepository(
     suspend fun explainWord(word: String): HealthInfoResult {
         val term = word.trim()
         if (term.isEmpty()) return HealthInfoResult.NothingFound
+        if (!networkMonitor.isOnline()) return HealthInfoResult.Failed(NetworkError.NO_CONNECTION)
         return attempt { parseHealthTopics(topicsApi.healthTopics(term, MAX_TOPICS).string()) }.fold(
             onSuccess = { if (it.isEmpty()) HealthInfoResult.NothingFound else HealthInfoResult.Found(it) },
             onFailure = { HealthInfoResult.Failed(networkErrorFor(it)) },

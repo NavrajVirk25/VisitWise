@@ -7,6 +7,7 @@ import ca.kpu.visitwise.data.drugs.FakeDrugDao
 import ca.kpu.visitwise.data.drugs.TestDrugs
 import ca.kpu.visitwise.data.drugs.toDrugInfo
 import ca.kpu.visitwise.data.remote.FakeHealthCanadaApi
+import ca.kpu.visitwise.data.remote.FakeNetworkMonitor
 import ca.kpu.visitwise.data.remote.NetworkError
 import ca.kpu.visitwise.data.repository.DrugRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
@@ -254,7 +255,7 @@ class AddMedicationViewModelTest {
 
     private fun createViewModel() = AddMedicationViewModel(
         MedicationRepository(dao, dao),
-        DrugRepository(FakeDrugDao(), healthCanada),
+        DrugRepository(FakeDrugDao(), healthCanada, FakeNetworkMonitor()),
         profileRepository,
         savedStateHandle,
         clock,

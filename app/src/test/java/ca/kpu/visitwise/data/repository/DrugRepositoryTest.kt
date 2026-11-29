@@ -3,6 +3,7 @@ package ca.kpu.visitwise.data.repository
 import ca.kpu.visitwise.data.drugs.DrugIngredientInfo
 import ca.kpu.visitwise.data.drugs.FakeDrugDao
 import ca.kpu.visitwise.data.remote.FakeHealthCanadaApi
+import ca.kpu.visitwise.data.remote.FakeNetworkMonitor
 import ca.kpu.visitwise.data.remote.NetworkError
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -15,7 +16,8 @@ class DrugRepositoryTest {
 
     private val drugDao = FakeDrugDao()
     private val api = FakeHealthCanadaApi()
-    private val repository = DrugRepository(drugDao, api)
+    private val network = FakeNetworkMonitor()
+    private val repository = DrugRepository(drugDao, api, network)
 
     @Test
     fun dinInBundledData_isFoundWithoutGoingOnline() = runTest {
@@ -88,5 +90,33 @@ class DrugRepositoryTest {
         api.error = UnknownHostException()
 
         assertTrue(repository.search("norvasc") is DrugSearchResult.Found)
+    }
+
+    @Test
+    fun phoneOffline_notBundled_saysNoConnectionWithoutGoingOnline() = runTest {
+        network.online = false
+
+        assertEquals(DrugSearchResult.Failed(NetworkError.NO_CONNECTION), repository.search("zzzz"))
+        assertTrue(api.requests.isEmpty())
+    }
+
+    @Test
+    fun phoneOffline_bundledSearchStillWorks() = runTest {
+        network.online = false
+
+        val result = repository.search("tylenol") as DrugSearchResult.Found
+
+        assertEquals(listOf("TYLENOL EXTRA STRENGTH"), result.drugs.map { it.brandName })
+    }
+
+    @Test
+    fun phoneBackOnline_goesOnlineAgain() = runTest {
+        network.online = false
+        repository.search("newmed")
+
+        network.online = true
+        repository.search("newmed")
+
+        assertEquals(listOf("brand=newmed"), api.requests)
     }
 }

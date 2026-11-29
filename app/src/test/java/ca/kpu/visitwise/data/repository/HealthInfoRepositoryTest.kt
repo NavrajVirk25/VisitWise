@@ -2,6 +2,7 @@ package ca.kpu.visitwise.data.repository
 
 import ca.kpu.visitwise.data.remote.FakeMedlinePlusConnect
 import ca.kpu.visitwise.data.remote.FakeMedlinePlusTopics
+import ca.kpu.visitwise.data.remote.FakeNetworkMonitor
 import ca.kpu.visitwise.data.remote.NetworkError
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -13,7 +14,8 @@ class HealthInfoRepositoryTest {
 
     private val connect = FakeMedlinePlusConnect()
     private val topics = FakeMedlinePlusTopics()
-    private val repository = HealthInfoRepository(connect, topics)
+    private val network = FakeNetworkMonitor()
+    private val repository = HealthInfoRepository(connect, topics, network)
 
     @Test
     fun medicine_picksTheArticleNamedAfterTheIngredient() = runTest {
@@ -75,5 +77,24 @@ class HealthInfoRepositoryTest {
     fun word_blank_isNothingFound() = runTest {
         assertEquals(HealthInfoResult.NothingFound, repository.explainWord("  "))
         assertTrue(connect.asked.isEmpty())
+    }
+
+    @Test
+    fun medicine_phoneOffline_saysNoConnectionWithoutAsking() = runTest {
+        network.online = false
+
+        assertEquals(
+            HealthInfoResult.Failed(NetworkError.NO_CONNECTION),
+            repository.aboutMedicine(listOf("Amlodipine")),
+        )
+        assertTrue(connect.asked.isEmpty())
+    }
+
+    @Test
+    fun word_phoneOffline_saysNoConnectionWithoutAsking() = runTest {
+        network.online = false
+
+        assertEquals(HealthInfoResult.Failed(NetworkError.NO_CONNECTION), repository.explainWord("arthritis"))
+        assertTrue(topics.asked.isEmpty())
     }
 }

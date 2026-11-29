@@ -9,9 +9,11 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import ca.kpu.visitwise.data.drugs.DrugDatabase
 import ca.kpu.visitwise.data.local.VisitWiseDatabase
+import ca.kpu.visitwise.data.remote.ConnectivityNetworkMonitor
 import ca.kpu.visitwise.data.remote.HealthCanadaApi
 import ca.kpu.visitwise.data.remote.MedlinePlusConnectApi
 import ca.kpu.visitwise.data.remote.MedlinePlusTopicsApi
+import ca.kpu.visitwise.data.remote.NetworkMonitor
 import ca.kpu.visitwise.data.remote.OllamaApi
 import ca.kpu.visitwise.data.remote.OverpassApi
 import ca.kpu.visitwise.data.remote.QUERY_TIMEOUT_SECONDS
@@ -107,11 +109,15 @@ class AppContainer(private val appContext: Context) {
     /** The one HTTP client all online lookups share, so they share one connection pool. */
     private val httpClient: OkHttpClient by lazy { createHttpClient() }
 
+    /** Whether the phone is online, checked before Health Canada and MedlinePlus lookups. */
+    private val networkMonitor: NetworkMonitor by lazy { ConnectivityNetworkMonitor(appContext) }
+
     /** Medicine lookups: the bundled drug list first, Health Canada's online service second. */
     val drugRepository: DrugRepository by lazy {
         DrugRepository(
             drugDatabase.drugDao(),
             createRetrofit(httpClient, HealthCanadaApi.BASE_URL).create<HealthCanadaApi>(),
+            networkMonitor,
         )
     }
 
@@ -120,6 +126,7 @@ class AppContainer(private val appContext: Context) {
         HealthInfoRepository(
             createRetrofit(httpClient, MedlinePlusConnectApi.BASE_URL).create<MedlinePlusConnectApi>(),
             createRetrofit(httpClient, MedlinePlusTopicsApi.BASE_URL).create<MedlinePlusTopicsApi>(),
+            networkMonitor,
         )
     }
 
