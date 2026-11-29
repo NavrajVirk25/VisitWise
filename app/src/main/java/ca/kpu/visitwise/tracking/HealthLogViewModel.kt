@@ -44,6 +44,8 @@ data class HealthLogItem(
  * @property deletedEntry An entry that was just deleted, to confirm in a Snackbar with Undo.
  * @property bmi BMI from the latest weight, or null unless weight is selected, a weight and a
  * height are known, and the adult ranges apply to the patient's age.
+ * @property chart The last 30 days of [selectedType] for the trend chart, or null while loading
+ * and for symptoms.
  */
 data class HealthLogUiState(
     val selectedType: HealthEntryType = HealthEntryType.BLOOD_PRESSURE,
@@ -52,6 +54,7 @@ data class HealthLogUiState(
     val summary: HealthSummary? = null,
     val deletedEntry: HealthEntry? = null,
     val bmi: BmiReading? = null,
+    val chart: TrendChart? = null,
 ) {
     /** True once loading has finished and there are no entries of [selectedType]. */
     val isEmpty: Boolean get() = !isLoading && items.isEmpty()
@@ -63,7 +66,8 @@ data class HealthLogUiState(
  *
  * @param savedStateHandle Keeps the selected type, so it survives the system closing the app
  * in the background.
- * @param clock Source of "now" for the 7-day summary; tests pass a fixed clock.
+ * @param clock Source of "now" for the 7-day summary and the 30-day chart, and of the time zone
+ * the chart counts days in; tests pass a fixed clock.
  */
 class HealthLogViewModel(
     private val repository: HealthRepository,
@@ -138,13 +142,17 @@ class HealthLogViewModel(
         return bmiReading(weightKg, heightCm)
     }
 
-    private fun loadedState(type: HealthEntryType, entries: List<HealthEntry>): HealthLogUiState =
-        HealthLogUiState(
+    private fun loadedState(type: HealthEntryType, entries: List<HealthEntry>): HealthLogUiState {
+        // One "now" for both, so the summary and the chart never disagree about a reading.
+        val now = clock.instant()
+        return HealthLogUiState(
             selectedType = type,
             isLoading = false,
             items = entries.map { HealthLogItem(it, flagFor(it)) },
-            summary = summarize(entries, type, clock.instant()),
+            summary = summarize(entries, type, now),
+            chart = trendChart(entries, type, now, clock.zone),
         )
+    }
 
     companion object {
         /** How long the query keeps running after the screen stops collecting. */

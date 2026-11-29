@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import ca.kpu.visitwise.R
+import ca.kpu.visitwise.core.shortDateText
 import ca.kpu.visitwise.data.local.HealthEntry
 import ca.kpu.visitwise.data.local.HealthEntryType
 import java.text.NumberFormat
@@ -60,6 +61,47 @@ class HealthFormatter(private val context: Context) {
             .apply { minimumFractionDigits = BMI_DECIMALS; maximumFractionDigits = BMI_DECIMALS }
             .format(bmi.value)
         return context.getString(R.string.health_summary_bmi, number, context.getString(rangeTextFor(bmi.category)))
+    }
+
+    /** The chart's heading with the type's unit, such as "Last 30 days (mmHg)". */
+    fun chartTitle(type: HealthEntryType): String {
+        val unit = textFor(type).unit?.let(context::getString).orEmpty()
+        return context.getString(R.string.health_chart_title, unit)
+    }
+
+    /**
+     * The chart's scale as plain numbers (the heading gives the unit) and the first and last day
+     * of its window, such as "Oct 28" and "Nov 27".
+     */
+    fun chartLabels(chart: TrendChart): TrendChartLabels {
+        val decimals = textFor(chart.type).decimals
+        val zone = ZoneId.systemDefault()
+        return TrendChartLabels(
+            top = number(chart.maxY, decimals),
+            bottom = number(chart.minY, decimals),
+            start = shortDateText(chart.windowStart.atZone(zone).toLocalDate()),
+            end = shortDateText(chart.windowEnd.atZone(zone).toLocalDate()),
+        )
+    }
+
+    /**
+     * The trend in words for screen readers, such as
+     * "Blood pressure falling from 148/92 mmHg to 132/84 mmHg over 13 days".
+     */
+    fun trend(type: HealthEntryType, trend: Trend): String {
+        val label = context.getString(textFor(type).label)
+        val days = trend.days.toInt()
+        val period = if (days == 0) {
+            context.getString(R.string.health_chart_same_day)
+        } else {
+            context.resources.getQuantityString(R.plurals.health_chart_over_days, days, days)
+        }
+        val textRes = trendTextFor(trend.direction)
+        return if (trend.direction == TrendDirection.STEADY) {
+            context.getString(textRes, label, value(trend.last), period)
+        } else {
+            context.getString(textRes, label, value(trend.first), value(trend.last), period)
+        }
     }
 
     /** When an entry was recorded, such as "Nov 4, 8:30 AM", adding the year when it is not this year. */

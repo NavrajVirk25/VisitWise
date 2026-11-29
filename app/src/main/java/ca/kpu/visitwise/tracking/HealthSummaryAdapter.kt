@@ -13,12 +13,14 @@ import ca.kpu.visitwise.databinding.ItemHealthSummaryBinding
 
 /**
  * What the top of the health log list shows for the selected [type]: the [summary] card, or the
- * empty state when [HealthSummary.latest] is null. [bmi] is shown when it is not null.
+ * empty state when [HealthSummary.latest] is null. [bmi] is shown when it is not null, and
+ * [chart] below the summary when it is not null (every type but symptoms).
  */
 data class HealthLogHeader(
     val type: HealthEntryType,
     val summary: HealthSummary,
     val bmi: BmiReading? = null,
+    val chart: TrendChart? = null,
 )
 
 /**
@@ -51,14 +53,16 @@ class HealthSummaryAdapter(
             // ViewCompat instead of android:accessibilityHeading, which only works on API 28+.
             ViewCompat.setAccessibilityHeading(binding.textLatestLabel, true)
             ViewCompat.setAccessibilityHeading(binding.textEmptyTitle, true)
+            ViewCompat.setAccessibilityHeading(binding.textChartTitle, true)
         }
 
-        /** Shows [header]'s summary, or its empty state when there are no entries. */
+        /** Shows [header]'s summary and chart, or its empty state when there are no entries. */
         fun bind(header: HealthLogHeader) {
             val latest = header.summary.latest
             binding.cardSummary.isVisible = latest != null
             binding.textRangesNote.isVisible = latest != null
             binding.layoutEmpty.isVisible = latest == null
+            binding.cardChart.isVisible = latest != null && header.chart != null
             if (latest == null) {
                 bindEmpty(header.type)
             } else {
@@ -66,7 +70,22 @@ class HealthSummaryAdapter(
                 binding.textLatestTime.text = formatter.dateTime(latest.recordedAt)
                 bindWeek(header.type, header.summary)
                 bindBmi(header.bmi)
+                header.chart?.let(::bindChart)
             }
+        }
+
+        /** The chart with its key, or a short message when there are too few readings to draw it. */
+        private fun bindChart(chart: TrendChart) {
+            binding.textChartTitle.text = formatter.chartTitle(chart.type)
+            val trend = chart.trend
+            val keyRes = chartKeyFor(chart)
+            binding.chartTrend.isVisible = trend != null
+            binding.textChartKey.isVisible = trend != null && keyRes != null
+            binding.textChartTooFew.isVisible = trend == null
+            if (trend == null) return
+            binding.chartTrend.show(chart, formatter.chartLabels(chart))
+            binding.chartTrend.contentDescription = formatter.trend(chart.type, trend)
+            if (keyRes != null) binding.textChartKey.setText(keyRes)
         }
 
         private fun bindBmi(bmi: BmiReading?) {

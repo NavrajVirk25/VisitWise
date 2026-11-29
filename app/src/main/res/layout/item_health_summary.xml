@@ -90,6 +90,61 @@
 
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- The last 30 days as a line chart, or a short message when there are too few readings.
+         Hidden for symptoms and in the empty state. It is part of this item, so it scrolls away
+         with the summary in landscape and takes the list's capped width on tablets. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_chart"
+        style="@style/Widget.VisitWise.Card.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/spacing_small">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_medium">
+
+            <TextView
+                android:id="@+id/text_chart_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Last 30 days (mmHg)" />
+
+            <!-- Screen readers read the trend in words from its content description. -->
+            <ca.kpu.visitwise.tracking.TrendChartView
+                android:id="@+id/chart_trend"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:importantForAccessibility="yes" />
+
+            <TextView
+                android:id="@+id/text_chart_key"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:textAppearance="@style/TextAppearance.VisitWise.TileLabel"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="@string/health_chart_key_blood_pressure" />
+
+            <TextView
+                android:id="@+id/text_chart_too_few"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:text="@string/health_chart_too_few"
+                android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                android:textColor="?attr/colorOnSurface"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
     <TextView
         android:id="@+id/text_ranges_note"
         android:layout_width="match_parent"

@@ -12,7 +12,7 @@ private val SUMMARY_WINDOW: Duration = Duration.ofDays(7)
  * Orders entries oldest to newest. The form saves times to the minute, so two entries logged in
  * the same minute tie on time; the one saved later has the higher ID and counts as newer.
  */
-private val NEWEST_LAST: Comparator<HealthEntry> = compareBy({ it.recordedAt }, { it.id })
+internal val NEWEST_LAST: Comparator<HealthEntry> = compareBy({ it.recordedAt }, { it.id })
 
 /**
  * An average over the summary window.

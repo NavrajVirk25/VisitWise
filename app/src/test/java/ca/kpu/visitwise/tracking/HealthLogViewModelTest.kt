@@ -21,7 +21,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.ZoneOffset
 
-/** Checks the type filter, flags, summary, and delete with Undo. */
+/** Checks the type filter, flags, summary, trend chart, and delete with Undo. */
 class HealthLogViewModelTest {
 
     @get:Rule
@@ -86,6 +86,29 @@ class HealthLogViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(HealthEntryType.HEART_RATE, state.selectedType)
         assertEquals(listOf(HealthEntryType.HEART_RATE), state.items.map { it.entry.type })
+    }
+
+    @Test
+    fun bloodPressure_hasChartOfTheLast30Days() = runTest {
+        dao.insert(bloodPressure(148.0, 92.0, at = TEST_NOW.minus(Duration.ofDays(40))))
+        dao.insert(bloodPressure(140.0, 90.0, at = TEST_NOW.minus(Duration.ofDays(2))))
+        dao.insert(bloodPressure(132.0, 84.0))
+        collectInBackground(viewModel.uiState)
+
+        val chart = viewModel.uiState.value.chart!!
+        assertEquals(listOf(140.0, 132.0), chart.main.map { it.y })
+        assertEquals(listOf(90.0, 84.0), chart.secondary.map { it.y })
+        assertEquals(TrendDirection.FALLING, chart.trend!!.direction)
+        assertEquals(2L, chart.trend!!.days)
+    }
+
+    @Test
+    fun symptoms_haveNoChart() = runTest {
+        dao.insert(symptom(5))
+        viewModel.selectType(HealthEntryType.SYMPTOM)
+        collectInBackground(viewModel.uiState)
+
+        assertNull(viewModel.uiState.value.chart)
     }
 
     @Test
