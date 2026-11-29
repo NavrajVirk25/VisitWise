@@ -66,7 +66,51 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 2. Coming soon. Placeholder for the app lock and dose reminder switches. -->
+                <!-- 2. Reminders. The text under the switch explains it before Android asks to
+                     allow notifications. -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.VisitWise.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:id="@+id/text_reminders_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_reminders_title"
+                            android:textAppearance="@style/TextAppearance.VisitWise.CardTitle"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_reminders"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:minHeight="@dimen/min_touch_target"
+                            android:text="@string/settings_reminders_switch"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xsmall"
+                            android:text="@string/settings_reminders_text"
+                            android:textAppearance="@style/TextAppearance.VisitWise.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 3. Coming soon. Placeholder for the app lock switch. -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.VisitWise.Card.Outlined"
                     android:layout_width="match_parent"
@@ -99,7 +143,7 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 3. Developer. Hidden in code unless this is a debug build. -->
+                <!-- 4. Developer. Hidden in code unless this is a debug build. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_developer"
                     style="@style/Widget.VisitWise.Card.Outlined"

@@ -37,6 +37,11 @@
         android:name="android.hardware.location.gps"
         android:required="false" />
 
+    <!-- Dose reminders. From Android 13 showing notifications is a runtime permission, asked for
+         only when the patient turns reminders on in Settings. Older versions ignore it.
+         WorkManager adds RECEIVE_BOOT_COMPLETED itself, so waiting reminders survive a restart. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Since Android 11 an app only sees the services it declares here. Without this,
          SpeechRecognizer.isRecognitionAvailable() reports false even when Google's speech
          service is installed. -->

@@ -13,6 +13,7 @@ import ca.kpu.visitwise.data.repository.MedicationRepository
 import ca.kpu.visitwise.medications.FakeMedicationDao
 import ca.kpu.visitwise.medications.testMedication
 import ca.kpu.visitwise.medications.toMedicationIngredients
+import ca.kpu.visitwise.reminders.FakeDoseReminderScheduler
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -143,7 +144,7 @@ class HealthInfoViewModelTest {
 
     private fun createViewModel(args: SavedStateHandle) = HealthInfoViewModel(
         HealthInfoRepository(connect, topics, network),
-        MedicationRepository(medicationDao, medicationDao),
+        MedicationRepository(medicationDao, medicationDao, FakeDoseReminderScheduler()),
         args,
     )
 }

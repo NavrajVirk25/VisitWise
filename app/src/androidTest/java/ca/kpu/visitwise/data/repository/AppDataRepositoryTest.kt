@@ -18,6 +18,7 @@ import ca.kpu.visitwise.data.local.VisitWiseDatabase
 import ca.kpu.visitwise.data.local.createInMemoryDatabase
 import ca.kpu.visitwise.data.local.testIngredient
 import ca.kpu.visitwise.data.local.testMedication
+import ca.kpu.visitwise.reminders.FakeDoseReminderScheduler
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -52,10 +54,13 @@ class AppDataRepositoryTest {
 
     // A new file for each test, because two DataStores cannot share one.
     private val profileFile = File(context.cacheDir, "profile_test_${UUID.randomUUID()}.preferences_pb")
+    private val settingsFile = File(context.cacheDir, "settings_test_${UUID.randomUUID()}.preferences_pb")
     private val dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val reminderScheduler = FakeDoseReminderScheduler()
 
     private lateinit var database: VisitWiseDatabase
     private lateinit var profileRepository: ProfileRepository
+    private lateinit var settingsRepository: SettingsRepository
     private lateinit var repository: AppDataRepository
 
     @Before
@@ -63,7 +68,9 @@ class AppDataRepositoryTest {
         database = createInMemoryDatabase()
         val dataStore = PreferenceDataStoreFactory.create(scope = dataStoreScope) { profileFile }
         profileRepository = ProfileRepository(dataStore)
-        repository = LocalAppDataRepository(database, profileRepository, clock)
+        val settingsDataStore = PreferenceDataStoreFactory.create(scope = dataStoreScope) { settingsFile }
+        settingsRepository = SettingsRepository(settingsDataStore)
+        repository = createRepository(database)
     }
 
     @After
@@ -71,6 +78,7 @@ class AppDataRepositoryTest {
         database.close()
         dataStoreScope.cancel()
         profileFile.delete()
+        settingsFile.delete()
     }
 
     @Test
@@ -175,6 +183,18 @@ class AppDataRepositoryTest {
     }
 
     @Test
+    fun deleteAllData_cancelsRemindersAndTurnsThemOff() = runBlocking {
+        settingsRepository.setRemindersEnabled(true)
+        fillWithOwnData()
+
+        repository.deleteAllData()
+
+        // Otherwise a waiting reminder could still name a medicine that was just removed.
+        assertEquals(1, reminderScheduler.cancelCount)
+        assertFalse(settingsRepository.observeRemindersEnabled().first())
+    }
+
+    @Test
     fun deleteAllData_updatesAQueryAlreadyOpen() = runBlocking {
         repository.loadDemoData()
         val sawMedications = CompletableDeferred<Unit>()
@@ -208,7 +228,7 @@ class AppDataRepositoryTest {
         val fileName = "app_data_test_${UUID.randomUUID()}.db"
         val fileDatabase = Room.databaseBuilder(context, VisitWiseDatabase::class.java, fileName).build()
         try {
-            val fileRepository = LocalAppDataRepository(fileDatabase, profileRepository, clock)
+            val fileRepository = createRepository(fileDatabase)
             fileRepository.loadDemoData()
 
             fileRepository.deleteAllData()
@@ -243,6 +263,9 @@ class AppDataRepositoryTest {
     }
 
     private suspend fun profile(): Profile = profileRepository.observeProfile().first()
+
+    private fun createRepository(database: VisitWiseDatabase): AppDataRepository =
+        LocalAppDataRepository(database, profileRepository, settingsRepository, reminderScheduler, clock)
 
     /**
      * The number of rows in every table the database really holds. The names are read from

@@ -7,6 +7,7 @@ import ca.kpu.visitwise.data.local.DoseStatus
 import ca.kpu.visitwise.data.repository.DoseChangeType
 import ca.kpu.visitwise.data.repository.DoseRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
+import ca.kpu.visitwise.reminders.FakeDoseReminderScheduler
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +29,7 @@ class MedicationsViewModelTest {
     private val clock = MutableClock(Instant.parse("2026-11-04T12:00:00Z"), ZoneOffset.UTC)
     private val medicationDao = FakeMedicationDao()
     private val doseLogDao = FakeDoseLogDao()
+    private val reminderScheduler = FakeDoseReminderScheduler()
     private lateinit var viewModel: MedicationsViewModel
 
     // Created here, not as a field initializer: fields are set before the rule swaps the
@@ -35,7 +37,7 @@ class MedicationsViewModelTest {
     @Before
     fun createViewModel() {
         viewModel = MedicationsViewModel(
-            MedicationRepository(medicationDao, medicationDao),
+            MedicationRepository(medicationDao, medicationDao, reminderScheduler),
             DoseRepository(medicationDao, doseLogDao, clock),
             clock,
         )
@@ -125,6 +127,8 @@ class MedicationsViewModelTest {
 
         assertTrue(viewModel.uiState.value.isEmpty)
         assertFalse(medicationDao.all.single { it.id == id }.active)
+        // Replanned, so the stopped medicine's waiting reminder is dropped.
+        assertEquals(1, reminderScheduler.refreshCount)
     }
 
     @Test
@@ -136,6 +140,7 @@ class MedicationsViewModelTest {
 
         assertTrue(viewModel.uiState.value.isEmpty)
         assertTrue(medicationDao.all.isEmpty())
+        assertEquals(1, reminderScheduler.refreshCount)
     }
 
     @Test
@@ -148,6 +153,7 @@ class MedicationsViewModelTest {
         viewModel.delete(id + 1)
 
         assertTrue(medicationDao.all.single().active)
+        assertEquals(0, reminderScheduler.refreshCount)
     }
 
     /** The only medication's 20:00 dose, as currently shown. */
