@@ -6,6 +6,7 @@ import ca.kpu.visitwise.data.drugs.TestDrugs
 import ca.kpu.visitwise.data.drugs.toDrugInfo
 import ca.kpu.visitwise.data.remote.FakeMedlinePlusConnect
 import ca.kpu.visitwise.data.remote.FakeMedlinePlusTopics
+import ca.kpu.visitwise.data.remote.FakeNetworkMonitor
 import ca.kpu.visitwise.data.remote.NetworkError
 import ca.kpu.visitwise.data.repository.HealthInfoRepository
 import ca.kpu.visitwise.data.repository.MedicationRepository
@@ -29,6 +30,7 @@ class HealthInfoViewModelTest {
     private val medicationDao = FakeMedicationDao()
     private val connect = FakeMedlinePlusConnect()
     private val topics = FakeMedlinePlusTopics()
+    private val network = FakeNetworkMonitor()
 
     @Test
     fun medicine_asksAboutItsIngredients_notItsBrandName() = runTest {
@@ -68,6 +70,22 @@ class HealthInfoViewModelTest {
         viewModel.lookUp()
 
         assertTrue(viewModel.uiState.value.lookup is HealthInfoLookup.Found)
+    }
+
+    @Test
+    fun phoneOffline_saysNoConnection_andRetryWorksOnceBackOnline() = runTest {
+        network.online = false
+        val viewModel = createViewModel(SavedStateHandle())
+        viewModel.onWordChanged("hypertension")
+        viewModel.lookUp()
+        assertEquals(HealthInfoLookup.Failed(NetworkError.NO_CONNECTION), viewModel.uiState.value.lookup)
+        assertTrue(topics.asked.isEmpty())
+
+        network.online = true
+        viewModel.lookUp()
+
+        assertEquals(listOf("hypertension"), topics.asked)
+        assertEquals(HealthInfoLookup.NothingFound, viewModel.uiState.value.lookup)
     }
 
     @Test
@@ -124,7 +142,7 @@ class HealthInfoViewModelTest {
     )
 
     private fun createViewModel(args: SavedStateHandle) = HealthInfoViewModel(
-        HealthInfoRepository(connect, topics),
+        HealthInfoRepository(connect, topics, network),
         MedicationRepository(medicationDao, medicationDao),
         args,
     )

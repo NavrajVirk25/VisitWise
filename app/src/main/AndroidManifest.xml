@@ -5,6 +5,10 @@
          bundled with the app) and MedlinePlus explanations. Only search words are sent. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Lets those lookups ask Android whether the phone is online first, so an offline phone
+         says "No internet connection" at once instead of waiting for the lookup to time out. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- AI summaries: Ollama runs on the user's computer, which is on the local network (the
          emulator reaches it at 10.0.2.2). From Android 17, reaching the local network needs this
          runtime permission; without it the connection is silently dropped. It is asked for only

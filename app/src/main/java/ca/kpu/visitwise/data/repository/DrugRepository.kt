@@ -8,6 +8,7 @@ import ca.kpu.visitwise.data.drugs.toDrugInfo
 import ca.kpu.visitwise.data.remote.HealthCanadaApi
 import ca.kpu.visitwise.data.remote.LiveDrugProduct
 import ca.kpu.visitwise.data.remote.NetworkError
+import ca.kpu.visitwise.data.remote.NetworkMonitor
 import ca.kpu.visitwise.data.remote.networkErrorFor
 import ca.kpu.visitwise.data.remote.parseLiveIngredients
 import ca.kpu.visitwise.data.remote.parseLiveProducts
@@ -38,10 +39,13 @@ sealed interface DrugSearchResult {
  *
  * @param drugDao The bundled copy.
  * @param api The online service.
+ * @param networkMonitor Whether the phone is online, so an offline phone is told so at once
+ * instead of waiting for the online service to time out.
  */
 class DrugRepository(
     private val drugDao: DrugDao,
     private val api: HealthCanadaApi,
+    private val networkMonitor: NetworkMonitor,
 ) {
 
     /**
@@ -59,6 +63,7 @@ class DrugRepository(
             drugDao.search(escapeForLike(text), MAX_RESULTS)
         }
         if (bundled.isNotEmpty()) return DrugSearchResult.Found(bundled.map { it.toDrugInfo() })
+        if (!networkMonitor.isOnline()) return DrugSearchResult.Failed(NetworkError.NO_CONNECTION)
 
         return try {
             val live = searchOnline(text, din)
