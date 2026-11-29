@@ -299,6 +299,29 @@
     <string name="health_empty_reading_message">Tap Add reading to log your first one.</string>
     <string name="health_empty_symptom_message">Tap Add symptom to note how you feel.</string>
 
+    <!-- Health log trend chart -->
+    <!-- Heading above the chart. %1$s = unit, e.g. "mmHg". -->
+    <string name="health_chart_title">Last 30 days (%1$s)</string>
+    <string name="health_chart_too_few">Add at least 2 readings in 30 days to see a trend.</string>
+    <!-- Key under the chart. It says in words what the lines and shading mean, so colour is never
+         the only sign. -->
+    <string name="health_chart_key_range">Shaded band: usual range.</string>
+    <string name="health_chart_key_blood_pressure">Solid line: top number (systolic). Dashed line: bottom number (diastolic). Shaded bands: usual ranges.</string>
+    <!-- Screen-reader description of the chart. %1$s = type, e.g. "Blood pressure";
+         %2$s = first reading, %3$s = last reading, both with units, e.g. "148/92 mmHg";
+         %4$s = health_chart_over_days or health_chart_same_day. -->
+    <string name="health_chart_rising">%1$s rising from %2$s to %3$s %4$s</string>
+    <string name="health_chart_falling">%1$s falling from %2$s to %3$s %4$s</string>
+    <!-- %1$s = type; %2$s = last reading with unit; %3$s = health_chart_over_days or
+         health_chart_same_day. -->
+    <string name="health_chart_steady">%1$s steady at %2$s %3$s</string>
+    <!-- %d = calendar days from the first reading in the chart to the last. -->
+    <plurals name="health_chart_over_days">
+        <item quantity="one">over %d day</item>
+        <item quantity="other">over %d days</item>
+    </plurals>
+    <string name="health_chart_same_day">on the same day</string>
+
     <!-- Add health entry form -->
     <string name="health_add_blood_pressure_title">Add blood pressure</string>
     <string name="health_add_heart_rate_title">Add heart rate</string>

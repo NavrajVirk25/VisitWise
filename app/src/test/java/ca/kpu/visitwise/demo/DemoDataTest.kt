@@ -15,9 +15,11 @@ import ca.kpu.visitwise.medications.refillDate
 import ca.kpu.visitwise.medications.scheduledDosesFor
 import ca.kpu.visitwise.tracking.BmiCategory
 import ca.kpu.visitwise.tracking.HealthFlag
+import ca.kpu.visitwise.tracking.TrendDirection
 import ca.kpu.visitwise.tracking.bmiReading
 import ca.kpu.visitwise.tracking.flagFor
 import ca.kpu.visitwise.tracking.sinceLastVisitSummary
+import ca.kpu.visitwise.tracking.trendChart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -265,6 +267,15 @@ class DemoDataTest {
         assertEquals(132.0 to 84.0, readings.last().value to readings.last().secondaryValue)
         assertEquals(HealthFlag.HIGH, flagFor(readings.first()))
         assertEquals(HealthFlag.NORMAL, flagFor(readings.last()))
+    }
+
+    @Test
+    fun bloodPressureChart_fallsOver13Days() {
+        val chart = trendChart(demo.healthEntries, HealthEntryType.BLOOD_PRESSURE, now, zone)!!
+
+        assertEquals(14, chart.main.size)
+        assertEquals(TrendDirection.FALLING, chart.trend!!.direction)
+        assertEquals(13L, chart.trend!!.days)
     }
 
     @Test

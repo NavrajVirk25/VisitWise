@@ -26,6 +26,15 @@
     <dimen name="nearby_selected_stroke">2dp</dimen>
     <dimen name="empty_state_icon_size">64dp</dimen>
 
+    <!-- Health log trend chart. The plot is at least this tall; the date labels are added below
+         it, so the chart grows with the font size instead of squeezing the lines. -->
+    <dimen name="trend_chart_plot_height">140dp</dimen>
+    <dimen name="trend_chart_line_width">2dp</dimen>
+    <dimen name="trend_chart_axis_width">1dp</dimen>
+    <dimen name="trend_chart_dot_radius">4dp</dimen>
+    <!-- Length of each dash, and each gap, in the blood pressure chart's diastolic line. -->
+    <dimen name="trend_chart_dash_length">6dp</dimen>
+
     <!-- Buttons -->
     <dimen name="primary_button_height">56dp</dimen>
     <!-- Record visit's Start / Stop listening button: the one control the patient needs, so it
