@@ -11,7 +11,6 @@ import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
@@ -147,12 +146,14 @@ class DoseRemindersTest {
 
     @Test
     fun doseTimes_areReadInThePhonesTimeZone() {
-        val vancouver = ZoneId.of("America/Vancouver")
+        // A fixed offset, not a named region: a region's clock rules can change (and have), which
+        // would quietly move every time in this test.
+        val utcMinus8 = ZoneOffset.ofHours(-8)
 
-        // 07:00 in Vancouver on Nov 4 is 15:00 UTC (PST, UTC-8).
-        val reminder = nextDoseReminder(listOf(metformin), emptyList(), at("2026-11-04T15:00:00Z"), vancouver)
+        // 07:00 at UTC-8 on Nov 4 is 15:00 UTC.
+        val reminder = nextDoseReminder(listOf(metformin), emptyList(), at("2026-11-04T15:00:00Z"), utcMinus8)
 
-        // 08:00 in Vancouver.
+        // The 08:00 dose at UTC-8, not 08:00 UTC.
         assertEquals(at("2026-11-04T16:00:00Z"), reminder?.scheduledAt)
     }
 

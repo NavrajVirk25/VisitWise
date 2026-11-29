@@ -90,7 +90,7 @@ app/src/main/java/ca/kpu/visitwise/
 
 ## Tests
 
-- **590 unit tests** (`./gradlew testDebugUnitTest`): pure logic and ViewModels with fake repositories.
+- **648 unit tests** (`./gradlew testDebugUnitTest`): pure logic and ViewModels with fake repositories.
 - **59 instrumented tests** (in `app/src/androidTest`, run on an emulator): Room DAOs, repositories and migrations on in-memory databases, the bundled drug database, and screen checks.
 
 ## Team workflow

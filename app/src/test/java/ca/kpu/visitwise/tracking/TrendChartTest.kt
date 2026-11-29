@@ -10,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
-import java.time.ZoneId
 import java.time.ZoneOffset
 
 /** Checks the window, points, scale and trend that [trendChart] works out, and its wording. */
@@ -232,8 +231,10 @@ class TrendChartTest {
 
     @Test
     fun trend_countsCalendarDaysInTheGivenZone() {
-        // 11 PM and 1 AM the next night in Vancouver: two hours apart, but one day by the calendar.
-        val vancouver = ZoneId.of("America/Vancouver")
+        // 11 PM and 1 AM the next night at UTC-8: two hours apart, but one day by the calendar.
+        // A fixed offset, not a named region: a region's clock rules can change (and have), which
+        // would move these readings onto the same day.
+        val utcMinus8 = ZoneOffset.ofHours(-8)
         val lateEvening = Instant.parse("2026-11-03T07:00:00Z")
         val earlyMorning = Instant.parse("2026-11-03T09:00:00Z")
         val entries = listOf(
@@ -241,7 +242,7 @@ class TrendChartTest {
             reading(HealthEntryType.HEART_RATE, 75.0, at = earlyMorning),
         )
 
-        val chart = trendChart(entries, HealthEntryType.HEART_RATE, TEST_NOW, vancouver)!!
+        val chart = trendChart(entries, HealthEntryType.HEART_RATE, TEST_NOW, utcMinus8)!!
 
         assertEquals(1L, chart.trend!!.days)
     }
