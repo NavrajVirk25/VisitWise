@@ -13,13 +13,11 @@ data class GeoPoint(val latitude: Double, val longitude: Double)
 
 /** The kinds of place the Find care nearby screen lists, most capable first. */
 enum class CareKind {
-    /** A hospital. */
     HOSPITAL,
 
     /** A clinic or health centre, including walk-in clinics. */
     CLINIC,
 
-    /** A doctor's office. */
     DOCTOR,
 }
 

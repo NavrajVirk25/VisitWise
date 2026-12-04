@@ -29,9 +29,6 @@ data class NextVisit(
 
 /**
  * The one place ViewModels go to read and change visits and their follow-ups and questions.
- *
- * @param visitDao Room access to the `visits` table (and the visit-level transactions).
- * @param visitItemDao Room access to the `visit_items` table.
  */
 class VisitRepository(
     private val visitDao: VisitDao,
@@ -138,7 +135,6 @@ class VisitRepository(
         visitItemDao.update(item.copy(done = done))
     }
 
-    /** Permanently deletes [item]. */
     suspend fun deleteItem(item: VisitItem) {
         visitItemDao.delete(item)
     }

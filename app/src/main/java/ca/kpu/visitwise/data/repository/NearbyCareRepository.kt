@@ -26,10 +26,9 @@ sealed interface NearbyCareResult {
 /**
  * The one place ViewModels go for hospitals, clinics and doctors' offices near the patient.
  *
- * The places in Surrey, BC come with the app (see tools/build_surrey_care.py). Searching
- * OpenStreetMap live from the phone was too slow and often failed, because the free public
- * servers are frequently overloaded. With the list on the phone the search is instant, works
- * offline, and the patient's location never leaves the phone.
+ * The places in Surrey, BC come with the app (see tools/build_surrey_care.py) and are only
+ * sorted here, so the search is instant, works offline, and the patient's location never leaves
+ * the phone.
  *
  * @param readPlacesJson Reads the bundled list; tests pass their own.
  */

@@ -97,7 +97,6 @@ class AddHealthEntryActivity : AppCompatActivity() {
         binding.sliderSeverity.value = draft.severity.toFloat()
     }
 
-    /** Sends every change the user makes to the ViewModel. */
     private fun listenForInput() {
         binding.inputValue.doAfterTextChanged { viewModel.onValueChanged(it.toString()) }
         binding.inputSecondaryValue.doAfterTextChanged { viewModel.onSecondaryValueChanged(it.toString()) }
@@ -152,7 +151,6 @@ class AddHealthEntryActivity : AppCompatActivity() {
         }
     }
 
-    /** Shows the text from [message] under [layout] when [isInvalid], and clears it otherwise. */
     private fun showError(layout: TextInputLayout, isInvalid: Boolean, message: () -> String?) {
         layout.error = if (isInvalid) message() else null
     }

@@ -42,7 +42,6 @@ data class DrugIngredientInfo(
     val strength: String?,
 ) : Serializable {
     companion object {
-        /** Version of this class's saved form; raise it if fields change incompatibly. */
         private const val serialVersionUID = 1L
     }
 }
@@ -71,13 +70,11 @@ fun dinFrom(text: String): String? {
     return compact.takeIf { it.length == DIN_LENGTH && it.all(Char::isDigit) }
 }
 
-/** A Drug Identification Number always has 8 digits. */
 private const val DIN_LENGTH = 8
 
 /** "DIN" (any case) at the start, with any spaces or a colon after it. */
 private val DIN_LABEL = Regex("^din[\\s:]*", RegexOption.IGNORE_CASE)
 
-/** Turns a bundled row into the shared [DrugInfo] form. */
 fun DrugProductWithIngredients.toDrugInfo(): DrugInfo =
     DrugInfo(
         din = product.din,

@@ -45,8 +45,8 @@ import kotlinx.coroutines.launch
  * its follow-ups as a checklist (a tick is saved straight away) and the questions that were
  * planned for it.
  *
- * The summary card asks the local AI to summarise the transcript, lets the patient check and
- * correct the result, and saves it with the visit.
+ * The summary card asks the local AI to summarise the transcript (or the patient's notes), lets
+ * the patient check and correct the result, and saves it with the visit.
  *
  * The overflow menu deletes the visit after a confirmation. The delete itself is done by
  * [VisitSummaryActivity], which this screen returns to, so that screen can offer Undo.

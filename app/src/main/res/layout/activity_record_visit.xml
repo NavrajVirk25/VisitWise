@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Record-visit form (typed notes). Every input has saveEnabled="false": RecordVisitViewModel
+<!-- Record-visit form. Every input has saveEnabled="false": RecordVisitViewModel
      keeps the typed values and puts them back after rotation, so the views must not restore
      their own copy as well. importantForAutofill="no" keeps health details away from autofill
      services. -->

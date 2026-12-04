@@ -122,7 +122,6 @@ class AddMedicationViewModel(
         )
     )
 
-    /** The form's current state. */
     val uiState: StateFlow<AddMedicationUiState> = _uiState.asStateFlow()
 
     /** The patient's allergies and current medicines' ingredients, kept up to date for the warnings. */
@@ -142,7 +141,6 @@ class AddMedicationViewModel(
         }
     }
 
-    /** Records a change to the Health Canada search field. */
     fun onDrugSearchChanged(text: String) = updateDraft { it.copy(drugSearch = text) }
 
     /** Searches Health Canada's drug list for the text in the search field. */
@@ -185,17 +183,13 @@ class AddMedicationViewModel(
         refreshWarnings()
     }
 
-    /** Records a change to the name field. */
     fun onNameChanged(name: String) = updateDraft(MedicationField.NAME) { it.copy(name = name) }
 
-    /** Records a change to the optional strength field. */
     fun onStrengthChanged(strength: String) = updateDraft { it.copy(strength = strength) }
 
-    /** Records a change to the dose amount field. */
     fun onDoseAmountChanged(doseAmount: String) =
         updateDraft(MedicationField.DOSE_AMOUNT) { it.copy(doseAmount = doseAmount) }
 
-    /** Records the unit picked in the dose unit dropdown. */
     fun onDoseUnitChanged(doseUnit: DoseUnit) = updateDraft { it.copy(doseUnit = doseUnit) }
 
     /**
@@ -212,11 +206,9 @@ class AddMedicationViewModel(
         draft.copy(doseTimes = draft.doseTimes.mapIndexed { i, old -> if (i == index) time else old })
     }
 
-    /** Records a change to the optional quantity-on-hand field. */
     fun onQuantityOnHandChanged(quantity: String) =
         updateDraft(MedicationField.QUANTITY_ON_HAND) { it.copy(quantityOnHand = quantity) }
 
-    /** Records the date picked as the start date. */
     fun onStartDateChanged(startDate: LocalDate) = updateDraft { it.copy(startDate = startDate) }
 
     /**
@@ -295,7 +287,6 @@ class AddMedicationViewModel(
     )
 
     companion object {
-        /** SavedStateHandle key for the [MedicationDraft]. */
         private const val KEY_DRAFT = "draft"
 
         /**

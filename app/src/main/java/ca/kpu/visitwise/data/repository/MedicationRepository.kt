@@ -12,8 +12,6 @@ import kotlinx.coroutines.flow.Flow
 /**
  * The one place ViewModels go to read and change medications and their ingredients.
  *
- * @param medicationDao Room access to the `medications` table.
- * @param ingredientDao Room access to the `medication_ingredients` table.
  * @param reminderScheduler Replans dose reminders after every change to a medicine. Done here
  * rather than in each screen, so no way of changing a medicine can leave an old reminder behind.
  */

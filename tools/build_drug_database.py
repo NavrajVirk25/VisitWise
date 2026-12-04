@@ -46,7 +46,7 @@ def read_table(archive: zipfile.ZipFile, name: str):
 def format_strength(strength: str, unit: str, dosage_value: str, dosage_unit: str):
     """"5 MG", or "160 MG / 5 ML" for a liquid; None when no strength is listed.
 
-    Must match formatStrength() in the app's data/drugs/DrugStrength.kt, which formats the
+    Must match formatStrength() in the app's data/drugs/DrugInfo.kt, which formats the
     live API's answers the same way.
     """
     amount = " ".join(part for part in (strength.strip(), unit.strip()) if part)

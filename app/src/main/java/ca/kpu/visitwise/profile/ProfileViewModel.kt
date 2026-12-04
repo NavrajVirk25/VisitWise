@@ -123,15 +123,12 @@ class ProfileViewModel(
                 ),
             )
 
-    /** Records a change to the first name field. */
     fun onFirstNameChanged(text: String) =
         updateDraft(ProfileField.FIRST_NAME) { it.copy(firstName = text) }
 
-    /** Records a change to the birth year field. */
     fun onBirthYearChanged(text: String) =
         updateDraft(ProfileField.BIRTH_YEAR) { it.copy(birthYear = text) }
 
-    /** Records a change to the height field. */
     fun onHeightChanged(text: String) =
         updateDraft(ProfileField.HEIGHT) { it.copy(height = text) }
 
@@ -182,7 +179,6 @@ class ProfileViewModel(
         }
     }
 
-    /** Removes [allergy] from the list. */
     fun removeAllergy(allergy: String) {
         if (feedback.value.isBusy) return
         write(failure = ProfileMessage.ALLERGY_SAVE_FAILED) { profileRepository.removeAllergy(allergy) }

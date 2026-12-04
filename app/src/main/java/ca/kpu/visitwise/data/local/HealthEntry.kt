@@ -22,7 +22,6 @@ enum class HealthEntryType {
  * and [severity].
  *
  * @property id Row ID that Room generates when the entry is first inserted (leave as 0).
- * @property type What was measured or noted.
  * @property value Main number of the reading.
  * @property secondaryValue Second number, used only by blood pressure.
  * @property text Description of a symptom.

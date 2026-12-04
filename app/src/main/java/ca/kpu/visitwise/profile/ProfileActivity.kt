@@ -93,7 +93,6 @@ class ProfileActivity : AppCompatActivity() {
         headings.forEach { ViewCompat.setAccessibilityHeading(it, true) }
     }
 
-    /** Sends every change the user makes to the ViewModel. */
     private fun listenForInput() {
         binding.inputFirstName.doAfterTextChanged { viewModel.onFirstNameChanged(it.toString()) }
         binding.inputBirthYear.doAfterTextChanged { viewModel.onBirthYearChanged(it.toString()) }

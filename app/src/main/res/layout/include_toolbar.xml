@@ -5,7 +5,7 @@
      The bar uses the page background colour so there is no seam between bar and page.
      liftOnScroll switches it to colorSurfaceContainer while scroll_content is scrolled,
      so the bar separates from the content only when content is under it. This needs
-     a CoordinatorLayout as the screen's root and a NestedScrollView with the id
+     a CoordinatorLayout as the screen's root and a scrolling view with the id
      scroll_content.
 
      The toolbar has no background of its own on purpose: an opaque toolbar would

@@ -20,7 +20,7 @@ retrofit = "3.0.0"
 # MapLibre draws the map on the Find care nearby screen. 13.7.1 rather than the newest 13.8.0,
 # which was only days old when this was added.
 maplibre = "13.7.1"
-# WorkManager schedules dose reminders. 2.12.0 was released on 23 September 2026.
+# WorkManager schedules dose reminders.
 work = "2.12.0"
 # The app lock's fingerprint, face or PIN prompt. 1.1.0 is the newest stable release; the 1.4.0
 # line is still only a release candidate.

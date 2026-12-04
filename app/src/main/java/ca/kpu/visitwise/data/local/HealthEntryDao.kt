@@ -12,15 +12,12 @@ import java.time.Instant
 @Dao
 interface HealthEntryDao {
 
-    /** Adds [entry] and returns its new row ID. */
     @Insert
     suspend fun insert(entry: HealthEntry): Long
 
-    /** Saves changes to an existing [entry], matched by its ID. */
     @Update
     suspend fun update(entry: HealthEntry)
 
-    /** Deletes [entry]. */
     @Delete
     suspend fun delete(entry: HealthEntry)
 

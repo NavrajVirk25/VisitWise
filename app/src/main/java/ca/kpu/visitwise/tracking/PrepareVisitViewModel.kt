@@ -118,8 +118,6 @@ class PrepareVisitViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState())
-
-    /** The screen's current state. */
     val uiState: StateFlow<PrepareVisitUiState> = _uiState.asStateFlow()
 
     init {
@@ -141,10 +139,8 @@ class PrepareVisitViewModel(
         }
     }
 
-    /** Records the date picked in the plan form. */
     fun onPlanDateChanged(date: LocalDate) = updatePlanDraft(VisitField.DATE) { it.copy(date = date) }
 
-    /** Records a change to the reason in the plan form. */
     fun onPlanReasonChanged(reason: String) = updatePlanDraft(VisitField.REASON) { it.copy(reason = reason) }
 
     /** Opens the plan form filled with the planned visit's details, to change them. */
@@ -316,10 +312,7 @@ class PrepareVisitViewModel(
     }
 
     companion object {
-        /** SavedStateHandle key for the [PlanDraft]. */
         private const val KEY_PLAN_DRAFT = "plan_draft"
-
-        /** SavedStateHandle key for the [QuestionDraft]. */
         private const val KEY_QUESTION_DRAFT = "question_draft"
 
         /** Creates this ViewModel with the shared repositories and clock from [VisitWiseApp]'s container. */

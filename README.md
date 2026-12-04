@@ -90,8 +90,14 @@ app/src/main/java/ca/kpu/visitwise/
 
 ## Tests
 
-- **654 unit tests** (`./gradlew testDebugUnitTest`): pure logic and ViewModels with fake repositories.
-- **59 instrumented tests** (in `app/src/androidTest`, run on an emulator): Room DAOs, repositories and migrations on in-memory databases, the bundled drug database, and screen checks.
+- **653 unit tests** (`./gradlew testDebugUnitTest`): pure logic and ViewModels with fake repositories.
+- **58 instrumented tests** (in `app/src/androidTest`, run on an emulator): Room DAOs, repositories and migrations on in-memory databases, the bundled drug database, and screen checks.
+
+## Release build
+
+`./gradlew assembleRelease` builds a shrunk and optimized APK (R8) in `app/build/outputs/apk/release/`. It is unsigned: to install it or upload it to Google Play, sign it with the team's upload key (Android Studio: **Build → Generate Signed App Bundle or APK**). Keep the keystore and its passwords out of Git.
+
+Visit summaries and Whisper transcription need Ollama and whisper.cpp on the developer's computer (see Getting started), so a release build on a patient's phone can record and type visits but cannot summarize them.
 
 ## Team workflow
 

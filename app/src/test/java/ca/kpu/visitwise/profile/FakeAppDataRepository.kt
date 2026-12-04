@@ -7,7 +7,7 @@ import java.io.IOException
 
 /**
  * Stands in for the real repository, which needs a Room database. It changes only the profile,
- * which is all the Profile and Settings tabs show.
+ * which is all the Profile and Settings screens show.
  *
  * @property error Thrown by both actions while set.
  */

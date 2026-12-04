@@ -2,17 +2,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Online lookups: Health Canada's drug database (only for medicines missing from the copy
-         bundled with the app) and MedlinePlus explanations. Only search words are sent. -->
+         bundled with the app) and MedlinePlus explanations. Only search words are sent. Also
+         the Find care nearby map, loaded from OpenFreeMap. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Lets those lookups ask Android whether the phone is online first, so an offline phone
          says "No internet connection" at once instead of waiting for the lookup to time out. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- AI summaries: Ollama runs on the user's computer, which is on the local network (the
-         emulator reaches it at 10.0.2.2). From Android 17, reaching the local network needs this
-         runtime permission; without it the connection is silently dropped. It is asked for only
-         when the user wants an AI summary. Older Android versions ignore it. -->
+    <!-- AI summaries and live transcription: Ollama and whisper.cpp run on the user's computer,
+         which is on the local network (the emulator reaches it at 10.0.2.2). From Android 17,
+         reaching the local network needs this runtime permission; without it the connection is
+         silently dropped. It is asked for only when the user wants an AI summary or starts
+         transcribing. Older Android versions ignore it. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!-- Live transcription on the Record Visit screen. Asked for while the app runs, and only
@@ -104,8 +106,7 @@
             android:exported="false"
             android:parentActivityName=".home.HomeActivity" />
 
-        <!-- adjustResize makes Android report the keyboard's height to the screen, which
-             pads the form by it so the lower fields can scroll above the keyboard. -->
+        <!-- adjustResize: the form's lower fields must scroll above the keyboard. -->
         <activity
             android:name=".medications.AddMedicationActivity"
             android:exported="false"
@@ -120,8 +121,7 @@
             android:launchMode="singleTop"
             android:parentActivityName=".home.HomeActivity" />
 
-        <!-- adjustResize makes Android report the keyboard's height to the screen, which
-             pads the form by it so the lower fields can scroll above the keyboard. -->
+        <!-- adjustResize: the form's lower fields must scroll above the keyboard. -->
         <activity
             android:name=".tracking.AddHealthEntryActivity"
             android:exported="false"

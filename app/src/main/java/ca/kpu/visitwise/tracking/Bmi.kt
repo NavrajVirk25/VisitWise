@@ -4,7 +4,6 @@ import ca.kpu.visitwise.profile.ageFrom
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
-/** Centimetres in a metre. */
 private const val CM_PER_METRE = 100.0
 
 /** Multiplying by this, rounding and dividing again keeps one decimal place. */

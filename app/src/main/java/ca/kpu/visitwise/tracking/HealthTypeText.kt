@@ -37,7 +37,6 @@ private const val WHOLE_NUMBER = 0
 /** Weight, glucose and temperature are read to one decimal place, for example 37.2 °C. */
 private const val ONE_DECIMAL = 1
 
-/** The [HealthTypeText] for [type]. */
 fun textFor(type: HealthEntryType): HealthTypeText = when (type) {
     HealthEntryType.BLOOD_PRESSURE -> reading(
         label = R.string.health_type_blood_pressure,

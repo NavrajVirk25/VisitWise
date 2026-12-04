@@ -142,7 +142,6 @@ class SettingsActivity : AppCompatActivity() {
         state.message?.let(::showMessage)
     }
 
-    /** Shows [message], then tells the ViewModel it was shown. */
     private fun showMessage(message: SettingsMessage) {
         Snackbar.make(binding.root, textFor(message), Snackbar.LENGTH_LONG)
             .show()

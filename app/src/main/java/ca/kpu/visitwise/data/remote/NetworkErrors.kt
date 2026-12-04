@@ -11,10 +11,8 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 
 /**
- * Why an online lookup failed, in terms the patient can act on.
- *
- * Kept apart on purpose: the first test version reported every failure as "No internet",
- * which hid a certificate problem and a server that was down.
+ * Why an online lookup failed, in terms the patient can act on. Kept apart so that a
+ * certificate problem or a server that is down is not reported as "No internet".
  */
 enum class NetworkError {
     /** The phone is offline or the server's address could not be found. */
@@ -43,8 +41,8 @@ fun networkErrorFor(error: Throwable): NetworkError = when (error) {
     is SSLException -> NetworkError.SECURE_CONNECTION
     is SocketTimeoutException -> NetworkError.TIMEOUT
     is UnknownHostException, is ConnectException -> NetworkError.NO_CONNECTION
-    // 429 means the server is too busy for this app right now (Overpass sends it when many
-    // people use it at once), which the patient can treat like a server that is down.
+    // 429 means the server is too busy right now, which the patient can treat like a server
+    // that is down.
     is HttpException ->
         if (error.code() >= SERVER_ERROR || error.code() == TOO_MANY_REQUESTS) {
             NetworkError.SERVICE_DOWN
@@ -58,12 +56,11 @@ fun networkErrorFor(error: Throwable): NetworkError = when (error) {
 /** HTTP status codes from 500 up mean the server itself failed. */
 private const val SERVER_ERROR = 500
 
-/** HTTP status code for "too many requests". */
 private const val TOO_MANY_REQUESTS = 429
 
 /**
- * The single HTTP client every online lookup shares, so they share one connection pool.
- * Lookups give up after 15 seconds instead of leaving the patient waiting.
+ * The HTTP client for online lookups. They give up after 15 seconds instead of leaving the
+ * patient waiting.
  *
  * Health Canada's certificate is trusted through res/xml/network_security_config.xml; nothing
  * here weakens certificate checks.

@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Checks the simplified record screen: the transcript is closed at first, Show transcript and
+ * Checks the record screen's transcript section: it is closed at first, Show transcript and
  * Type instead open it, and an open transcript stays open when the screen is re-created.
  *
  * Nothing is saved: the form is never submitted, so no visit is written to the database.

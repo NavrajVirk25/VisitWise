@@ -16,8 +16,6 @@ import ca.kpu.visitwise.databinding.ItemVisitBinding
 /**
  * Shows one card per completed visit in [VisitSummaryActivity]'s list: its date, reason, how
  * many of its follow-ups are done, and whether it was recorded and summarised.
- *
- * @param onVisitClick Called when a card is tapped.
  */
 class VisitAdapter(
     private val onVisitClick: (Visit) -> Unit,
@@ -32,7 +30,6 @@ class VisitAdapter(
         holder.bind(getItem(position))
     }
 
-    /** Holds the views of one card so they are looked up once, not on every scroll. */
     inner class VisitViewHolder(
         private val binding: ItemVisitBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -53,7 +50,6 @@ class VisitAdapter(
         }
     }
 
-    /** Tells ListAdapter which cards are the same visit and whether their content changed. */
     private object DiffCallback : DiffUtil.ItemCallback<VisitListItem>() {
         override fun areItemsTheSame(oldItem: VisitListItem, newItem: VisitListItem): Boolean =
             oldItem.visit.id == newItem.visit.id

@@ -18,7 +18,7 @@ import org.junit.Test
 import java.time.Clock
 import java.time.ZoneOffset
 
-/** Checks the record-visit form: defaults, validation, follow-ups, planned visits and saving. */
+/** Checks the record-visit form: defaults, validation, follow-ups, planned visits, transcription and saving. */
 class RecordVisitViewModelTest {
 
     @get:Rule

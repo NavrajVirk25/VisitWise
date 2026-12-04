@@ -2,10 +2,9 @@
 """Builds app/src/main/assets/nearby/surrey_care.json, the medical centres bundled with VisitWise.
 
 The Find care nearby screen lists hospitals, clinics, health centres and doctors' offices in
-Surrey, BC. Asking OpenStreetMap's Overpass API live from the phone was too slow and often
-failed (the free public servers are frequently overloaded), so the places are downloaded once
-here and shipped with the app. The phone then only sorts them by distance, so the patient's
-location never leaves the phone.
+Surrey, BC. OpenStreetMap's free public Overpass servers are too slow and often overloaded to
+ask live from the phone, so the places are downloaded once here and shipped with the app. The
+phone then only sorts them by distance, so the patient's location never leaves the phone.
 
 The output keeps Overpass's own JSON shape ({"elements": [...]}), with only the tags the app
 reads, sorted by ID so a rebuild only shows real changes in Git.

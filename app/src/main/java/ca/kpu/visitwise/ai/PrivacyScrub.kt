@@ -3,8 +3,8 @@ package ca.kpu.visitwise.ai
 /**
  * Removes personal details from a transcript before it is sent to the AI.
  *
- * The AI runs on the patient's own computer, so nothing leaves their devices, but the rule from
- * the project plan still holds: the AI only ever sees what it needs to summarise. Replaced:
+ * The AI runs on the patient's own computer, so nothing leaves their devices, but it still only
+ * ever sees what it needs to summarise. Replaced:
  *
  * - the patient's and doctor's names, given in [patientNames] and [doctorNames], matched as
  *   whole words ignoring case, with any title such as "Dr." folded in ("Dr. Morgan" becomes

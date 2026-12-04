@@ -17,7 +17,6 @@ import ca.kpu.visitwise.databinding.ItemVisitChecklistBinding
 /**
  * A menu shown from each checklist row's three-dot button.
  *
- * @property menuRes The menu to show.
  * @property onItemClick Called with the menu item's ID and the row's [VisitItem].
  */
 class ChecklistMenu(
@@ -49,7 +48,6 @@ class VisitItemAdapter(
         holder.bind(getItem(position))
     }
 
-    /** Holds the views of one row so they are looked up once, not on every scroll. */
     inner class ItemViewHolder(
         private val binding: ItemVisitChecklistBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -87,7 +85,6 @@ class VisitItemAdapter(
         }
     }
 
-    /** Tells ListAdapter which rows are the same item and whether their content changed. */
     private object DiffCallback : DiffUtil.ItemCallback<VisitItem>() {
         override fun areItemsTheSame(oldItem: VisitItem, newItem: VisitItem): Boolean = oldItem.id == newItem.id
 

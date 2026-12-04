@@ -15,11 +15,9 @@ interface VisitItemDao {
     @Insert
     suspend fun insert(item: VisitItem): Long
 
-    /** Saves changes to an existing [item], matched by its ID. */
     @Update
     suspend fun update(item: VisitItem)
 
-    /** Deletes [item]. */
     @Delete
     suspend fun delete(item: VisitItem)
 

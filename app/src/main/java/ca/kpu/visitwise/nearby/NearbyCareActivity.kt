@@ -149,7 +149,6 @@ class NearbyCareActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    /** Searches if location is allowed; otherwise asks for it first. */
     private fun findNearbyWithPermission() {
         if (hasLocationPermission()) {
             viewModel.findNearby()
@@ -393,7 +392,6 @@ class NearbyCareActivity : AppCompatActivity() {
         /** Close enough to read street names, when no place was found to fit the view to. */
         const val STREET_ZOOM = 14.0
 
-        /** Zoom for a place opened on openstreetmap.org. */
         const val BROWSER_ZOOM = 17
 
         /** How many of the nearest places the first view fits on screen with the patient. */

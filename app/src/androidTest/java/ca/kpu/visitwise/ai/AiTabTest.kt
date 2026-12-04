@@ -20,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Checks the simplified AI tab and where Look up a word moved to (the Visits tab's top bar).
+ * Checks the AI tab, and that the Visits tab's top bar opens Look up a word.
  *
  * These run on the app's own data, which may or may not hold visits, and with or without Ollama
  * running on the computer, so they check what must hold either way.

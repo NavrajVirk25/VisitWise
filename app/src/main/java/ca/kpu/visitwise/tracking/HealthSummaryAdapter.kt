@@ -28,8 +28,6 @@ data class HealthLogHeader(
  *
  * It holds at most one item. [HealthLogActivity] joins it with [HealthEntryAdapter] in a
  * ConcatAdapter, so the summary and the entries scroll together as one list.
- *
- * @param formatter Builds the value, average and time text.
  */
 class HealthSummaryAdapter(
     private val formatter: HealthFormatter,
@@ -44,7 +42,6 @@ class HealthSummaryAdapter(
         holder.bind(getItem(position))
     }
 
-    /** Holds the summary's views so they are looked up once. */
     inner class SummaryViewHolder(
         private val binding: ItemHealthSummaryBinding,
     ) : RecyclerView.ViewHolder(binding.root) {

@@ -20,7 +20,6 @@ class HealthCanadaParsingTest {
 
     @Test
     fun products_singleObjectInsteadOfList_isAccepted() {
-        // Seen in testing: one match came back as a bare object, which the documentation does not mention.
         val products = parseLiveProducts(
             """{"drug_code":12938,"class_name":"Human",""" +
                 """"drug_identification_number":"00878928","brand_name":"NORVASC"}""",

@@ -219,7 +219,6 @@ class RecordVisitViewModel(
     /** Records and writes down the current Whisper session; Save waits for it to finish. */
     private var whisperJob: Job? = null
 
-    /** The form's current state. */
     val uiState: StateFlow<RecordVisitUiState> = _uiState.asStateFlow()
 
     init {
@@ -231,16 +230,12 @@ class RecordVisitViewModel(
         }
     }
 
-    /** Records the date picked for the visit. */
     fun onDateChanged(date: LocalDate) = updateDraft(VisitField.DATE) { it.copy(date = date) }
 
-    /** Records a change to the reason for the visit. */
     fun onReasonChanged(reason: String) = updateDraft(VisitField.REASON) { it.copy(reason = reason) }
 
-    /** Records a change to the doctor's name. */
     fun onDoctorNameChanged(name: String) = updateDraft(VisitField.DOCTOR_NAME) { it.copy(doctorName = name) }
 
-    /** Records a change to the notes. */
     fun onNotesChanged(notes: String) = updateDraft(VisitField.NOTES) { it.copy(notes = notes) }
 
     /** Records a change to the transcript typed, pasted or edited by the patient. */
@@ -350,7 +345,6 @@ class RecordVisitViewModel(
         if (_uiState.value.transcription.isListening) stopTranscription(TranscriptionProblem.LEFT_SCREEN)
     }
 
-    /** The patient refused the microphone permission. */
     fun onMicrophonePermissionDenied() = stopTranscription(TranscriptionProblem.PERMISSION_DENIED)
 
     /** The recogniser stopped by itself because of [problem]. */
@@ -409,7 +403,6 @@ class RecordVisitViewModel(
         updateDraft { it.withNewFollowUpAdded() }
     }
 
-    /** Removes the follow-up at [index] in the list. */
     fun removeFollowUp(index: Int) = updateDraft { draft ->
         draft.copy(followUps = draft.followUps.filterIndexed { i, _ -> i != index })
     }
@@ -509,7 +502,6 @@ class RecordVisitViewModel(
         }
     }
 
-    /** Moves the words still in progress into the transcript. */
     private fun commitPartialText() = commitHeard(_uiState.value.transcription.partialText)
 
     /** Adds [heard] to the transcript and clears the partial text. */
@@ -576,13 +568,10 @@ class RecordVisitViewModel(
         VisitItem(type = VisitItemType.FOLLOW_UP, text = text, dueDate = dueDate, createdAt = createdAt)
 
     companion object {
-        /** SavedStateHandle key for the [VisitDraft]. */
         private const val KEY_DRAFT = "visit_draft"
-
-        /** SavedStateHandle key for whether the transcript section is open. */
         private const val KEY_TRANSCRIPT_SHOWN = "transcript_shown"
 
-        /** Creates this ViewModel with the shared repository and clock from [VisitWiseApp]'s container. */
+        /** Builds this ViewModel from [VisitWiseApp]'s container, recording with the phone's microphone. */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as VisitWiseApp).container

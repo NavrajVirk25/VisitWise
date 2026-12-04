@@ -35,10 +35,8 @@ class FakeVisitTables {
     /** Every stored item, for tests to inspect. */
     val allItems: List<VisitItem> get() = items.value
 
-    /** The fake `visits` DAO. */
     val visitDao: VisitDao = FakeVisitDao()
 
-    /** The fake `visit_items` DAO. */
     val visitItemDao: VisitItemDao = FakeVisitItemDao()
 
     private inner class FakeVisitDao : VisitDao {

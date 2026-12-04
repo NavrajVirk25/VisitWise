@@ -80,7 +80,6 @@ class PrepareVisitActivity : AppCompatActivity() {
             .forEach { ViewCompat.setAccessibilityHeading(it, true) }
     }
 
-    /** Sends every change the user makes to the ViewModel. */
     private fun listenForInput() {
         binding.inputPlanDate.setOnClickListener { showPlanDatePicker() }
         binding.inputPlanReason.doAfterTextChanged { viewModel.onPlanReasonChanged(it.toString()) }
@@ -215,7 +214,6 @@ class PrepareVisitActivity : AppCompatActivity() {
         }
     }
 
-    /** Handles Edit and Delete in a question's menu. */
     private fun onQuestionMenuClick(menuItemId: Int, question: VisitItem) {
         when (menuItemId) {
             R.id.action_edit_question -> {

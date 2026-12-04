@@ -21,7 +21,6 @@ enum class DoseStatus {
  * its dose logs.
  * @property scheduledAt When the dose was due.
  * @property takenAt When the patient actually took it, or null if it was not taken.
- * @property status Whether the dose was taken, skipped or missed.
  */
 @Entity(
     tableName = "dose_logs",

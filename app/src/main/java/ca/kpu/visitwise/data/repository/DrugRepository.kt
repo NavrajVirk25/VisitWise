@@ -37,8 +37,6 @@ sealed interface DrugSearchResult {
  * which covers products approved since. Only the typed search words are sent, never anything
  * about the patient.
  *
- * @param drugDao The bundled copy.
- * @param api The online service.
  * @param networkMonitor Whether the phone is online, so an offline phone is told so at once
  * instead of waiting for the online service to time out.
  */

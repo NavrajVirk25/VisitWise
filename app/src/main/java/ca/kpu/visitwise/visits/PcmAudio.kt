@@ -27,8 +27,7 @@ fun rms(samples: ShortArray): Double {
  * [maxGain] times so quiet background noise is not blown up into a roar. Audio that is already
  * loud enough is returned unchanged.
  *
- * The emulator's microphone in particular records speech very quietly, which is a large part of
- * why speech recognition struggled with it.
+ * The emulator's microphone in particular records speech very quietly.
  */
 fun normalizeVolume(samples: ShortArray, maxGain: Double = 20.0): ShortArray {
     val peak = samples.maxOfOrNull { abs(it.toInt()) } ?: return samples

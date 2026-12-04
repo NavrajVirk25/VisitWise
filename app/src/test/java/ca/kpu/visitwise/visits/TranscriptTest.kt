@@ -58,7 +58,7 @@ class TranscriptTest {
 
     @Test
     fun olderLabelledTranscript_continuesWithoutLabels() {
-        // A draft saved before speakers were removed keeps its labels; new speech has none.
+        // An older transcript keeps its speaker labels; new speech has none.
         assertEquals("Doctor: Okay.\nThanks, doctor.", appendToTranscript("Doctor: Okay.", "thanks, doctor."))
     }
 }

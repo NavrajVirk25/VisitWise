@@ -37,7 +37,7 @@ fun testMedication(name: String, active: Boolean = true): Medication =
     )
 
 /**
- * An ingredient built from its Health Canada name, the same way the app will build one.
+ * An ingredient built from its Health Canada name, the same way the app builds one.
  * medicationId is filled in by [MedicationDao.insertWithIngredients].
  */
 fun testIngredient(fullName: String): MedicationIngredient =

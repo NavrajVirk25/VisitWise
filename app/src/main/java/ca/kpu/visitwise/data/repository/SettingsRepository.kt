@@ -35,7 +35,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
             .map { preferences -> preferences[KEY_REMINDERS_ENABLED] ?: false }
 
-    /** Turns dose reminders on or off. */
     suspend fun setRemindersEnabled(enabled: Boolean) {
         dataStore.edit { preferences -> preferences[KEY_REMINDERS_ENABLED] = enabled }
     }
@@ -54,7 +53,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             .map { preferences -> preferences[KEY_APP_LOCK] ?: false }
             .distinctUntilChanged()
 
-    /** Turns the app lock on or off. */
     suspend fun setAppLockEnabled(enabled: Boolean) {
         dataStore.edit { preferences -> preferences[KEY_APP_LOCK] = enabled }
     }

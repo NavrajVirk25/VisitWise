@@ -16,7 +16,7 @@ class NetworkErrorsTest {
 
     @Test
     fun certificateFailure_isSecureConnection_notNoInternet() {
-        // The bug from the first test app: this is an IOException, so it was shown as "No internet".
+        // This is also an IOException, so it must be checked before the "No internet" case.
         val error = SSLHandshakeException("Trust anchor for certification path not found.")
 
         assertEquals(NetworkError.SECURE_CONNECTION, networkErrorFor(error))
@@ -43,7 +43,6 @@ class NetworkErrorsTest {
 
     @Test
     fun tooManyRequests_isServiceDown() {
-        // Overpass answers 429 when it is busy; to the patient that is the same as a busy server.
         val error = HttpException(Response.error<Any>(429, "".toResponseBody()))
 
         assertEquals(NetworkError.SERVICE_DOWN, networkErrorFor(error))

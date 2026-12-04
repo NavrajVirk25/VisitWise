@@ -134,7 +134,6 @@ class MedicationsViewModel(
     }
 
     companion object {
-        /** How long the query keeps running after the screen stops collecting. */
         private const val STOP_TIMEOUT_MILLIS = 5_000L
 
         /** Creates this ViewModel with the shared repositories and clock from [VisitWiseApp]'s container. */

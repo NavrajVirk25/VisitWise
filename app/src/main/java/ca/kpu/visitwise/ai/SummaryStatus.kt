@@ -2,7 +2,7 @@ package ca.kpu.visitwise.ai
 
 import ca.kpu.visitwise.data.local.Visit
 
-/** Where a visit stands with its AI summary. The AI tab and the Visits tab both show it. */
+/** Where a visit stands with its AI summary, as the Visits tab shows it. */
 enum class SummaryStatus {
     /** A checked summary is saved with the visit. */
     SUMMARIZED,

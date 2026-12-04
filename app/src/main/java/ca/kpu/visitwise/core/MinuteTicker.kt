@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.flow
 import java.time.Clock
 import java.time.Instant
 
-/** Length of one minute in milliseconds. */
 private const val MILLIS_PER_MINUTE = 60_000L
 
 /**

@@ -43,7 +43,6 @@ class NearbyPlaceAdapter(
         holder.bind(getItem(position))
     }
 
-    /** Holds the views of one card so they are looked up once, not on every scroll. */
     inner class PlaceViewHolder(
         private val binding: ItemNearbyPlaceBinding,
     ) : RecyclerView.ViewHolder(binding.root) {

@@ -52,8 +52,8 @@ import java.time.Instant
  * Closes itself once the visit is saved.
  *
  * The transcript can be filled by live transcription, with the doctor's agreement, or typed or
- * pasted. Recording takes one tap to start and one to stop: who said what is worked out later by
- * the AI summary, and the transcript stays tucked away unless the patient asks to see it.
+ * pasted. Recording takes one tap to start and one to stop, and the transcript stays tucked away
+ * unless the patient asks to see it.
  *
  * This screen owns the [VisitSpeechRecognizer], because it needs a Context, and keeps it in step
  * with [RecordVisitViewModel]: the ViewModel decides whether to listen, and builds the
@@ -62,8 +62,7 @@ import java.time.Instant
  * be lost.
  *
  * The typed input lives in [RecordVisitViewModel], so it survives rotation and the app being
- * closed in the background. The doctor's name is stored on this phone only and is never sent
- * to the AI.
+ * closed in the background.
  */
 class RecordVisitActivity : AppCompatActivity() {
 
@@ -496,7 +495,6 @@ class RecordVisitActivity : AppCompatActivity() {
             itemTextErrorMessage(this, state.followUpError, R.string.record_visit_error_follow_up)
     }
 
-    /** Shows the text from [message] under [layout] when [isInvalid], and clears it otherwise. */
     private fun showError(layout: TextInputLayout, isInvalid: Boolean, message: () -> String) {
         layout.error = if (isInvalid) message() else null
     }

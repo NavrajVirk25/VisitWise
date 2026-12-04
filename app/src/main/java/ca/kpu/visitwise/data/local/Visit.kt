@@ -15,7 +15,6 @@ enum class VisitStatus {
  * One doctor's visit, either planned or completed. Stored in the `visits` table.
  *
  * @property id Row ID that Room generates when the visit is first inserted (leave as 0).
- * @property status Whether the visit is planned or completed.
  * @property date Day of the visit.
  * @property reason Why the patient is seeing the doctor, in their own words.
  * @property doctorName Optional doctor's name. It is personal information, so it must never be
@@ -23,7 +22,6 @@ enum class VisitStatus {
  * @property transcript Text of the recorded conversation, if one was made.
  * @property summaryJson The AI summary as the JSON text the API returned, parsed when shown.
  * @property notes The patient's own typed notes.
- * @property createdAt When this record was created.
  */
 @Entity(tableName = "visits")
 data class Visit(

@@ -194,7 +194,6 @@ class HomeViewModel(
         }
 
     companion object {
-        /** How long the queries keep running after the screen stops collecting. */
         private const val STOP_TIMEOUT_MILLIS = 5_000L
 
         /** Dose states that still need the patient to log something. */

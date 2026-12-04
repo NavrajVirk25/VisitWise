@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
 
-/** Checks the Settings tab's reminders and app lock switches and demo data action. */
+/** Checks the Settings screen's reminders and app lock switches and demo data action. */
 class SettingsViewModelTest {
 
     @get:Rule

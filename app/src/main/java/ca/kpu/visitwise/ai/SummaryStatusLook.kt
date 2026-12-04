@@ -12,8 +12,7 @@ import ca.kpu.visitwise.R
 /**
  * Shows [status] in this text view as words with an icon before them: a tick for a saved
  * summary, the AI sparkle when a visit is ready, a warning when there is nothing to summarise.
- * The words carry the meaning, so it never relies on colour alone. Used by the AI tab and the
- * Visits tab, so both say the same thing.
+ * The words carry the meaning, so it never relies on colour alone.
  */
 fun TextView.showSummaryStatus(status: SummaryStatus) {
     val look = when (status) {

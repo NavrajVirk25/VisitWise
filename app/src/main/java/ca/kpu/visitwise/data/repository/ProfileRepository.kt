@@ -69,21 +69,18 @@ class ProfileRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    /** Adds [allergy] to the saved allergies. */
     suspend fun addAllergy(allergy: String) {
         dataStore.edit { preferences ->
             preferences[KEY_ALLERGIES] = preferences[KEY_ALLERGIES].orEmpty() + allergy
         }
     }
 
-    /** Removes [allergy] from the saved allergies. */
     suspend fun removeAllergy(allergy: String) {
         dataStore.edit { preferences ->
             preferences[KEY_ALLERGIES] = preferences[KEY_ALLERGIES].orEmpty() - allergy
         }
     }
 
-    /** Removes the whole profile. */
     suspend fun clear() {
         dataStore.edit { preferences -> preferences.clear() }
     }

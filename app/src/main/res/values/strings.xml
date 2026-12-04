@@ -571,7 +571,7 @@
     <string name="nearby_location_unavailable">Couldn\'t find where you are. Try again, or move closer to a window.</string>
     <string name="nearby_nothing_found">No medical centres are listed yet.</string>
     <string name="nearby_try_again">Try again</string>
-    <!-- The list covers Surrey, BC only for now (see tools/build_surrey_care.py). -->
+    <!-- The bundled list covers Surrey, BC only (see tools/build_surrey_care.py). -->
     <plurals name="nearby_found">
         <item quantity="one">%1$d medical centre in Surrey, BC. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>
         <item quantity="other">%1$d medical centres in Surrey, BC, nearest first. Details come from OpenStreetMap and may be out of date, so call ahead to check.</item>

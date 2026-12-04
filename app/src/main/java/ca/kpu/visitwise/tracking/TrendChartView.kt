@@ -106,7 +106,6 @@ class TrendChartView @JvmOverloads constructor(
 
     private val band = RectF()
 
-    /** Shows [chart] with [labels] around it. */
     fun show(chart: TrendChart, labels: TrendChartLabels) {
         if (chart == this.chart && labels == this.labels) return
         this.chart = chart

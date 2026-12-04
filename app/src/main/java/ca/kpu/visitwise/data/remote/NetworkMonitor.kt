@@ -20,8 +20,6 @@ interface NetworkMonitor {
  *
  * Only a "validated" network counts: one Android has itself reached the internet through. A
  * Wi-Fi that still wants a sign-in page, as in many hospitals and cafés, does not.
- *
- * @param context The application Context, which is safe to keep.
  */
 class ConnectivityNetworkMonitor(context: Context) : NetworkMonitor {
 

@@ -8,13 +8,12 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * The instructions the AI follows. The rules come from the project plan and from testing: the
- * AI explains and organises but never diagnoses, adds nothing that was not said, and keeps
- * prescribed and merely suggested medicines apart.
+ * The instructions the AI follows: it explains and organises but never diagnoses, adds nothing
+ * that was not said, and keeps prescribed and merely suggested medicines apart.
  *
- * Recording no longer asks who is speaking, so the AI works out from the content who is the
- * doctor and who is the patient; older transcripts with "Doctor:" and "Patient:" labels still
- * work. Allergies are asked for by name because, in testing, the model left them out otherwise.
+ * Transcripts have no speaker labels, so the AI works out from the content who is the doctor and
+ * who is the patient; older transcripts with "Doctor:" and "Patient:" labels still work.
+ * Allergies are asked for by name because the model tends to leave them out otherwise.
  */
 const val SUMMARY_INSTRUCTIONS = """You help a patient understand their visit to the doctor.
 You are given what was said at the visit: either a transcript, which speech recognition made,

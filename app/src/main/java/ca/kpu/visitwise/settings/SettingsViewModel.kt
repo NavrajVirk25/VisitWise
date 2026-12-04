@@ -27,7 +27,7 @@ enum class SettingsMessage {
 }
 
 /**
- * Everything the Settings tab shows that can change.
+ * Everything the Settings screen shows that can change.
  *
  * @property remindersEnabled Whether dose reminders are on, as saved.
  * @property isAppLockOn True when the patient has turned the app lock on.
@@ -48,7 +48,7 @@ data class SettingsUiState(
 }
 
 /**
- * Holds the Settings tab: the dose reminders and app lock switches, and loading the demo
+ * Holds the Settings screen: the dose reminders and app lock switches, and loading the demo
  * patient, which the screen offers in debug builds only.
  *
  * @param screenLock Asked whether the phone has a screen lock; tests pass a fake.
@@ -61,8 +61,6 @@ class SettingsViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState(canUseAppLock = screenLock.isSet()))
-
-    /** The screen's current state. */
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {

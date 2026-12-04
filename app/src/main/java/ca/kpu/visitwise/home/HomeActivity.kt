@@ -120,8 +120,6 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /**
-     * Builds a formatter for the date without the year, in the device's language.
-     *
      * getBestDateTimePattern picks the right order and punctuation for the locale, for
      * example "Sunday, October 25" in the US and "Sunday 25 October" in the UK.
      */
@@ -271,7 +269,6 @@ class HomeActivity : AppCompatActivity() {
         binding.textAlert.text = lines.joinToString(separator = "\n\n")
     }
 
-    /** Confirms a dose change with an Undo button, then tells the ViewModel it was shown. */
     private fun confirmDoseChange(change: DoseChange) {
         showDoseChangeSnackbar(binding.root, change, anchor = null, onUndo = viewModel::undo)
         viewModel.changeShown()
@@ -304,7 +301,6 @@ class HomeActivity : AppCompatActivity() {
         )
     }
 
-    /** Fills one shortcut tile with its label and icon, and makes a tap open [destination]. */
     private fun bindTile(
         tile: ItemHomeTileBinding,
         @StringRes labelRes: Int,
@@ -316,7 +312,6 @@ class HomeActivity : AppCompatActivity() {
         tile.root.setOnClickListener { openScreen(destination) }
     }
 
-    /** Starts [destination] on top of this screen. */
     private fun openScreen(destination: Class<out Activity>) {
         startActivity(Intent(this, destination))
     }

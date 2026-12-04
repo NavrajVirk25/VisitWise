@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Home toolbar title: brand mark followed by the app name. HomeActivity shows it as
      the action bar's custom view in place of the plain text title.
-     Separate ImageView instead of a compound drawable: we need separate control of
-     the mark's size and tint. -->
+     Separate ImageView instead of a compound drawable, so the mark's size is set on its own. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"

@@ -56,7 +56,6 @@ sealed interface AiServerStatus {
  * (ca.kpu.visitwise.ai.scrubForAi) before they are passed in; doses and readings are kept. This
  * class sends them as given.
  *
- * @param api The Ollama server.
  * @param model The model to use, for example "qwen2.5:7b".
  */
 class AiSummaryRepository(

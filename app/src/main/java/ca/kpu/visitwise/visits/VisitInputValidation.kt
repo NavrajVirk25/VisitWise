@@ -29,7 +29,6 @@ object VisitInputLimits {
     /** Reason for the visit, for example "Blood pressure check". */
     const val REASON_MAX_LENGTH = 200
 
-    /** Doctor's name. */
     const val DOCTOR_NAME_MAX_LENGTH = 100
 
     /** The patient's own notes. Generous, since notes from a long visit can run to pages. */
@@ -89,7 +88,10 @@ fun validateQuestion(text: String): ItemTextError? = validateItemText(text)
 /** Checks a follow-up's text; returns why it is not valid, or null if it can be saved. */
 fun validateFollowUp(text: String): ItemTextError? = validateItemText(text)
 
-/** Questions and follow-ups follow the same rule: required, and at most 500 characters once trimmed. */
+/**
+ * Questions and follow-ups follow the same rule: required, and at most
+ * [VisitInputLimits.ITEM_TEXT_MAX_LENGTH] characters once trimmed.
+ */
 private fun validateItemText(text: String): ItemTextError? {
     val trimmed = text.trim()
     return when {

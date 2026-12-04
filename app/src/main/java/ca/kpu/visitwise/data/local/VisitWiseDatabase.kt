@@ -34,27 +34,20 @@ import androidx.room.TypeConverters
 @TypeConverters(Converters::class)
 abstract class VisitWiseDatabase : RoomDatabase() {
 
-    /** Access to the `visits` table. */
     abstract fun visitDao(): VisitDao
 
-    /** Access to the `visit_items` table. */
     abstract fun visitItemDao(): VisitItemDao
 
-    /** Access to the `medications` table. */
     abstract fun medicationDao(): MedicationDao
 
-    /** Access to the `medication_ingredients` table. */
     abstract fun medicationIngredientDao(): MedicationIngredientDao
 
-    /** Access to the `dose_logs` table. */
     abstract fun doseLogDao(): DoseLogDao
 
-    /** Access to the `health_entries` table. */
     abstract fun healthEntryDao(): HealthEntryDao
 
     companion object {
 
-        /** File name of the database in the app's private databases folder. */
         private const val DATABASE_NAME = "visitwise.db"
 
         /**

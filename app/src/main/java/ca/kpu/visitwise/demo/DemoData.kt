@@ -23,28 +23,22 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-/** Row ID of NORVASC. Fixed so the dose logs can point at it before anything is saved. */
+/** Fixed row IDs, so the dose logs can point at each medication before anything is saved. */
 private const val NORVASC_ID = 1L
 
-/** Row ID of NIGHTTIME COLD & FLU. */
 private const val COLD_AND_FLU_ID = 2L
 
-/** Row ID of TYLENOL EXTRA STRENGTH. */
 private const val TYLENOL_ID = 3L
 
-/** Row ID of the completed visit. */
 private const val COMPLETED_VISIT_ID = 1L
 
-/** Row ID of the planned visit. */
 private const val PLANNED_VISIT_ID = 2L
 
 /** NORVASC was started at the completed visit, this many days ago. */
 private const val VISIT_DAYS_AGO = 21L
 
-/** TYLENOL was started this many days ago. */
 private const val TYLENOL_DAYS_AGO = 7L
 
-/** NIGHTTIME COLD & FLU was started this many days ago. */
 private const val COLD_AND_FLU_DAYS_AGO = 5L
 
 /** The pattern of taken, skipped and missed doses covers this many days, ending yesterday. */
@@ -144,11 +138,10 @@ private const val COMPLETED_VISIT_NOTES =
         "readings."
 
 /**
- * The visit's transcript: the team's fictional test script (no real patient). It is kept in the
- * older format, one line per turn starting with "Doctor:" or "Patient:", which recording wrote
- * before it stopped asking who is speaking, so the demo also checks that the AI summary still
- * handles labelled transcripts. It contains everything the features are tested with: names for
- * the privacy scrub, medicines for the summary, and the pauses' sentence breaks.
+ * The visit's transcript: a fictional script (no real patient). Each turn is a line starting
+ * with "Doctor:" or "Patient:", as older recordings were saved, so the demo also checks that the
+ * AI summary still handles labelled transcripts. It contains everything the features are tested
+ * with: names for the privacy scrub, medicines for the summary, and the pauses' sentence breaks.
  */
 private val COMPLETED_VISIT_TRANSCRIPT = listOf(
     "Doctor: Hi Jordan, I'm Dr. Morgan. What brings you in today?",

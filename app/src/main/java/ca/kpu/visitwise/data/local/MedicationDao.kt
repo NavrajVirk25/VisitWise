@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MedicationDao {
 
-    /** Adds [medication] and returns its new row ID. */
     @Insert
     suspend fun insert(medication: Medication): Long
 
@@ -20,7 +19,6 @@ interface MedicationDao {
     @Insert
     suspend fun insertIngredients(ingredients: List<MedicationIngredient>)
 
-    /** Saves changes to an existing [medication], matched by its ID. */
     @Update
     suspend fun update(medication: Medication)
 

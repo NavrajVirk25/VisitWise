@@ -79,10 +79,8 @@ class HealthInfoViewModel(
         )
     )
 
-    /** The screen's current state. */
     val uiState: StateFlow<HealthInfoUiState> = _uiState.asStateFlow()
 
-    /** The running lookup, cancelled when a new one starts so an old answer cannot replace a newer one. */
     private var lookupJob: Job? = null
 
     init {
@@ -95,7 +93,6 @@ class HealthInfoViewModel(
         }
     }
 
-    /** Records a change to the word field. */
     fun onWordChanged(word: String) {
         savedStateHandle[KEY_WORD] = word
         _uiState.update { it.copy(word = word) }
@@ -148,7 +145,6 @@ class HealthInfoViewModel(
     }
 
     companion object {
-        /** SavedStateHandle key for the typed word. */
         private const val KEY_WORD = "word"
 
         /** SavedStateHandle key for the word last looked up, which may differ from the typed one. */

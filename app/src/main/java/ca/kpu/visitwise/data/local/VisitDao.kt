@@ -53,10 +53,7 @@ interface VisitDao {
     )
     fun observeNextPlanned(today: LocalDate): Flow<Visit?>
 
-    /**
-     * The latest planned visit on or before [today], or null if there is none. This is the
-     * visit the patient is most likely recording when they open the record form.
-     */
+    /** The latest planned visit on or before [today], or null if there is none. */
     @Query(
         """
         SELECT * FROM visits

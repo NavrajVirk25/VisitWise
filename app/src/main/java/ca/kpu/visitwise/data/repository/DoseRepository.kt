@@ -27,8 +27,6 @@ data class DoseRecords(
 /**
  * The one place ViewModels go to read and log doses.
  *
- * @param medicationDao Room access to the `medications` table.
- * @param doseLogDao Room access to the `dose_logs` table.
  * @param clock Source of the current time for "taken at" and of the time zone that decides
  * where a day starts; tests pass a fixed clock.
  */

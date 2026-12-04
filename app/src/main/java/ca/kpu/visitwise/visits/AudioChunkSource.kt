@@ -46,8 +46,7 @@ interface AudioChunkSource {
  * (16 kHz, one channel, 16-bit), and cuts the audio with a [SpeechChunker]. Each piece is made
  * louder ([normalizeVolume]) before it is packed as a WAV file.
  *
- * Reading the microphone blocks, so it runs on a background thread. The Activity checks the
- * microphone permission before listening starts.
+ * Reading the microphone blocks, so it runs on a background thread.
  */
 class MicrophoneChunkSource : AudioChunkSource {
 

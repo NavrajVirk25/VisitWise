@@ -20,7 +20,6 @@ interface DoseLogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(log: DoseLog): Long
 
-    /** Deletes [log]. */
     @Delete
     suspend fun delete(log: DoseLog)
 

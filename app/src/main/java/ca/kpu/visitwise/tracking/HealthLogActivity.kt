@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
 /**
  * The health log: filter chips for each type of entry, a summary of the selected type (latest
  * value, 7-day average and how many readings were outside the usual range), a chart of its last
- * 30 days (not for symptoms), and its entries, newest first. Entries can be added with the floating button and deleted with Undo.
+ * 30 days (not for symptoms), and its entries, newest first. Entries can be added with the
+ * floating button and deleted with Undo.
  */
 class HealthLogActivity : AppCompatActivity() {
 

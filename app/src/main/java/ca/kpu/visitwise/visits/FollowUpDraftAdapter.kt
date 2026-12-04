@@ -28,7 +28,6 @@ class FollowUpDraftAdapter(
         holder.bind(getItem(position))
     }
 
-    /** Holds the views of one row so they are looked up once, not on every scroll. */
     inner class DraftViewHolder(
         private val binding: ItemFollowUpDraftBinding,
     ) : RecyclerView.ViewHolder(binding.root) {

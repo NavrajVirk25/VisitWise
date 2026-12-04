@@ -91,27 +91,20 @@ class AddHealthEntryViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState())
-
-    /** The form's current state. */
     val uiState: StateFlow<AddHealthEntryUiState> = _uiState.asStateFlow()
 
     /** Records a change to the main number (systolic for blood pressure). */
     fun onValueChanged(value: String) = updateDraft(HealthField.VALUE) { it.copy(value = value) }
 
-    /** Records a change to the diastolic number. */
     fun onSecondaryValueChanged(value: String) =
         updateDraft(HealthField.SECONDARY_VALUE) { it.copy(secondaryValue = value) }
 
-    /** Records a change to the symptom description. */
     fun onSymptomTextChanged(text: String) = updateDraft(HealthField.SYMPTOM_TEXT) { it.copy(symptomText = text) }
 
-    /** Records the severity picked on the slider. */
     fun onSeverityChanged(severity: Int) = updateDraft(HealthField.SEVERITY) { it.copy(severity = severity) }
 
-    /** Records the date picked for the reading. */
     fun onDateChanged(date: LocalDate) = updateDraft(HealthField.RECORDED_AT) { it.copy(date = date) }
 
-    /** Records the time picked for the reading. */
     fun onTimeChanged(time: LocalTime) = updateDraft(HealthField.RECORDED_AT) { it.copy(time = time) }
 
     /**
@@ -185,7 +178,6 @@ class AddHealthEntryViewModel(
         /** Intent extra and SavedStateHandle key holding the [HealthEntryType] name to log. */
         const val KEY_TYPE = "type"
 
-        /** SavedStateHandle key for the [HealthEntryDraft]. */
         private const val KEY_DRAFT = "draft"
 
         /**

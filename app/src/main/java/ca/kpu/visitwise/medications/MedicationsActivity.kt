@@ -55,8 +55,8 @@ class MedicationsActivity : AppCompatActivity() {
     }
 
     /**
-     * Sets up the RecyclerView. The column count comes from resources: one on phones, more on
-     * wide screens such as tablets and landscape, so cards never stretch too wide.
+     * The column count comes from resources: one on phones, more on wide screens such as
+     * tablets and landscape, so cards never stretch too wide.
      */
     private fun setUpList() {
         adapter = MedicationAdapter(
@@ -97,8 +97,7 @@ class MedicationsActivity : AppCompatActivity() {
 
     /**
      * Acts on the Stop and Delete confirmations. Registered in onCreate, so a screen re-created
-     * while a dialog is open still hears the answer. Each dialog hands back the medication's ID,
-     * not the medication, which the ViewModel reads again.
+     * while a dialog is open still hears the answer.
      */
     private fun listenForConfirmations() {
         supportFragmentManager.setFragmentResultListener(STOP_REQUEST_KEY, this) { _, result ->

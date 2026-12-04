@@ -18,10 +18,6 @@ import ca.kpu.visitwise.databinding.ItemHealthEntryBinding
 /**
  * Shows one outlined card per entry in [HealthLogActivity]'s list.
  *
- * A ListAdapter compares each new list with the old one on a background thread (using
- * [DiffCallback]) and only redraws the rows that changed, with an animation.
- *
- * @param formatter Builds the value and time text.
  * @param onDeleteClick Called when "Delete" is picked in a row's menu.
  */
 class HealthEntryAdapter(
@@ -38,7 +34,6 @@ class HealthEntryAdapter(
         holder.bind(getItem(position))
     }
 
-    /** Holds the views of one row so they are looked up once, not on every scroll. */
     inner class EntryViewHolder(
         private val binding: ItemHealthEntryBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -87,7 +82,6 @@ class HealthEntryAdapter(
         }
     }
 
-    /** The icon and label shown for a flag. */
     private data class FlagLook(@DrawableRes val iconRes: Int, @StringRes val labelRes: Int)
 
     /** An up arrow for high, a down arrow for low, a warning sign for severe; null for normal. */
@@ -98,7 +92,6 @@ class HealthEntryAdapter(
         HealthFlag.NORMAL -> null
     }
 
-    /** Tells ListAdapter which rows are the same entry and whether their content changed. */
     private object DiffCallback : DiffUtil.ItemCallback<HealthLogItem>() {
         override fun areItemsTheSame(oldItem: HealthLogItem, newItem: HealthLogItem): Boolean =
             oldItem.entry.id == newItem.entry.id

@@ -14,9 +14,8 @@
     <!-- match_parent height so the content stays centred when a neighbouring tile's
          two-line label makes the whole row taller.
 
-         Lint suggests a TextView with a compound drawable instead of the ImageView, but
-         we keep the separate ImageView because it gives us direct control of the icon's
-         size (home_tile_icon_size) and tint (colorPrimary), independent of the label. -->
+         A separate ImageView rather than a compound drawable gives direct control of the
+         icon's size and tint, independent of the label. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"

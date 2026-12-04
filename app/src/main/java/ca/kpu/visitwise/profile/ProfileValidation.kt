@@ -26,7 +26,6 @@ enum class AllergyError {
 
 /** The limits on what the profile accepts. */
 object ProfileLimits {
-    /** Longest first name. */
     const val FIRST_NAME_MAX_LENGTH = 50
 
     /** Earliest birth year; the latest is the current year. */
@@ -35,10 +34,8 @@ object ProfileLimits {
     /** Height in centimetres. A sanity limit to catch typing mistakes, not a health target. */
     val HEIGHT_CM = 50..250
 
-    /** Longest allergy name. */
     const val ALLERGY_MAX_LENGTH = 60
 
-    /** Most allergies the list holds. */
     const val MAX_ALLERGIES = 20
 }
 

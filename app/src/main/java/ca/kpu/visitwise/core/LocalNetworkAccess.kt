@@ -23,8 +23,8 @@ const val LOCAL_NETWORK_PERMISSION: String = Manifest.permission.ACCESS_LOCAL_NE
  * True when reaching [url] needs [LOCAL_NETWORK_PERMISSION] and the app does not have it yet.
  *
  * Only Android 17 and later ask for it, and only for addresses off the phone: the emulator's
- * 10.0.2.2 or a computer's network address. "localhost" (a real phone after
- * "adb reverse tcp:11434 tcp:11434") stays on the phone and needs no permission.
+ * 10.0.2.2 or a computer's network address. "localhost" (a real phone after "adb reverse")
+ * stays on the phone and needs no permission.
  */
 fun Context.needsLocalNetworkPermission(url: String): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&

@@ -32,8 +32,6 @@ fun shouldLock(isEnabled: Boolean, isColdStart: Boolean, backgroundedAt: Instant
  * Remembers whether the app is locked and when it went to the background, and applies
  * [shouldLock] each time it comes back. Kept apart from Android's callbacks so it can be tested
  * with a clock the test moves.
- *
- * @param clock Source of "now"; tests pass a clock they can move.
  */
 class AppLockState(private val clock: Clock) {
 

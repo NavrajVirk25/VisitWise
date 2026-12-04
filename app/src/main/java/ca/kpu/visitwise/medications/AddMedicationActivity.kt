@@ -253,7 +253,6 @@ class AddMedicationActivity : AppCompatActivity() {
         )
     }
 
-    /** Shows [messageRes] under [layout] when [isInvalid], and clears it otherwise. */
     private fun showError(layout: TextInputLayout, isInvalid: Boolean, @StringRes messageRes: Int) {
         layout.error = if (isInvalid) getString(messageRes) else null
     }

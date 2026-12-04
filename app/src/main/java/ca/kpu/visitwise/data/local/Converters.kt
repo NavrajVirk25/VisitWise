@@ -6,10 +6,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-/** Separator between the times in a stored dose-time list, for example "08:00,20:00". */
 private const val TIME_SEPARATOR = ","
 
-/** 24-hour "HH:mm" format used to store each dose time. */
 private val TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
@@ -25,7 +23,6 @@ class Converters {
     @TypeConverter
     fun localDateToEpochDay(date: LocalDate?): Long? = date?.toEpochDay()
 
-    /** Reads a date stored by [localDateToEpochDay]. */
     @TypeConverter
     fun epochDayToLocalDate(epochDay: Long?): LocalDate? = epochDay?.let(LocalDate::ofEpochDay)
 
@@ -33,7 +30,6 @@ class Converters {
     @TypeConverter
     fun instantToEpochMilli(instant: Instant?): Long? = instant?.toEpochMilli()
 
-    /** Reads an instant stored by [instantToEpochMilli]. */
     @TypeConverter
     fun epochMilliToInstant(epochMilli: Long?): Instant? = epochMilli?.let(Instant::ofEpochMilli)
 
@@ -42,7 +38,6 @@ class Converters {
     fun localTimesToText(times: List<LocalTime>): String =
         times.joinToString(TIME_SEPARATOR) { it.format(TIME_FORMATTER) }
 
-    /** Reads dose times stored by [localTimesToText]. */
     @TypeConverter
     fun textToLocalTimes(text: String): List<LocalTime> {
         // Splitting "" would give one empty piece, which is not a valid time.

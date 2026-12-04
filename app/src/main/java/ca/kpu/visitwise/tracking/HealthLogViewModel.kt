@@ -101,7 +101,6 @@ class HealthLogViewModel(
                 HealthLogUiState(selectedType = selectedType.value),
             )
 
-    /** Shows the entries of [type]. */
     fun selectType(type: HealthEntryType) {
         savedStateHandle[KEY_SELECTED_TYPE] = type
     }
@@ -155,16 +154,11 @@ class HealthLogViewModel(
     }
 
     companion object {
-        /** How long the query keeps running after the screen stops collecting. */
         private const val STOP_TIMEOUT_MILLIS = 5_000L
 
-        /** SavedStateHandle key for the selected [HealthEntryType]. */
         private const val KEY_SELECTED_TYPE = "selected_type"
 
-        /**
-         * Creates this ViewModel with the shared repository and clock from [VisitWiseApp]'s
-         * container and a SavedStateHandle tied to the Activity's saved state.
-         */
+        /** Creates this ViewModel with the shared repositories and clock from [VisitWiseApp]'s container. */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as VisitWiseApp).container

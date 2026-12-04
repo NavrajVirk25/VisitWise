@@ -14,11 +14,11 @@
      matched the copy in macOS's system roots, and openssl verify confirmed it signs Health
      Canada's chain. -->
 <network-security-config>
-    <!-- Ollama, the local AI that writes visit summaries, runs on the developer's computer and
-         only speaks plain HTTP. Plain HTTP is allowed for these local addresses only, which
-         never leave the computer: 10.0.2.2 is the emulator's name for the computer it runs
-         on, and localhost reaches the computer from a real phone after
-         "adb reverse tcp:11434 tcp:11434". Every other address still requires HTTPS. -->
+    <!-- Ollama (visit summaries) and whisper.cpp's server (transcription) run on the
+         developer's computer and only speak plain HTTP. Plain HTTP is allowed for these local
+         addresses only, which never leave the computer: 10.0.2.2 is the emulator's name for the
+         computer it runs on, and localhost reaches the computer from a real phone after
+         "adb reverse". Every other address still requires HTTPS. -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.0.2.2</domain>
         <domain includeSubdomains="false">localhost</domain>

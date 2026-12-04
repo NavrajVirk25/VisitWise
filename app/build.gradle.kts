@@ -22,7 +22,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Where the app finds Ollama, the local AI that writes visit summaries, and which model
-        // it asks. Each teammate can override them in local.properties (not in Git):
+        // it asks. Both can be overridden in local.properties (not in Git):
         //   ollama.url=http://127.0.0.1:11434/   (a real phone, after: adb reverse tcp:11434 tcp:11434)
         //   ollama.model=llama3.2:3b             (a smaller model for a computer with less memory)
         // The default address is the emulator's name for the computer running it.
@@ -37,7 +37,6 @@ android {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
@@ -81,7 +80,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.kotlinx.serialization.json)
     // The map on the Find care nearby screen: open source, and needs no API key. The map style
-    // comes from OpenFreeMap and the places from OpenStreetMap's Overpass API.
+    // comes from OpenFreeMap; the places are bundled in assets/nearby/surrey_care.json.
     implementation(libs.maplibre.android)
     // Dose reminders: runs the reminder at each dose time, even after the app is closed or the
     // phone restarts.

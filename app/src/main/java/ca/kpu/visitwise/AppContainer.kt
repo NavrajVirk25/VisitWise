@@ -73,22 +73,18 @@ class AppContainer(private val appContext: Context) {
      */
     val doseReminderScheduler: DoseReminderScheduler by lazy { WorkDoseReminderScheduler(appContext) }
 
-    /** The single [MedicationRepository], shared by every medication screen and Home. */
     val medicationRepository: MedicationRepository by lazy {
         MedicationRepository(database.medicationDao(), database.medicationIngredientDao(), doseReminderScheduler)
     }
 
-    /** The single [DoseRepository], shared by Home and the medication list. */
     val doseRepository: DoseRepository by lazy {
         DoseRepository(database.medicationDao(), database.doseLogDao(), clock)
     }
 
-    /** The single [HealthRepository], shared by the health log screens and visit preparation. */
     val healthRepository: HealthRepository by lazy {
         HealthRepository(database.healthEntryDao())
     }
 
-    /** The single [VisitRepository], shared by Home and every visit screen. */
     val visitRepository: VisitRepository by lazy {
         VisitRepository(database.visitDao(), database.visitItemDao())
     }
@@ -104,7 +100,6 @@ class AppContainer(private val appContext: Context) {
         )
     }
 
-    /** The single [ProfileRepository], shared by Home, the health log and Profile. */
     val profileRepository: ProfileRepository by lazy { ProfileRepository(profileDataStore) }
 
     /** The file that holds the settings, in the same excluded folder as the profile. */
@@ -115,7 +110,6 @@ class AppContainer(private val appContext: Context) {
         )
     }
 
-    /** The single [SettingsRepository], shared by Settings, the dose reminder job and the app lock. */
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(settingsDataStore) }
 
     /** Whether the phone has a screen lock, which the app lock needs. */
@@ -124,15 +118,11 @@ class AppContainer(private val appContext: Context) {
     /** The optional app lock, started by [VisitWiseApp] and unlocked by its lock screen. */
     val appLock: AppLock by lazy { AppLock(settingsRepository, screenLock, clock) }
 
-    /** The single [AppDataRepository], used by Profile (Remove data) and Settings (demo data). */
     val appDataRepository: AppDataRepository by lazy {
         LocalAppDataRepository(database, profileRepository, settingsRepository, doseReminderScheduler, clock)
     }
 
-    /**
-     * Health Canada's drug list, bundled with the app. A separate database from the patient's,
-     * because it is reference data that is replaced with each app update.
-     */
+    /** Health Canada's drug list, bundled with the app (see [DrugDatabase]). */
     private val drugDatabase: DrugDatabase by lazy { DrugDatabase.create(appContext) }
 
     /** The one HTTP client all online lookups share, so they share one connection pool. */
@@ -171,7 +161,6 @@ class AppContainer(private val appContext: Context) {
         }
     }
 
-    /** Where the phone is, for the Find care nearby screen. */
     val locationSource: LocationSource by lazy { DeviceLocationSource(appContext) }
 
     /**
@@ -198,19 +187,15 @@ class AppContainer(private val appContext: Context) {
     }
 
     private companion object {
-        /** How long to wait for Whisper to transcribe one piece of audio. */
         const val WHISPER_TIMEOUT_SECONDS = 60L
 
         /** The bundled medical centres in Surrey, written by tools/build_surrey_care.py. */
         const val SURREY_CARE_ASSET = "nearby/surrey_care.json"
 
-        /** How long to wait for a local AI summary before giving up. */
         const val AI_TIMEOUT_MINUTES = 5L
 
-        /** Name of the profile's file in the app's private DataStore folder. */
         const val PROFILE_FILE_NAME = "profile"
 
-        /** Name of the settings' file in the app's private DataStore folder. */
         const val SETTINGS_FILE_NAME = "settings"
     }
 }

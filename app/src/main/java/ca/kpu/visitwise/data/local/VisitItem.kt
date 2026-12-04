@@ -22,11 +22,9 @@ enum class VisitItemType {
  * @property id Row ID that Room generates when the item is first inserted (leave as 0).
  * @property visitId The visit this item belongs to, or null for a question written before any
  * visit is planned. Deleting the visit deletes its items.
- * @property type Whether this is a follow-up or a question.
  * @property text What the patient needs to do or ask.
  * @property dueDate Optional day a follow-up should be done by.
  * @property done Whether the follow-up is done or the question was answered.
- * @property createdAt When this item was created.
  */
 @Entity(
     tableName = "visit_items",

@@ -7,10 +7,8 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 /**
- * The one place ViewModels go to read and change the health log. For now it only passes calls
- * on to Room; it exists so the screens do not depend on the database directly.
- *
- * @param healthEntryDao Room access to the `health_entries` table.
+ * The one place ViewModels go to read and change the health log. It only passes calls on to
+ * Room; it exists so the screens do not depend on the database directly.
  */
 class HealthRepository(private val healthEntryDao: HealthEntryDao) {
 
@@ -26,7 +24,6 @@ class HealthRepository(private val healthEntryDao: HealthEntryDao) {
      */
     suspend fun add(entry: HealthEntry): Long = healthEntryDao.insert(entry)
 
-    /** Permanently deletes [entry]. */
     suspend fun delete(entry: HealthEntry) {
         healthEntryDao.delete(entry)
     }

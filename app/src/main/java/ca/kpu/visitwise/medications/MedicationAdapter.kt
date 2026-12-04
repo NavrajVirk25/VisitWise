@@ -19,9 +19,6 @@ import com.google.android.material.color.MaterialColors
 /**
  * Shows one outlined card per medication in [MedicationsActivity]'s list.
  *
- * A ListAdapter compares each new list with the old one on a background thread (using
- * [DiffCallback]) and only redraws the cards that changed, with an animation.
- *
  * @param formatter Builds the dose and refill text.
  * @param onAboutClick Called when "About this medicine" is picked in a card's menu.
  * @param onStopClick Called when "Stop taking" is picked in a card's menu.
@@ -45,12 +42,10 @@ class MedicationAdapter(
         holder.bind(getItem(position))
     }
 
-    /** Holds the views of one card so they are looked up once, not on every scroll. */
     inner class MedicationViewHolder(
         private val binding: ItemMedicationBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        /** Fills the card with [item]'s name, dose, today's doses, adherence, refill date and menu. */
         fun bind(item: MedicationListItem) {
             val medication = item.medication
             val context = binding.root.context
@@ -127,7 +122,6 @@ class MedicationAdapter(
         }
     }
 
-    /** Tells ListAdapter which rows are the same medication and whether their content changed. */
     private object DiffCallback : DiffUtil.ItemCallback<MedicationListItem>() {
         override fun areItemsTheSame(oldItem: MedicationListItem, newItem: MedicationListItem): Boolean =
             oldItem.medication.id == newItem.medication.id

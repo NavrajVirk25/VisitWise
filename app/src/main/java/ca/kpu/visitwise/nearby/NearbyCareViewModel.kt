@@ -77,7 +77,6 @@ class NearbyCareViewModel(
 
     private val _uiState = MutableStateFlow(NearbyCareUiState())
 
-    /** The screen's current state. */
     val uiState: StateFlow<NearbyCareUiState> = _uiState.asStateFlow()
 
     /** The running search, cancelled when a new one starts so an old answer cannot replace a newer one. */

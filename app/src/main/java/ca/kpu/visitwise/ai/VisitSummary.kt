@@ -12,11 +12,11 @@ import kotlinx.serialization.json.putJsonArray
 import java.io.Serializable
 
 /**
- * A plain-language summary of one visit, written by the local AI from the transcript and then
- * checked (and possibly corrected) by the patient. Stored as JSON in Visit.summaryJson.
+ * A plain-language summary of one visit, written by the local AI from the transcript or notes and
+ * then checked (and possibly corrected) by the patient. Stored as JSON in Visit.summaryJson.
  *
- * Prescribed and suggested medicines are kept apart on purpose: in testing, an AI listed
- * acetaminophen as a new medicine when the doctor had only said the patient could take it.
+ * Prescribed and suggested medicines are kept apart on purpose, so a medicine the doctor only
+ * said the patient could take is never shown as a new prescription.
  *
  * @property overview One or two sentences about the visit.
  * @property discussed The main topics and what the doctor said about each.
@@ -147,7 +147,7 @@ enum class SummaryField {
     FOLLOW_UPS,
 }
 
-/** [draft] with [field] set to [text]. */
+/** This draft with [field] set to [text]. */
 fun SummaryDraft.with(field: SummaryField, text: String): SummaryDraft = when (field) {
     SummaryField.OVERVIEW -> copy(overview = text)
     SummaryField.DISCUSSED -> copy(discussed = text)

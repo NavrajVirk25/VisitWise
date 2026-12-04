@@ -1,5 +1,5 @@
 <resources>
-    <!-- Dark mode intentionally reuses the light palette until a dark palette is designed. -->
+    <!-- Dark mode intentionally reuses the light palette. -->
     <style name="Base.Theme.VisitWise" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/teal_primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
